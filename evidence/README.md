@@ -12,7 +12,7 @@ Kho này chứa mã đo, kết quả thô và ảnh minh họa cho các số li�
 | `images/` | Ảnh minh họa kết quả (khung hình video, ảnh khôi phục, ảnh tham chiếu, ca bố cục/OCR) |
 
 ## Không có trong kho
-- Video bài giảng gốc và ảnh gốc của bộ dữ liệu WhiteBoard (Roboflow Universe, CC BY 4.0): chỉ lưu kết quả đo và ảnh cắt/minh họa.
+- Video bài giảng gốc và ảnh gốc của bộ dữ liệu WhiteBoard (do nhóm tự thu thập và gán nhãn, đăng tại https://universe.roboflow.com/b22dcvt415phms-workspace/whiteboard-cjjba): chỉ lưu kết quả đo và ảnh cắt/minh họa.
 - Mã nguồn đầy đủ của hệ thống; các script trong `scripts/` gọi module `backend` của hệ thống nên cần mã nguồn đó để chạy lại.
 - Các phép đo gọi API trả phí (OCR, sinh câu hỏi) chỉ được lưu dưới dạng kết quả đã chạy, không kèm khóa API.
 

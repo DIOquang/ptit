@@ -11,6 +11,7 @@ REFS = {
  "hnsw": ("Malkov", "Yu. A. Malkov and D. A. Yashunin. “Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs”. In: <i>IEEE Transactions on Pattern Analysis and Machine Intelligence</i> 42.4 (2020), pp. 824–836."),
  "jwt": ("Jones", "Michael B. Jones, John Bradley, and Nat Sakimura. <i>JSON Web Token (JWT)</i>. RFC 7519. IETF, 2015. URL: https://www.rfc-editor.org/rfc/rfc7519."),
  "lewis": ("Lewis", "Patrick Lewis et al. “Retrieval-augmented generation for knowledge-intensive NLP tasks”. In: <i>Advances in Neural Information Processing Systems</i>. Vol. 33. 2020, pp. 9459–9474."),
+ "wbds": ("Pham", "Phạm Minh Quang và Bùi Quang Huy. <i>WhiteBoard Dataset</i>. Bộ dữ liệu do nhóm tự thu thập và gán nhãn, 138 ảnh, 4 lớp (WhiteBoard, Text, Graph, Math). Roboflow Universe, 2026. URL: https://universe.roboflow.com/b22dcvt415phms-workspace/whiteboard-cjjba."),
  "mask": ("He", "Kaiming He et al. “Mask R-CNN”. In: <i>Proceedings of the IEEE International Conference on Computer Vision (ICCV)</i>. 2017, pp. 2961–2969."),
  "atlas": ("MongoDB", "MongoDB, Inc. <i>Atlas Vector Search documentation</i>. URL: https://www.mongodb.com/docs/atlas/atlas-vector-search/."),
  "nielsen": ("Nielsen", "Jakob Nielsen. <i>10 Usability Heuristics for User Interface Design</i>. Nielsen Norman Group, 1994. URL: https://www.nngroup.com/articles/ten-usability-heuristics/."),

@@ -1,6 +1,6 @@
 # WhiteBoard Dataset (Roboflow Universe)
 
-138 ảnh bảng trắng, 4 lớp: WhiteBoard (0), Text (1), Graph (2), Math (3). Giấy phép CC BY 4.0.
+138 ảnh bảng trắng, 4 lớp: WhiteBoard (0), Text (1), Graph (2), Math (3). Bộ dữ liệu do nhóm tự thu thập ảnh và tự gán nhãn.
 Ảnh/nhãn (định dạng YOLO, chia train/valid 80/20, seed 42) nằm ở `whiteboard/` và không được commit.
 
 Tải lại: `ROBOFLOW_API_KEY=<key> python3 -I scripts_download_roboflow.py` (chạy từ thư mục `smart-whiteboard-digitizer/`).
