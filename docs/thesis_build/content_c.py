@@ -95,19 +95,28 @@ def mean_vs_median(b):
     S = M["summary"]
     b.table("t_real_meanmed", "Video thật: median và trung bình, 5 đoạn, 30 mẫu", ["Phương pháp", "MAE", "Precision", "Recall", "F1", "Thời gian gộp (s)"],
             [[labels[k], _num(S[k]["mae"], 2), _num(S[k]["precision"], 3), _num(S[k]["recall"], 3), _num(S[k]["f1"], 3), _num(S[k]["seconds"], 2)] for k in labels],
-            widths=[4.6, 1.2, 1.5, 1.4, 1.2, 2.2])
+            widths=[4.2, 1.2, 1.9, 1.5, 1.2, 2.1])
     V = M["videos"]
     if all(os.path.exists(os.path.join(HERE, "assets", "real", "video5_s1_%s.jpg" % k)) for k in ("mean_30", "masked_mean_30", "masked_median_30")):
         b.figrow("real_meanmed", "Video 5, đoạn 1: trung bình không mặt nạ, trung bình có mặt nạ và median có mặt nạ (cùng 30 mẫu)",
                  ["real/video5_s1_mean_30.jpg", "real/video5_s1_masked_mean_30.jpg", "real/video5_s1_masked_median_30.jpg"],
                  ["Trung bình không mặt nạ", "Trung bình có mặt nạ", "Median có mặt nạ (hệ thống)"])
     wins = sum(1 for v in V if v["methods"]["masked_mean_30"]["f1"] > v["methods"]["masked_median_30"]["f1"])
-    b.p("**Kết luận về lựa chọn.** (1) Nhóm **không** có bằng chứng rằng median chính xác hơn trung bình có mặt nạ khi mặt nạ tốt: trên video thật trung bình có mặt nạ có F1 %s so với %s của median (cao hơn ở %d/%d đoạn), còn MAE lại thấp hơn ở median (%s so với %s). Chênh lệch này nhỏ, chỉ trên %d đoạn, và ảnh tham chiếu do chính median có mặt nạ dựng nên, có thể thiên lệch có lợi cho median; vì vậy nhóm không kết luận bên nào tốt hơn trong điều kiện lý tưởng. (2) Lý do giữ median là **độ bền khi mặt nạ sai**: trong mô phỏng, mặt nạ hụt làm trung bình tụt từ %s xuống %s dB còn median chỉ từ %s xuống %s dB; trên video thật, bỏ hẳn mặt nạ làm MAE của trung bình tăng lên %s còn median là %s. Mặt nạ của YOLOv8-seg bản nhỏ có thể hụt rìa người, và nhóm chưa đo riêng mức hụt này, nên chọn phương pháp ít nhạy với lỗi mặt nạ hơn. (3) Cái giá của lựa chọn: median chậm hơn khoảng %d lần (%s so với %s giây cho một cửa sổ 30 mẫu trên CPU máy phát triển). Hướng thay thế hợp lý là trung bình có mặt nạ với mặt nạ giãn rộng hơn; nhóm chưa kiểm tra hướng này trên đủ video và đủ độ hụt mặt nạ thật để đổi cấu hình mặc định." % (
-        _num(S["masked_mean_30"]["f1"], 3), _num(S["masked_median_30"]["f1"], 3), wins, len(V),
-        _num(S["masked_median_30"]["mae"], 2), _num(S["masked_mean_30"]["mae"], 2), len(V),
-        _num(mn, 2), _num(k0["mean_psnr_ink"], 2), _num(mm, 2), _num(k0["median_psnr_ink"], 2),
-        _num(S["mean_30"]["mae"], 2), _num(S["median_30"]["mae"], 2),
-        round(S["masked_median_30"]["seconds"] / max(0.01, S["masked_mean_30"]["seconds"])), _num(S["masked_median_30"]["seconds"], 2), _num(S["masked_mean_30"]["seconds"], 2)))
+    kk = [v for k_, v in d.items() if k_.startswith("kernel") and "(8%" in k_][0]
+    ratio = round(S["masked_median_30"]["seconds"] / max(0.01, S["masked_mean_30"]["seconds"]))
+    b.p("**Kết luận về lựa chọn.** Nhóm giữ median có mặt nạ làm phương pháp mặc định. Đây là lựa chọn ưu tiên độ bền hơn độ chính xác tối đa, dựa trên bốn lập luận dưới đây; nhóm không cho rằng median chính xác hơn trung bình có mặt nạ khi mặt nạ tốt.")
+    b.numbered([
+        "**Ưu thế của trung bình chỉ xuất hiện khi mặt nạ gần hoàn hảo và không lớn.** Trong mô phỏng, mặt nạ khít cho trung bình cao hơn %s dB (%s so với %s dB). Trên video thật, F1 của trung bình có mặt nạ là %s so với %s của median (cao hơn ở %d/%d đoạn) trong khi MAE lại thấp hơn ở median (%s so với %s). Chênh lệch nhỏ, đo trên %d đoạn, và ảnh tham chiếu do chính median có mặt nạ dựng nên nên có thể thiên lệch có lợi cho median; vì vậy kết quả này không đủ để kết luận bên nào tốt hơn." % (
+            _num(mn - mm, 1), _num(mn, 2), _num(mm, 2), _num(S["masked_mean_30"]["f1"], 3), _num(S["masked_median_30"]["f1"], 3), wins, len(V),
+            _num(S["masked_median_30"]["mae"], 2), _num(S["masked_mean_30"]["mae"], 2), len(V)),
+        "**Điều kiện vận hành thực tế không phải điều kiện lý tưởng.** Mặt nạ do yolov8n-seg, biến thể nhỏ nhất, chạy trên CPU tạo ra, nên có thể hụt ở rìa áo hoặc vùng mờ do chuyển động; nhóm chưa đo riêng mức hụt này trên video thật. Với đúng mức giãn mặt nạ mặc định của hệ thống (kernel = %d, tương ứng 8%%) và mặt nạ hụt rìa trong mô phỏng, median đạt %s dB còn trung bình chỉ %s dB, tức median cao hơn %s dB. Trung bình chỉ vượt lại khi giãn mặt nạ gấp đôi (16%%), và cái giá là loại thêm nhiều điểm ảnh bảng thật." % (
+            E["exp1_kernel"], _num(kk["median_psnr_ink"], 2), _num(kk["mean_psnr_ink"], 2), _num(kk["median_psnr_ink"] - kk["mean_psnr_ink"], 1)),
+        "**Hai phương pháp hỏng theo cách khác nhau.** Điểm ảnh người còn sót làm lệch trung bình theo độ đậm của nó, dù chỉ xuất hiện ở một vài mẫu; median bỏ qua giá trị đó chừng nào nó chiếm dưới một nửa số mẫu của điểm ảnh. Số đo ủng hộ lập luận này ở mức mô phỏng: khi mặt nạ hụt và không giãn, trung bình tụt từ %s xuống %s dB còn median chỉ từ %s xuống %s dB; trên video thật, bỏ hẳn mặt nạ làm MAE của trung bình tăng lên %s còn median là %s." % (
+            _num(mn, 2), _num(k0["mean_psnr_ink"], 2), _num(mm, 2), _num(k0["median_psnr_ink"], 2), _num(S["mean_30"]["mae"], 2), _num(S["median_30"]["mae"], 2)),
+        "**Chi phí tính toán của median chấp nhận được.** Median chậm hơn khoảng %d lần (%s so với %s giây cho một cửa sổ 30 mẫu trên CPU máy phát triển), tức chênh khoảng %s giây cho mỗi cửa sổ 60 giây video. Với bài toán xử lý bài giảng đã quay sẵn, nhóm cho rằng đánh đổi này chấp nhận được." % (
+            ratio, _num(S["masked_median_30"]["seconds"], 2), _num(S["masked_mean_30"]["seconds"], 2), _num(S["masked_median_30"]["seconds"] - S["masked_mean_30"]["seconds"], 1)),
+    ])
+    b.p("Tóm lại, median có mặt nạ được chọn vì ít nhạy với lỗi của mặt nạ, chứ không phải vì đã chứng minh được độ chính xác cao hơn. Nếu các phép đo sau này cho thấy mặt nạ thật hụt rất ít, trung bình có mặt nạ (nhanh hơn khoảng %d lần) hoặc trung bình cắt đầu là phương án nên thử; nhóm chưa kiểm tra hướng này trên đủ video và đủ mức hụt mặt nạ thật để đổi cấu hình mặc định." % ratio)
 
 
 def window_limits(b):
