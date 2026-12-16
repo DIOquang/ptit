@@ -81,22 +81,27 @@ ABSTRACT = [
 ]
 
 # Phân công theo mảng do nhóm xác nhận; cột thứ hai là tuần (hoặc giai đoạn hoàn thiện).
+DEMO_URL = "https://docs.google.com/videos/d/1KxdyoSBhgal-QWKJqopRL5Yr-PFscv3o-RO1WpduiyA/play?usp=sharing"
+REPO_URL = "https://github.com/DIOquang/ptit"
+
 ASSIGNMENTS = [
     ("Phạm Minh Quang", [(2, "Thử nghiệm MinerU và đánh giá các mô hình OCR"),
                          (3, "Backend xử lý OCR song song bằng GPT-4o"),
                          (4, "Chuyển dữ liệu từ IndexedDB lên MongoDB Atlas"),
                          (5, "Quy trình trích xuất khung bảng từ video (YOLOv8-seg)"),
-                         (5, "Chuyển xuất PDF từ client sang backend (ReportLab)"),
-                         (6, "Sửa lỗi hiển thị bảng trong tệp PDF"),
+                         (5, "Chuyển xuất PDF từ client sang backend (ReportLab) và sửa lỗi hiển thị bảng"),
                          ("Hoàn thiện", "Bảo mật và kiểm thử tự động phía backend")]),
     ("Bùi Quang Huy", [(1, "Khởi tạo dự án React/TypeScript, cấu hình Git và hooks"),
                        (2, "Thiết kế UI/UX trang Dashboard"),
                        (3, "Giao diện tải ảnh và hiển thị hộp bao vùng nội dung"),
                        (4, "Giao diện flashcard ôn tập"),
+                       (4, "Giao diện đăng nhập, đăng ký và phân quyền hiển thị theo vai trò"),
+                       (5, "Giao diện tải video, hiển thị tiến độ và khung xem trước qua SSE"),
                        (6, "Tối ưu UI/UX hệ thống quản lý học tập cho giáo viên và học sinh"),
                        (6, "Luồng giáo viên rà soát và tổ chức lại mã nguồn")]),
     ("Cả hai", [(1, "Thảo luận ý tưởng, chốt đề tài và công nghệ"),
-                (6, "Kiểm thử hệ thống, hoàn thiện tài liệu và viết báo cáo")]),
+                (6, "Kiểm thử hệ thống, hoàn thiện tài liệu và viết báo cáo"),
+                (6, "Quay video trình diễn chức năng, đưa mã nguồn và bằng chứng lên GitHub")]),
 ]
 
 
@@ -122,7 +127,11 @@ def summary_pages(st):
                                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EFEFEF"))] + spans))
     flows += [PageBreak(), SetHeader(st, "PHÂN CÔNG CÔNG VIỆC", plain=True),
               Entry(st, "toc", 0, "", "Bảng phân công công việc"),
-              Paragraph("BẢNG PHÂN CÔNG CÔNG VIỆC", head), table]
+              Paragraph("BẢNG PHÂN CÔNG CÔNG VIỆC", head), table,
+              Spacer(1, 10),
+              Paragraph('<b>Video trình diễn toàn bộ chức năng của hệ thống:</b><br/><a href="%s" color="#1a4fa0">%s</a>' % (DEMO_URL, DEMO_URL), cell),
+              Spacer(1, 6),
+              Paragraph('<b>Mã nguồn dự án (GitHub):</b><br/><a href="%s" color="#1a4fa0">%s</a>' % (REPO_URL, REPO_URL), cell)]
     return flows
 
 
