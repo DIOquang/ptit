@@ -1,0 +1,116 @@
+{
+  "kernel": 14,
+  "new_ink_px": 984,
+  "frames_used": {
+    "15": {
+      "psnr": 49.78,
+      "psnr_ink": 49.75,
+      "seconds_720p": 1.25,
+      "peak_mb_720p": 109
+    },
+    "30": {
+      "psnr": 50.79,
+      "psnr_ink": 50.78,
+      "seconds_720p": 3.43,
+      "peak_mb_720p": 215
+    },
+    "60": {
+      "psnr": 50.9,
+      "psnr_ink": 50.88,
+      "seconds_720p": 5.71,
+      "peak_mb_720p": 426
+    }
+  },
+  "write": {
+    "0": {
+      "Median, 30 khung (2 giây/mẫu)": 1.0,
+      "Median, 60 khung (1 giây/mẫu)": 1.0,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 1.0
+    },
+    "10": {
+      "Median, 30 khung (2 giây/mẫu)": 1.0,
+      "Median, 60 khung (1 giây/mẫu)": 1.0,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 1.0
+    },
+    "20": {
+      "Median, 30 khung (2 giây/mẫu)": 0.998,
+      "Median, 60 khung (1 giây/mẫu)": 0.997,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 1.0
+    },
+    "25": {
+      "Median, 30 khung (2 giây/mẫu)": 0.0,
+      "Median, 60 khung (1 giây/mẫu)": 0.0,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 1.0
+    },
+    "35": {
+      "Median, 30 khung (2 giây/mẫu)": 0.0,
+      "Median, 60 khung (1 giây/mẫu)": 0.0,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 1.0
+    },
+    "45": {
+      "Median, 30 khung (2 giây/mẫu)": 0.0,
+      "Median, 60 khung (1 giây/mẫu)": 0.0,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 1.0
+    },
+    "50": {
+      "Median, 30 khung (2 giây/mẫu)": 0.0,
+      "Median, 60 khung (1 giây/mẫu)": 0.0,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 0.0
+    },
+    "55": {
+      "Median, 30 khung (2 giây/mẫu)": 0.0,
+      "Median, 60 khung (1 giây/mẫu)": 0.0,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 0.0
+    }
+  },
+  "erase": {
+    "10": {
+      "Median, 30 khung (2 giây/mẫu)": 0.0,
+      "Median, 60 khung (1 giây/mẫu)": 0.0,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 0.0
+    },
+    "25": {
+      "Median, 30 khung (2 giây/mẫu)": 0.902,
+      "Median, 60 khung (1 giây/mẫu)": 0.613,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 0.0
+    },
+    "35": {
+      "Median, 30 khung (2 giây/mẫu)": 0.973,
+      "Median, 60 khung (1 giây/mẫu)": 0.974,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 0.0
+    },
+    "45": {
+      "Median, 30 khung (2 giây/mẫu)": 1.0,
+      "Median, 60 khung (1 giây/mẫu)": 1.0,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 0.0
+    },
+    "50": {
+      "Median, 30 khung (2 giây/mẫu)": 1.0,
+      "Median, 60 khung (1 giây/mẫu)": 0.999,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 1.0
+    }
+  },
+  "next_window_recall": 1.0,
+  "tradeoff": {
+    "0": {
+      "Median, 30 khung (2 giây/mẫu)": 50.79,
+      "Median, 60 khung (1 giây/mẫu)": 50.9,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 49.02
+    },
+    "10": {
+      "Median, 30 khung (2 giây/mẫu)": 49.88,
+      "Median, 60 khung (1 giây/mẫu)": 50.15,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 41.04
+    },
+    "20": {
+      "Median, 30 khung (2 giây/mẫu)": 46.97,
+      "Median, 60 khung (1 giây/mẫu)": 46.97,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 11.82
+    },
+    "30": {
+      "Median, 30 khung (2 giây/mẫu)": 11.91,
+      "Median, 60 khung (1 giây/mẫu)": 11.91,
+      "Đuôi ổn định k = 7 (thử nghiệm)": 11.82
+    }
+  }
+}

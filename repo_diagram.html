@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Bản đồ Kiến trúc 51 Đầu mục File — Smart Whiteboard Digitizer & LMS</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Top Control Card */
+    .top-toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .jump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .jump-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      filter: brightness(1.1);
+    }
+
+    /* Scrollable Canvas Viewport */
+    .canvas-viewport {
+      position: relative;
+      width: 100%;
+      height: 780px;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: auto;
+      background-color: var(--card);
+      background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+      background-size: 26px 26px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    /* Inner 2D Board */
+    .canvas-board {
+      position: relative;
+      width: 2980px;
+      min-height: 2200px;
+      padding: 30px;
+      transform-origin: 0 0;
+      transition: transform 0.15s ease-out;
+    }
+
+    /* SVG Overlay */
+    svg#connectionsOverlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+      overflow: visible;
+    }
+
+    .edge-hit {
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    /* 3 Columns Architecture */
+    .architecture-grid {
+      display: grid;
+      grid-template-columns: 660px 960px 1300px;
+      gap: 28px;
+      margin-bottom: 28px;
+      align-items: start;
+    }
+
+    .column-header {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Chapter Cluster Box */
+    .chapter-cluster {
+      position: relative;
+      border-radius: 14px;
+      border: 1.5px dashed;
+      padding: 16px;
+      margin-bottom: 22px;
+      transition: all 0.25s ease;
+      z-index: 10;
+    }
+
+    .chapter-cluster.jump-highlight {
+      box-shadow: 0 0 0 4px var(--primary), 0 12px 28px rgba(99, 102, 241, 0.25);
+      border-style: solid;
+      transform: scale(1.01);
+    }
+
+    .chapter-cluster.dimmed {
+      opacity: 0.18;
+      filter: grayscale(0.8);
+    }
+
+    .cluster-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .cluster-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .cluster-count {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .cluster-desc {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      line-height: 1.4;
+    }
+
+    /* File Node Card */
+    .file-node {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.2s ease;
+      z-index: 15;
+    }
+
+    .file-node:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+      border-color: var(--primary);
+      z-index: 35;
+    }
+
+    .file-node.active-selected {
+      border: 2px solid var(--primary) !important;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25), 0 8px 24px rgba(0,0,0,0.18);
+      z-index: 40;
+    }
+
+    .file-node.dimmed {
+      opacity: 0.15;
+      filter: grayscale(0.85);
+    }
+
+    .file-id-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .node-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 3px;
+    }
+
+    .node-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 6px;
+    }
+
+    .node-desc {
+      font-size: 11.5px;
+      color: var(--muted-foreground);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Edge classes */
+    .edge-line {
+      transition: stroke-width 0.15s ease, opacity 0.15s ease;
+    }
+    .edge-line.dimmed {
+      opacity: 0.04 !important;
+    }
+    .edge-line.highlighted {
+      stroke-width: 3.5 !important;
+      opacity: 1 !important;
+    }
+
+    /* Smart Tooltip */
+    .smart-tooltip {
+      position: fixed;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      max-width: 400px;
+      font-size: 12.5px;
+      color: var(--foreground);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+      z-index: 9999;
+      pointer-events: none;
+      display: none;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Sticky Details Panel */
+    .pinned-panel {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 440px;
+      max-height: 520px;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.25);
+      z-index: 9990;
+      display: none;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Custom sleek scrollbars */
+    .canvas-viewport::-webkit-scrollbar { width: 10px; height: 10px; }
+    .canvas-viewport::-webkit-scrollbar-track { background: rgba(0,0,0,0.03); }
+    .canvas-viewport::-webkit-scrollbar-thumb { background: rgba(140,140,140,0.35); border-radius: 5px; }
+    .canvas-viewport::-webkit-scrollbar-thumb:hover { background: rgba(140,140,140,0.55); }
+  </style>
+</head>
+<body>
+  <!-- Top Control Card -->
+  <div class="top-toolbar">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🗺️</span>
+        <div>
+          <h1 class="font-bold text-base text-[var(--foreground)] flex items-center gap-2">
+            <span>Bản đồ Kiến trúc 51 Đầu mục File Hệ thống</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-xs font-semibold border border-blue-500/20">PTIT LMS</span>
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)]">Bố trí mở rộng 2D toàn diện • Cuộn ngang & dọc tự do • 64 Luồng tương tác</p>
+        </div>
+      </div>
+
+      <!-- Search & Controls -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <!-- Search Input -->
+        <div class="relative w-72">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--muted-foreground)] text-xs">🔍</span>
+          <input type="text" id="searchInput" placeholder="Tìm file (#1..#51, types.ts, main.py)..."
+            class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+
+        <!-- Toggle all edges -->
+        <label class="flex items-center gap-1.5 cursor-pointer text-xs text-[var(--muted-foreground)] select-none">
+          <input type="checkbox" id="toggleAllEdges" checked class="rounded border-[var(--border)] text-primary">
+          <span>Hiện đường nối</span>
+        </label>
+
+        <!-- Zoom controls -->
+        <div class="flex items-center gap-1 border border-[var(--border)] rounded-lg p-0.5 bg-[var(--background)]">
+          <button id="zoomOutBtn" class="px-2 py-0.5 rounded hover:bg-[var(--accent)] text-xs font-bold text-[var(--foreground)]" title="Thu nhỏ">−50%</button>
+          <button id="resetZoomBtn" class="px-2 py-0.5 rounded hover:bg-[var(--accent)] text-xs text-[var(--muted-foreground)]" title="Kích thước gốc (100%)">100%</button>
+          <button id="zoomInBtn" class="px-2 py-0.5 rounded hover:bg-[var(--accent)] text-xs font-bold text-[var(--foreground)]" title="Phóng to">+50%</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chapter Jump Bar -->
+    <div class="flex items-center gap-2 pt-2 border-t border-[var(--border)] overflow-x-auto">
+      <span class="text-xs font-bold text-[var(--muted-foreground)] flex-shrink-0">Nhảy nhanh:</span>
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button class="jump-pill" onclick="jumpToChapter('ch1')" style="border-color:#3b82f640; color:#3b82f6; background:#3b82f612;" title="Chương 1: Data Contracts & Type Definitions">📐 Contracts</button><button class="jump-pill" onclick="jumpToChapter('ch2')" style="border-color:#06b6d440; color:#06b6d4; background:#06b6d412;" title="Chương 2: Cấu hình Hệ thống & Biến Môi trường">⚙️ Config</button><button class="jump-pill" onclick="jumpToChapter('ch3')" style="border-color:#10b98140; color:#10b981; background:#10b98112;" title="Chương 3: Tầng Xác thực & Phân quyền (Auth & RBAC)">🔒 Auth & RBAC</button><button class="jump-pill" onclick="jumpToChapter('ch5')" style="border-color:#ef444440; color:#ef4444; background:#ef444412;" title="Chương 5: Backend Core Server & Database Lifecycle">🚀 Backend Core</button><button class="jump-pill" onclick="jumpToChapter('ch6')" style="border-color:#f9731640; color:#f97316; background:#f9731612;" title="Chương 6: Pipeline AI Xử lý Video Bảng trắng">🎥 Video AI</button><button class="jump-pill" onclick="jumpToChapter('ch7')" style="border-color:#ec489940; color:#ec4899; background:#ec489912;" title="Chương 7: Pipeline AI Nhận diện Layout & OCR Đa thể thức">📑 OCR & Layout AI</button><button class="jump-pill" onclick="jumpToChapter('ch9')" style="border-color:#6366f140; color:#6366f1; background:#6366f112;" title="Chương 9: Trợ lý Học tập AI Thông minh (RAG Chatbot)">🤖 RAG Chatbot</button><button class="jump-pill" onclick="jumpToChapter('ch4')" style="border-color:#8b5cf640; color:#8b5cf6; background:#8b5cf612;" title="Chương 4: Tầng Giao tiếp Mạng & Client API (Networking)">🌐 Networking</button><button class="jump-pill" onclick="jumpToChapter('ch8')" style="border-color:#14b8a640; color:#14b8a6; background:#14b8a612;" title="Chương 8: LMS - Quản lý Bài giảng, Bài tập & Học tập">🎓 LMS Portal</button><button class="jump-pill" onclick="jumpToChapter('ch10')" style="border-color:#eab30840; color:#eab308; background:#eab30812;" title="Chương 10: Frontend Main Application & UI Components">💻 Frontend App</button><button class="jump-pill" onclick="jumpToChapter('ch11')" style="border-color:#64748b40; color:#64748b; background:#64748b12;" title="Chương 11: Scripts Tiện ích, Dữ liệu Khởi tạo & Nguyên mẫu">🛠️ Scripts & Proto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scrollable Canvas Viewport -->
+  <div class="canvas-viewport" id="viewport">
+    <div class="canvas-board" id="canvasBoard">
+      <!-- SVG Connection Layer inside the board -->
+      <svg id="connectionsOverlay"></svg>
+
+      <!-- 3 COLUMNS ARCHITECTURE -->
+      <div class="architecture-grid">
+        <!-- COLUMN 1: Data Contracts, Config & Auth -->
+        <div class="space-y-4">
+          <div class="column-header">
+            <span>🛡️</span> Cột 1: Nền tảng Dữ liệu &amp; Bảo mật
+          </div>
+          
+    <div class="chapter-cluster" id="ch1" data-category="frontend" style="border-color:#3b82f6; background:rgba(59, 130, 246, 0.05);">
+      <div class="cluster-header">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📐</span>
+          <span class="cluster-title" style="color:#3b82f6">Chương 1: Data Contracts & Type Definitions</span>
+        </div>
+        <span class="cluster-count" style="background:#3b82f6; color:white;">2 files</span>
+      </div>
+      <div class="cluster-desc">Hợp đồng kiểu dữ liệu TypeScript toàn hệ thống: Bảng số hóa, Khối nội dung OCR, Bài giảng, Bài tập.</div>
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        
+        <div class="file-node" id="node-1" data-fid="1" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#3b82f6;">#1</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 3">↗ 3</span>
+            </div>
+          </div>
+          <div class="node-title" title="types.ts">types.ts</div>
+          <div class="node-path" title="smart-whiteboard-digitizer/src/types.ts">smart-whiteboard-digitizer/src/types.ts</div>
+          <div class="node-desc">Là &#x27;Trái tim dữ liệu&#x27; của toàn bộ ứng dụng. Định nghĩa tất cả các interface TypeScript mô tả trạng thái của Bảng số hóa, Khối...</div>
+        </div>
+        
+        <div class="file-node" id="node-2" data-fid="2" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#3b82f6;">#2</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="vite-env.d.ts">vite-env.d.ts</div>
+          <div class="node-path" title="smart-whiteboard-digitizer/src/vite-env.d.ts">smart-whiteboard-digitizer/src/vite-env.d.ts</div>
+          <div class="node-desc">Khai báo kiểu dữ liệu cho môi trường Vite Client, cho phép TypeScript nhận diện các biến môi trường như VITE_OPENAI_API_KEY, ...</div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="chapter-cluster" id="ch2" data-category="config" style="border-color:#06b6d4; background:rgba(6, 182, 212, 0.05);">
+      <div class="cluster-header">
+        <div class="flex items-center gap-2">
+          <span class="text-base">⚙️</span>
+          <span class="cluster-title" style="color:#06b6d4">Chương 2: Cấu hình Hệ thống & Biến Môi trường</span>
+        </div>
+        <span class="cluster-count" style="background:#06b6d4; color:white;">2 files</span>
+      </div>
+      <div class="cluster-desc">Cấu hình trung tâm AI Agent & MongoDB Atlas (backend) và Vite build/proxy (frontend).</div>
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        
+        <div class="file-node" id="node-3" data-fid="3" data-category="config">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#06b6d4;">#3</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 2">↗ 2</span>
+            </div>
+          </div>
+          <div class="node-title" title="config.py">config.py</div>
+          <div class="node-path" title="config.py">config.py</div>
+          <div class="node-desc">Module cấu hình trung tâm cho AI Agent và Backend. Đọc các biến môi trường từ tệp .env, cung cấp các hằng số cấu hình có type...</div>
+        </div>
+        
+        <div class="file-node" id="node-4" data-fid="4" data-category="config">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#06b6d4;">#4</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="vite.config.ts">vite.config.ts</div>
+          <div class="node-path" title="smart-whiteboard-digitizer/vite.config.ts">smart-whiteboard-digitizer/vite.config.ts</div>
+          <div class="node-desc">Cấu hình bộ công cụ phát triển Vite cho Frontend. Thiết lập plugin React, cấu hình path alias &#x27;@/&#x27; trỏ vào thư mục &#x27;src/&#x27;, và...</div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="chapter-cluster" id="ch3" data-category="auth" style="border-color:#10b981; background:rgba(16, 185, 129, 0.05);">
+      <div class="cluster-header">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🔒</span>
+          <span class="cluster-title" style="color:#10b981">Chương 3: Tầng Xác thực & Phân quyền (Auth & RBAC)</span>
+        </div>
+        <span class="cluster-count" style="background:#10b981; color:white;">6 files</span>
+      </div>
+      <div class="cluster-desc">Bảo mật mật khẩu Bcrypt, JWT token 24h, phân quyền vai trò Teacher/Student và Route Guards.</div>
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        
+        <div class="file-node" id="node-5" data-fid="5" data-category="auth">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#10b981;">#5</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 5">↗ 5</span>
+            </div>
+          </div>
+          <div class="node-title" title="auth.py">auth.py</div>
+          <div class="node-path" title="smart-whiteboard-digitizer/backend/auth.py">smart-whiteboard-digitizer/backend/auth.py</div>
+          <div class="node-desc">Module tiện ích bảo mật cốt lõi phía Backend. Chịu trách nhiệm băm và kiểm tra mật khẩu bằng thuật toán Bcrypt, cấp phát và x...</div>
+        </div>
+        
+        <div class="file-node" id="node-6" data-fid="6" data-category="auth">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#10b981;">#6</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="auth_routes.py">auth_routes.py</div>
+          <div class="node-path" title="auth_routes.py">auth_routes.py</div>
+          <div class="node-desc">Định nghĩa các REST API endpoints cho quy trình xác thực: Đăng ký (/register), Đăng nhập (/login) và Xác thực phiên hiện tại ...</div>
+        </div>
+        
+        <div class="file-node" id="node-7" data-fid="7" data-category="auth">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#10b981;">#7</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 4">↗ 4</span>
+            </div>
+          </div>
+          <div class="node-title" title="AuthContext.tsx">AuthContext.tsx</div>
+          <div class="node-path" title="AuthContext.tsx">AuthContext.tsx</div>
+          <div class="node-desc">React Context quản lý trạng thái xác thực toàn cục phía Frontend. Lưu trữ thông tin user hiện tại, JWT token, trạng thái load...</div>
+        </div>
+        
+        <div class="file-node" id="node-8" data-fid="8" data-category="auth">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#10b981;">#8</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="ProtectedRoute.tsx">ProtectedRoute.tsx</div>
+          <div class="node-path" title="ProtectedRoute.tsx">ProtectedRoute.tsx</div>
+          <div class="node-desc">Component bảo vệ định tuyến (Route Guard) trong React Router. Ngăn chặn học sinh truy cập vào các trang dành riêng cho giáo v...</div>
+        </div>
+        
+        <div class="file-node" id="node-9" data-fid="9" data-category="auth">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#10b981;">#9</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="LoginPage.tsx">LoginPage.tsx</div>
+          <div class="node-path" title="LoginPage.tsx">LoginPage.tsx</div>
+          <div class="node-desc">Trang giao diện đăng nhập người dùng. Cung cấp form nhập email, mật khẩu với giao diện trực quan, xử lý validation và hiển th...</div>
+        </div>
+        
+        <div class="file-node" id="node-10" data-fid="10" data-category="auth">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#10b981;">#10</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="RegisterPage.tsx">RegisterPage.tsx</div>
+          <div class="node-path" title="RegisterPage.tsx">RegisterPage.tsx</div>
+          <div class="node-desc">Trang giao diện đăng ký tài khoản mới. Cho phép người dùng lựa chọn vai trò tài khoản là Giáo viên (Teacher) hoặc Học sinh (S...</div>
+        </div>
+        
+      </div>
+    </div>
+    
+        </div>
+
+        <!-- COLUMN 2: Backend Core & 3 AI Engines -->
+        <div class="space-y-4">
+          <div class="column-header">
+            <span>🧠</span> Cột 2: Backend Core &amp; 3 Pipeline AI
+          </div>
+          
+    <div class="chapter-cluster" id="ch5" data-category="backend" style="border-color:#ef4444; background:rgba(239, 68, 68, 0.05);">
+      <div class="cluster-header">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🚀</span>
+          <span class="cluster-title" style="color:#ef4444">Chương 5: Backend Core Server & Database Lifecycle</span>
+        </div>
+        <span class="cluster-count" style="background:#ef4444; color:white;">1 files</span>
+      </div>
+      <div class="cluster-desc">FastAPI app, MongoDB Atlas connection pool qua Motor async, tối ưu RAM PyTorch, Board CRUD, SPA hosting.</div>
+      <div class="grid grid-cols-1 gap-3 mt-3">
+        
+        <div class="file-node" id="node-13" data-fid="13" data-category="backend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#ef4444;">#13</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 3">↙ 3</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 8">↗ 8</span>
+            </div>
+          </div>
+          <div class="node-title" title="main.py">main.py</div>
+          <div class="node-path" title="smart-whiteboard-digitizer/backend/main.py">smart-whiteboard-digitizer/backend/main.py</div>
+          <div class="node-desc">Tệp khởi động trung tâm của toàn bộ ứng dụng Backend. Cấu hình môi trường PyTorch tiết kiệm RAM, kết nối MongoDB Atlas qua Mo...</div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="chapter-cluster" id="ch6" data-category="ai" style="border-color:#f97316; background:rgba(249, 115, 22, 0.05);">
+      <div class="cluster-header">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🎥</span>
+          <span class="cluster-title" style="color:#f97316">Chương 6: Pipeline AI Xử lý Video Bảng trắng</span>
+        </div>
+        <span class="cluster-count" style="background:#f97316; color:white;">3 files</span>
+      </div>
+      <div class="cluster-desc">Phân vùng YOLOv8-seg xóa người giảng viên, thuật toán Masked Median Filter và SSE streaming.</div>
+      <div class="grid grid-cols-3 gap-3 mt-3">
+        
+        <div class="file-node" id="node-14" data-fid="14" data-category="ai">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#f97316;">#14</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="video_service.py">video_service.py</div>
+          <div class="node-path" title="video_service.py">video_service.py</div>
+          <div class="node-desc">Module thị giác máy tính cốt lõi của đề tài. Nhận video bài giảng, áp dụng mô hình phân vùng ảnh YOLOv8-seg để phát hiện ngườ...</div>
+        </div>
+        
+        <div class="file-node" id="node-15" data-fid="15" data-category="ai">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#f97316;">#15</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="videoProcessor.ts">videoProcessor.ts</div>
+          <div class="node-path" title="videoProcessor.ts">videoProcessor.ts</div>
+          <div class="node-desc">Lớp tiện ích phía Frontend chịu trách nhiệm gửi file video lên server bằng multipart/form-data và đọc dữ liệu SSE dạng stream...</div>
+        </div>
+        
+        <div class="file-node" id="node-16" data-fid="16" data-category="ai">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#f97316;">#16</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="VideoUploader.tsx">VideoUploader.tsx</div>
+          <div class="node-path" title="VideoUploader.tsx">VideoUploader.tsx</div>
+          <div class="node-desc">Component React hoàn chỉnh quản lý toàn bộ trải nghiệm người dùng trong luồng xử lý video: từ kéo thả upload, xem preview xử ...</div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="chapter-cluster" id="ch7" data-category="ai" style="border-color:#ec4899; background:rgba(236, 72, 153, 0.05);">
+      <div class="cluster-header">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📑</span>
+          <span class="cluster-title" style="color:#ec4899">Chương 7: Pipeline AI Nhận diện Layout & OCR Đa thể thức</span>
+        </div>
+        <span class="cluster-count" style="background:#ec4899; color:white;">3 files</span>
+      </div>
+      <div class="cluster-desc">MinerU PPDocLayoutV2, UnimerNet LaTeX, song song hóa OCR Vision tiếng Việt và xuất ReportLab PDF.</div>
+      <div class="grid grid-cols-3 gap-3 mt-3">
+        
+        <div class="file-node" id="node-17" data-fid="17" data-category="ai">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#ec4899;">#17</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 2">↗ 2</span>
+            </div>
+          </div>
+          <div class="node-title" title="mineru_service.py">mineru_service.py</div>
+          <div class="node-path" title="mineru_service.py">mineru_service.py</div>
+          <div class="node-desc">Module AI xử lý tài liệu phức tạp nhất hệ thống. Sử dụng mô hình MinerU PPDocLayoutV2 để nhận diện vùng bố cục, UnimerNet để ...</div>
+        </div>
+        
+        <div class="file-node" id="node-18" data-fid="18" data-category="ai">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#ec4899;">#18</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="pdf_generator.py">pdf_generator.py</div>
+          <div class="node-path" title="pdf_generator.py">pdf_generator.py</div>
+          <div class="node-desc">Module xuất bản tài liệu PDF chuyên nghiệp từ kết quả số hóa bảng. Sử dụng ReportLab canvas để định vị tuyệt đối các khối nội...</div>
+        </div>
+        
+        <div class="file-node" id="node-19" data-fid="19" data-category="ai">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#ec4899;">#19</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 2">↗ 2</span>
+            </div>
+          </div>
+          <div class="node-title" title="gemini.ts">gemini.ts</div>
+          <div class="node-path" title="smart-whiteboard-digitizer/src/lib/gemini.ts">smart-whiteboard-digitizer/src/lib/gemini.ts</div>
+          <div class="node-desc">Module client kết nối các dịch vụ AI phía Frontend. Điều phối gọi MinerU backend, sinh bản đồ bố cục dạng chữ (ASCII layout g...</div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="chapter-cluster" id="ch9" data-category="ai" style="border-color:#6366f1; background:rgba(99, 102, 241, 0.05);">
+      <div class="cluster-header">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🤖</span>
+          <span class="cluster-title" style="color:#6366f1">Chương 9: Trợ lý Học tập AI Thông minh (RAG Chatbot)</span>
+        </div>
+        <span class="cluster-count" style="background:#6366f1; color:white;">6 files</span>
+      </div>
+      <div class="cluster-desc">LangChain ReAct Agent điều phối Tool Calling (Vector Search MongoDB, Quiz Generator) và Chat UI.</div>
+      <div class="grid grid-cols-3 gap-3 mt-3">
+        
+        <div class="file-node" id="node-28" data-fid="28" data-category="ai">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#6366f1;">#28</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="embeddings.py">embeddings.py</div>
+          <div class="node-path" title="embeddings.py">embeddings.py</div>
+          <div class="node-desc">Module xử lý vector embeddings sử dụng mô hình OpenAI text-embedding-3-small (1536 chiều). Cung cấp hàm tiền xử lý văn bản và...</div>
+        </div>
+        
+        <div class="file-node" id="node-29" data-fid="29" data-category="ai">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#6366f1;">#29</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="tools.py">tools.py</div>
+          <div class="node-path" title="tools.py">tools.py</div>
+          <div class="node-desc">Định nghĩa 3 công cụ (Tools) chuyên trách mà LangChain Agent có thể tự động quyết định kích hoạt dựa trên câu hỏi của học sin...</div>
+        </div>
+        
+        <div class="file-node" id="node-30" data-fid="30" data-category="ai">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#6366f1;">#30</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="prompts.py">prompts.py</div>
+          <div class="node-path" title="prompts.py">prompts.py</div>
+          <div class="node-desc">System Prompt định hình nhân cách, năng lực và quy tắc ứng xử của Trợ lý học tập AI. Hướng dẫn agent cách tra cứu bài học, đị...</div>
+        </div>
+        
+        <div class="file-node" id="node-31" data-fid="31" data-category="ai">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#6366f1;">#31</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 3">↙ 3</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="agent.py">agent.py</div>
+          <div class="node-path" title="agent.py">agent.py</div>
+          <div class="node-desc">Bộ não của AI Chatbot. Khởi tạo mô hình ChatOpenAI (GPT-4o), kết hợp công cụ qua hàm create_tool_calling_agent(), quản lý bộ ...</div>
+        </div>
+        
+        <div class="file-node" id="node-32" data-fid="32" data-category="ai">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#6366f1;">#32</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="agent_routes.py">agent_routes.py</div>
+          <div class="node-path" title="agent_routes.py">agent_routes.py</div>
+          <div class="node-desc">API endpoints mở rộng cho ứng dụng web tương tác với AI Agent. Cung cấp API gửi tin nhắn (/chat), xóa lịch sử phiên (/clear) ...</div>
+        </div>
+        
+        <div class="file-node" id="node-33" data-fid="33" data-category="ai">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#6366f1;">#33</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="ChatBot.tsx">ChatBot.tsx</div>
+          <div class="node-path" title="ChatBot.tsx">ChatBot.tsx</div>
+          <div class="node-desc">Giao diện bong bóng Chatbot thông minh nổi ở góc dưới màn hình (Floating Action Button). Tự xây dựng bộ phân tích Markdown tù...</div>
+        </div>
+        
+      </div>
+    </div>
+    
+        </div>
+
+        <!-- COLUMN 3: Client API, LMS Portal & Frontend -->
+        <div class="space-y-4">
+          <div class="column-header">
+            <span>🌐</span> Cột 3: Client API, LMS Portal &amp; Giao diện
+          </div>
+          
+    <div class="chapter-cluster" id="ch4" data-category="frontend" style="border-color:#8b5cf6; background:rgba(139, 92, 246, 0.05);">
+      <div class="cluster-header">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🌐</span>
+          <span class="cluster-title" style="color:#8b5cf6">Chương 4: Tầng Giao tiếp Mạng & Client API (Networking)</span>
+        </div>
+        <span class="cluster-count" style="background:#8b5cf6; color:white;">2 files</span>
+      </div>
+      <div class="cluster-desc">Tầng Client API duy nhất đóng gói 5 API groups kèm In-Memory Cache 5 phút và CSS utilities.</div>
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        
+        <div class="file-node" id="node-11" data-fid="11" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#8b5cf6;">#11</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 9">↗ 9</span>
+            </div>
+          </div>
+          <div class="node-title" title="api.ts">api.ts</div>
+          <div class="node-path" title="smart-whiteboard-digitizer/src/services/api.ts">smart-whiteboard-digitizer/src/services/api.ts</div>
+          <div class="node-desc">Tầng Client API duy nhất của ứng dụng Frontend. Đóng gói toàn bộ các endpoint gọi tới Backend vào 5 đối tượng chuyên biệt: bo...</div>
+        </div>
+        
+        <div class="file-node" id="node-12" data-fid="12" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#8b5cf6;">#12</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="utils.ts">utils.ts</div>
+          <div class="node-path" title="smart-whiteboard-digitizer/src/lib/utils.ts">smart-whiteboard-digitizer/src/lib/utils.ts</div>
+          <div class="node-desc">Chứa hàm tiện ích cn() (Class Names) kinh điển trong hệ sinh thái Tailwind CSS. Kết hợp thư viện clsx và tailwind-merge để gộ...</div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="chapter-cluster" id="ch8" data-category="lms" style="border-color:#14b8a6; background:rgba(20, 184, 166, 0.05);">
+      <div class="cluster-header">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🎓</span>
+          <span class="cluster-title" style="color:#14b8a6">Chương 8: LMS - Quản lý Bài giảng, Bài tập & Học tập</span>
+        </div>
+        <span class="cluster-count" style="background:#14b8a6; color:white;">8 files</span>
+      </div>
+      <div class="cluster-desc">Quản lý Bài giảng ghép nhiều bảng, Đề thi trắc nghiệm, Nộp bài thi, Chấm điểm AI và Bảng xếp hạng.</div>
+      <div class="grid grid-cols-4 gap-3 mt-3">
+        
+        <div class="file-node" id="node-20" data-fid="20" data-category="lms">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#14b8a6;">#20</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="lecture_routes.py">lecture_routes.py</div>
+          <div class="node-path" title="lecture_routes.py">lecture_routes.py</div>
+          <div class="node-desc">API endpoints quản lý Bài giảng (Lectures). Cho phép giáo viên tạo bài giảng bằng cách ghép nhiều bảng trắng đã số hóa kèm li...</div>
+        </div>
+        
+        <div class="file-node" id="node-21" data-fid="21" data-category="lms">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#14b8a6;">#21</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="assignment_routes.py">assignment_routes.py</div>
+          <div class="node-path" title="assignment_routes.py">assignment_routes.py</div>
+          <div class="node-desc">API endpoints quản lý Bài tập (Assignments). Cho phép giáo viên giao bài tập trắc nghiệm gắn liền với một bảng trắng cụ thể c...</div>
+        </div>
+        
+        <div class="file-node" id="node-22" data-fid="22" data-category="lms">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#14b8a6;">#22</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 2">↗ 2</span>
+            </div>
+          </div>
+          <div class="node-title" title="submission_routes.py">submission_routes.py</div>
+          <div class="node-path" title="submission_routes.py">submission_routes.py</div>
+          <div class="node-desc">API endpoints quản lý việc Nộp bài (Submissions), Bảng xếp hạng (Leaderboard) và Danh sách học sinh. Lưu trữ kết quả thi kèm ...</div>
+        </div>
+        
+        <div class="file-node" id="node-23" data-fid="23" data-category="lms">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#14b8a6;">#23</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="CreateLecture.tsx">CreateLecture.tsx</div>
+          <div class="node-path" title="CreateLecture.tsx">CreateLecture.tsx</div>
+          <div class="node-desc">Giao diện dành cho Giáo viên để tạo Bài giảng mới. Cho phép nhập tiêu đề, mô tả, link video YouTube hoặc video lưu trữ, và tí...</div>
+        </div>
+        
+        <div class="file-node" id="node-24" data-fid="24" data-category="lms">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#14b8a6;">#24</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="CreateAssignment.tsx">CreateAssignment.tsx</div>
+          <div class="node-path" title="CreateAssignment.tsx">CreateAssignment.tsx</div>
+          <div class="node-desc">Giao diện Giáo viên tạo Bài tập trắc nghiệm. Cho phép chọn bảng trắng nguồn (tự động load bộ câu hỏi trắc nghiệm đã sinh từ A...</div>
+        </div>
+        
+        <div class="file-node" id="node-25" data-fid="25" data-category="lms">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#14b8a6;">#25</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="TeacherAssignmentsList.tsx">TeacherAssignmentsList.tsx</div>
+          <div class="node-path" title="TeacherAssignmentsList.tsx">TeacherAssignmentsList.tsx</div>
+          <div class="node-desc">Giao diện danh sách bài tập của Giáo viên. Hiển thị tất cả các bài tập do giáo viên đó tạo, thống kê số lượng học sinh đã nộp...</div>
+        </div>
+        
+        <div class="file-node" id="node-26" data-fid="26" data-category="lms">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#14b8a6;">#26</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 4">↙ 4</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="AssignmentView.tsx">AssignmentView.tsx</div>
+          <div class="node-path" title="AssignmentView.tsx">AssignmentView.tsx</div>
+          <div class="node-desc">Giao diện làm bài thi trắc nghiệm của Học sinh. Hiển thị nội dung bảng trắng bài học liên quan (hoặc file PDF đính kèm) để họ...</div>
+        </div>
+        
+        <div class="file-node" id="node-27" data-fid="27" data-category="lms">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#14b8a6;">#27</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="LeaderboardPage.tsx">LeaderboardPage.tsx</div>
+          <div class="node-path" title="LeaderboardPage.tsx">LeaderboardPage.tsx</div>
+          <div class="node-desc">Trang Bảng xếp hạng thành tích học tập cho từng bài tập. Hiển thị danh sách xếp hạng học sinh từ cao xuống thấp kèm huy hiệu ...</div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="chapter-cluster" id="ch10" data-category="frontend" style="border-color:#eab308; background:rgba(234, 179, 8, 0.05);">
+      <div class="cluster-header">
+        <div class="flex items-center gap-2">
+          <span class="text-base">💻</span>
+          <span class="cluster-title" style="color:#eab308">Chương 10: Frontend Main Application & UI Components</span>
+        </div>
+        <span class="cluster-count" style="background:#eab308; color:white;">12 files</span>
+      </div>
+      <div class="cluster-desc">Giao diện chính Workspace số hóa bảng, Teacher/Student Dashboard, BoardContext & IndexedDB.</div>
+      <div class="grid grid-cols-4 gap-3 mt-3">
+        
+        <div class="file-node" id="node-34" data-fid="34" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#eab308;">#34</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="BoardContext.tsx">BoardContext.tsx</div>
+          <div class="node-path" title="BoardContext.tsx">BoardContext.tsx</div>
+          <div class="node-desc">React Context quản lý kho dữ liệu Bảng số hóa ở máy khách. Cung cấp cơ chế tải danh sách tối ưu (Lite Summary), hỗ trợ lazy l...</div>
+        </div>
+        
+        <div class="file-node" id="node-35" data-fid="35" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#eab308;">#35</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="Navbar.tsx">Navbar.tsx</div>
+          <div class="node-path" title="Navbar.tsx">Navbar.tsx</div>
+          <div class="node-desc">Thanh điều hướng chính của ứng dụng. Hiển thị logo, các tab chức năng tùy biến theo vai trò người dùng (Giáo viên thấy Bài gi...</div>
+        </div>
+        
+        <div class="file-node" id="node-36" data-fid="36" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#eab308;">#36</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="Footer.tsx">Footer.tsx</div>
+          <div class="node-path" title="Footer.tsx">Footer.tsx</div>
+          <div class="node-desc">Thành phần chân trang (Footer) hiển thị thông tin bản quyền đồ án, khoa Công nghệ Thông tin 1 - Học viện Công nghệ Bưu chính ...</div>
+        </div>
+        
+        <div class="file-node" id="node-37" data-fid="37" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#eab308;">#37</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="HeroHeader.tsx">HeroHeader.tsx</div>
+          <div class="node-path" title="HeroHeader.tsx">HeroHeader.tsx</div>
+          <div class="node-desc">Banner nổi bật đầu trang chủ. Chứa tiêu đề giới thiệu hệ thống số hóa bảng trắng bằng AI và 2 nút kêu gọi hành động (CTA): &#x27;T...</div>
+        </div>
+        
+        <div class="file-node" id="node-38" data-fid="38" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#eab308;">#38</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="SubjectCategories.tsx">SubjectCategories.tsx</div>
+          <div class="node-path" title="SubjectCategories.tsx">SubjectCategories.tsx</div>
+          <div class="node-desc">Thanh lọc danh mục môn học (Toán, Vật lý, Hóa học, Sinh học, Tin học, Tiếng Anh...). Cho phép người dùng bấm chọn để lọc nhan...</div>
+        </div>
+        
+        <div class="file-node" id="node-39" data-fid="39" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#eab308;">#39</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="AutoFitBox.tsx">AutoFitBox.tsx</div>
+          <div class="node-path" title="AutoFitBox.tsx">AutoFitBox.tsx</div>
+          <div class="node-desc">Component hiển thị văn bản thông minh tự động tính toán và co giãn kích thước cỡ chữ (font-size) sao cho nội dung văn bản luô...</div>
+        </div>
+        
+        <div class="file-node" id="node-40" data-fid="40" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#eab308;">#40</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="Balloons.tsx">Balloons.tsx</div>
+          <div class="node-path" title="Balloons.tsx">Balloons.tsx</div>
+          <div class="node-desc">Component hiệu ứng hoạt ảnh bóng bay chúc mừng (Gamification). Tự động kích hoạt thả các chùm bóng bay đầy màu sắc bay từ dướ...</div>
+        </div>
+        
+        <div class="file-node" id="node-41" data-fid="41" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#eab308;">#41</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 2">↙ 2</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="Layout.tsx">Layout.tsx</div>
+          <div class="node-path" title="Layout.tsx">Layout.tsx</div>
+          <div class="node-desc">Khung giao diện mẫu dùng chung (Master Layout). Bọc Navbar ở trên cùng, phần nội dung trang (Outlet) ở giữa, Footer ở dưới và...</div>
+        </div>
+        
+        <div class="file-node" id="node-42" data-fid="42" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#eab308;">#42</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="TeacherDashboard.tsx">TeacherDashboard.tsx</div>
+          <div class="node-path" title="TeacherDashboard.tsx">TeacherDashboard.tsx</div>
+          <div class="node-desc">Bảng điều khiển trung tâm dành cho Giáo viên. Quản lý danh sách các bài giảng đã tạo, thống kê số lượng bảng số hóa, truy cập...</div>
+        </div>
+        
+        <div class="file-node" id="node-43" data-fid="43" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#eab308;">#43</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="StudentDashboard.tsx">StudentDashboard.tsx</div>
+          <div class="node-path" title="StudentDashboard.tsx">StudentDashboard.tsx</div>
+          <div class="node-desc">Bảng điều khiển trung tâm dành cho Học sinh. Hiển thị danh sách các bài giảng công khai có thể vào học, và danh sách các bài ...</div>
+        </div>
+        
+        <div class="file-node" id="node-44" data-fid="44" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#eab308;">#44</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 5">↙ 5</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="App.tsx">App.tsx</div>
+          <div class="node-path" title="smart-whiteboard-digitizer/src/App.tsx">smart-whiteboard-digitizer/src/App.tsx</div>
+          <div class="node-desc">Tệp Workspace số hóa bảng trắng đồ sộ nhất dự án (~1372 dòng code). Đóng vai trò là bộ điều phối chính: Upload ảnh/video → Ph...</div>
+        </div>
+        
+        <div class="file-node" id="node-45" data-fid="45" data-category="frontend">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#eab308;">#45</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 3">↙ 3</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="main.tsx">main.tsx</div>
+          <div class="node-path" title="smart-whiteboard-digitizer/src/main.tsx">smart-whiteboard-digitizer/src/main.tsx</div>
+          <div class="node-desc">Điểm vào (Entry point) của ứng dụng React. Khởi tạo cây component với BrowserRouter, bọc AuthProvider và BoardProvider, đồng ...</div>
+        </div>
+        
+      </div>
+    </div>
+    
+        </div>
+      </div>
+
+      <!-- BOTTOM ROW SPAN: Scripts & Prototypes -->
+      <div>
+        <div class="column-header mb-3">
+          <span>🛠️</span> Cột 4: Scripts Tiện ích, Dữ liệu Khởi tạo &amp; CLI Prototypes
+        </div>
+        
+    <div class="chapter-cluster" id="ch11" data-category="scripts" style="border-color:#64748b; background:rgba(100, 116, 139, 0.05);">
+      <div class="cluster-header">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🛠️</span>
+          <span class="cluster-title" style="color:#64748b">Chương 11: Scripts Tiện ích, Dữ liệu Khởi tạo & Nguyên mẫu</span>
+        </div>
+        <span class="cluster-count" style="background:#64748b; color:white;">6 files</span>
+      </div>
+      <div class="cluster-desc">Seed database, download weights mô hình AI, sinh vector hàng loạt, git hook logging & prototype CLI.</div>
+      <div class="grid grid-cols-6 gap-3 mt-3">
+        
+        <div class="file-node" id="node-46" data-fid="46" data-category="scripts">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#64748b;">#46</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="seed_users.py">seed_users.py</div>
+          <div class="node-path" title="seed_users.py">seed_users.py</div>
+          <div class="node-desc">Script khởi tạo dữ liệu tài khoản mẫu vào MongoDB Atlas. Tự động băm mật khẩu và tạo sẵn tài khoản Giáo viên mẫu (teacher@pti...</div>
+        </div>
+        
+        <div class="file-node" id="node-47" data-fid="47" data-category="scripts">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#64748b;">#47</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 2">↗ 2</span>
+            </div>
+          </div>
+          <div class="node-title" title="download_models.py">download_models.py</div>
+          <div class="node-path" title="download_models.py">download_models.py</div>
+          <div class="node-desc">Script tự động tải trước các tệp trọng số mô hình nặng (YOLOv8-seg, MinerU weights) về thư mục cục bộ của dự án. Đảm bảo ứng ...</div>
+        </div>
+        
+        <div class="file-node" id="node-48" data-fid="48" data-category="scripts">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#64748b;">#48</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="embed_whiteboards.py">embed_whiteboards.py</div>
+          <div class="node-path" title="embed_whiteboards.py">embed_whiteboards.py</div>
+          <div class="node-desc">Script chạy offline quét qua toàn bộ các bảng trắng đã có trong cơ sở dữ liệu MongoDB Atlas, kiểm tra những bảng nào chưa có ...</div>
+        </div>
+        
+        <div class="file-node" id="node-49" data-fid="49" data-category="scripts">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#64748b;">#49</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="log_hook.py">log_hook.py</div>
+          <div class="node-path" title="scripts/log_hook.py">scripts/log_hook.py</div>
+          <div class="node-desc">Git commit hook được nhóm phát triển sử dụng để tự động ghi lại lịch sử commit, phân tích thời gian làm việc và thống kê khối...</div>
+        </div>
+        
+        <div class="file-node" id="node-50" data-fid="50" data-category="scripts">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#64748b;">#50</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 1">↙ 1</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 0">↗ 0</span>
+            </div>
+          </div>
+          <div class="node-title" title="submit_log.py">submit_log.py</div>
+          <div class="node-path" title="scripts/submit_log.py">scripts/submit_log.py</div>
+          <div class="node-desc">Script dòng lệnh đẩy nhật ký công việc (Worklog) của nhóm sinh viên lên hệ thống theo dõi tiến độ sprint đồ án tốt nghiệp.</div>
+        </div>
+        
+        <div class="file-node" id="node-51" data-fid="51" data-category="scripts">
+          <div class="flex items-center justify-between mb-1">
+            <span class="file-id-badge" style="background:#64748b;">#51</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span class="hover:text-[var(--foreground)]" title="Liên kết đến: 0">↙ 0</span>
+              <span class="hover:text-[var(--foreground)]" title="Gọi đến file khác: 1">↗ 1</span>
+            </div>
+          </div>
+          <div class="node-title" title="agent.py">agent.py</div>
+          <div class="node-path" title="(Prototype">(Prototype</div>
+          <div class="node-desc">Bản nguyên mẫu (Prototype) đầu tiên của Trợ lý AI chạy trên giao diện dòng lệnh (CLI) ở giai đoạn đầu của đề tài (Tuần 1-2). ...</div>
+        </div>
+        
+      </div>
+    </div>
+    
+      </div>
+    </div>
+  </div>
+
+  <!-- Legend Bar -->
+  <div class="mt-3 p-3 bg-[var(--card)] border border-[var(--border)] rounded-xl text-xs flex items-center justify-between flex-wrap gap-3">
+    <div class="flex items-center gap-4 flex-wrap text-[var(--muted-foreground)]">
+      <span class="font-bold text-[var(--foreground)]">Chú giải màu đường nối:</span>
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded" style="background:#3b82f6"></span> Type Contract</span>
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded" style="background:#8b5cf6"></span> REST API Call</span>
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded" style="background:#10b981"></span> Auth &amp; Context</span>
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded" style="background:#ef4444"></span> Router Mount</span>
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded" style="background:#f97316"></span> Video Stream</span>
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded" style="background:#ec4899"></span> Layout &amp; OCR</span>
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded" style="background:#6366f1"></span> ReAct AI Tool</span>
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded" style="background:#14b8a6"></span> LMS Flow</span>
+    </div>
+    <div class="text-[11px] text-[var(--muted-foreground)]">
+      💡 Cuộn chuột ngang / dọc trên khung vẽ để xem toàn bộ 4 phía.
+    </div>
+  </div>
+
+  <!-- Hover Tooltip -->
+  <div class="smart-tooltip" id="tooltip">
+    <div id="ttHeader" class="font-bold text-sm mb-1"></div>
+    <div id="ttBadge" class="mb-2"></div>
+    <div id="ttContent" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+    <div id="ttRels" class="mt-2 pt-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]"></div>
+  </div>
+
+  <!-- Pinned Panel -->
+  <div class="pinned-panel" id="pinnedPanel">
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <div>
+        <div id="pinTitle" class="font-bold text-sm text-[var(--foreground)]"></div>
+        <div id="pinPath" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
+      </div>
+      <button id="closePinBtn" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-sm px-2 py-0.5 rounded border border-[var(--border)]">✕</button>
+    </div>
+    <div id="pinChapter" class="mb-2"></div>
+    <div id="pinBody" class="text-xs text-[var(--muted-foreground)] max-h-72 overflow-y-auto pr-1 space-y-2 leading-relaxed"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    const FILES_DATA = [{"num": 1, "filename": "types.ts", "header": "types.ts smart-whiteboard-digitizer/src/types.ts", "path": "smart-whiteboard-digitizer/src/types.ts", "chapter": "Chương 1: Data Contracts", "color": "#3b82f6", "role": "Là 'Trái tim dữ liệu' của toàn bộ ứng dụng. Định nghĩa tất cả các interface TypeScript mô tả trạng thái của Bảng số hóa, Khối nội dung OCR, Bài giảng, Bài tập và Kết quả thi. Giúp toàn bộ frontend đạt type-safety tuyệt đối.", "core": "• NormalizedBBox: Tọa độ hộp bao [x, y, width, height] được chuẩn hóa trong khoảng [0, 1] độc lập với độ phân giải ảnh gốc. • ContentBlock: Đơn vị nội dung cơ bản sau số hóa với type = 'text' | 'formula' | 'table' | 'diagram'. • DigitizedBoard: Thực thể bảng trắng hoàn chỉnh lưu trữ ảnh gốc, thumbnail, danh sách regions, contentBlocks, và trạng thái xử lý. • Assignment & Submission: Cấu trúc đề bài tập trắc nghiệm và kết quả nộp bài của học sinh bao gồm điểm số, thời gian làm và AI Feedback.", "next_ref": "Chương 5: backend/main.py: Backend Pydantic models (BoardCreate, BoardResponse) sẽ mô phỏng lại cấu trúc của DigitizedBoard. Chương 7: backend/mineru_service.py: MineruAnalysisResult sẽ xuất ra các ContentBlock theo đúng interface định nghĩa ở đây.", "rels": "src/services/api.ts: Tất cả các hàm gọi API đều import các interface từ file này để ép kiểu dữ liệu trả về."}, {"num": 2, "filename": "vite-env.d.ts", "header": "vite-env.d.ts smart-whiteboard-digitizer/src/vite-env.d.ts", "path": "smart-whiteboard-digitizer/src/vite-env.d.ts", "chapter": "Chương 1: Data Contracts", "color": "#3b82f6", "role": "Khai báo kiểu dữ liệu cho môi trường Vite Client, cho phép TypeScript nhận diện các biến môi trường như VITE_OPENAI_API_KEY, VITE_API_URL khi dùng qua import.meta.env.", "core": "• Vite Client Types: Tham chiếu triple-slash directive '/// <reference types=\"vite/client\" />' để IDE nhận biết các tính năng đặc thù của Vite.", "next_ref": "Chương 4: src/services/api.ts: Sẽ sử dụng import.meta.env.VITE_API_URL để cấu hình base URL.", "rels": ""}, {"num": 3, "filename": "config.py", "header": "config.py", "path": "config.py", "chapter": "Chương 2: Cấu hình Hệ thống & Env", "color": "#06b6d4", "role": "Module cấu hình trung tâm cho AI Agent và Backend. Đọc các biến môi trường từ tệp .env, cung cấp các hằng số cấu hình có type hint và hàm validate_config() để kiểm tra ngay khi khởi động (Fail-fast).", "core": "• EMBEDDING_MODEL: Sử dụng text-embedding-3-small với 1536 chiều, tối ưu chi phí và độ trễ cho tác vụ tìm kiếm vector. • VECTOR_SEARCH params: Thiết lập numCandidates=100 và limit=3 cho giải thuật xấp xỉ láng giềng gần nhất (ANN) trên MongoDB Atlas. • validate_config(): Hàm kiểm tra tính sẵn sàng của OPENAI_API_KEY và MONGODB_URI trước khi server nhận request.", "next_ref": "Chương 9: backend/agent/embeddings.py: Sẽ import OPENAI_API_KEY và EMBEDDING_MODEL để khởi tạo OpenAIEmbeddings. Chương 9: backend/agent/tools.py: Sẽ sử dụng VECTOR_SEARCH_LIMIT và VECTOR_SEARCH_NUM_CANDIDATES khi truy vấn MongoDB Atlas.", "rels": ""}, {"num": 4, "filename": "vite.config.ts", "header": "vite.config.ts smart-whiteboard-digitizer/vite.config.ts", "path": "smart-whiteboard-digitizer/vite.config.ts", "chapter": "Chương 2: Cấu hình Hệ thống & Env", "color": "#06b6d4", "role": "Cấu hình bộ công cụ phát triển Vite cho Frontend. Thiết lập plugin React, cấu hình path alias '@/' trỏ vào thư mục 'src/', và thiết lập Reverse Proxy chuyển tiếp các request '/api' sang backend FastAPI.", "core": "• Path Alias '@': Giúp import gọn gàng 'import { Button } from \"@/components/ui/button\"' thay vì đường dẫn tương đối nhiều cấp. • Proxy /api: Chuyển hướng request /api từ localhost:5173 sang localhost:8000 trong môi trường dev, tránh hoàn toàn lỗi CORS.", "next_ref": "Chương 5: backend/main.py: FastAPI server nhận các request được forward từ proxy này.", "rels": ""}, {"num": 5, "filename": "auth.py", "header": "auth.py smart-whiteboard-digitizer/backend/auth.py", "path": "smart-whiteboard-digitizer/backend/auth.py", "chapter": "Chương 3: Auth & Phân quyền (RBAC)", "color": "#10b981", "role": "Module tiện ích bảo mật cốt lõi phía Backend. Chịu trách nhiệm băm và kiểm tra mật khẩu bằng thuật toán Bcrypt, cấp phát và xác minh JWT Access Token (HS256, hạn 24 giờ), đồng thời định nghĩa Dependency Injection kiểm tra vai trò người dùng trong FastAPI.", "core": "• hash_password & verify_password: Bcrypt tự sinh muối (salt) ngẫu nhiên, chống lại tấn công Rainbow Table. • create_access_token: Đóng gói user_id và role vào payload, ký bằng khóa bí mật JWT_SECRET. • get_current_user: FastAPI Dependency bóc tách Bearer Token từ header Authorization và giải mã thông tin user. • require_role('teacher'): Factory dependency kiểm tra quyền nghiêm ngặt; trả về HTTP 403 Forbidden nếu không đủ thẩm quyền.", "next_ref": "Chương 8: backend/routes/lecture_routes.py: Endpoint POST /api/lectures sẽ dùng Depends(require_role('teacher')). Chương 8: backend/routes/submission_routes.py: Endpoint POST /api/submissions sẽ dùng Depends(require_role('student')).", "rels": "backend/routes/auth_routes.py: Import các hàm băm và tạo token để phục vụ đăng nhập/đăng ký."}, {"num": 6, "filename": "auth_routes.py", "header": "auth_routes.py", "path": "auth_routes.py", "chapter": "Chương 3: Auth & Phân quyền (RBAC)", "color": "#10b981", "role": "Định nghĩa các REST API endpoints cho quy trình xác thực: Đăng ký (/register), Đăng nhập (/login) và Xác thực phiên hiện tại (/me). Áp dụng pattern Dependency Injection để nhận kết nối DB từ main.py.", "core": "• init_db(database): Khởi tạo con trỏ database toàn cục khi FastAPI khởi động, tránh lỗi circular import. • POST /register: Kiểm tra email trùng lặp, băm mật khẩu, gán màu đại diện (avatar_color) ngẫu nhiên và lưu user vào collection 'users'. • POST /login: So khớp email và verify mật khẩu; trả về JWT token cùng thông tin người dùng. • GET /me: Frontend gọi khi tải trang để xác nhận token trong localStorage vẫn còn hiệu lực.", "next_ref": "Chương 7: src/contexts/AuthContext.tsx: Gọi các endpoints này để quản lý phiên đăng nhập ở giao diện người dùng.", "rels": "backend/auth.py: Sử dụng hash_password, verify_password, create_access_token."}, {"num": 7, "filename": "AuthContext.tsx", "header": "AuthContext.tsx", "path": "AuthContext.tsx", "chapter": "Chương 3: Auth & Phân quyền (RBAC)", "color": "#10b981", "role": "React Context quản lý trạng thái xác thực toàn cục phía Frontend. Lưu trữ thông tin user hiện tại, JWT token, trạng thái loading và tự động đồng bộ hóa phiên làm việc với localStorage.", "core": "• Session Persistence: useEffect khi mount sẽ kiểm tra localStorage; nếu có token, gửi request xác thực tới /api/auth/me để kiểm tra token còn hạn. • login & register: Gửi request tới API, nhận token và lưu vào cả localStorage lẫn React state. • logout: Xóa sạch token và thông tin user trong bộ nhớ máy khách (Stateless Logout). • useAuth Hook: Custom Hook giúp bất kỳ React component nào cũng có thể truy xuất user và quyền hạn một cách an toàn.", "next_ref": "Chương 3: src/components/ProtectedRoute.tsx: Sử dụng useAuth để điều hướng người dùng chưa đăng nhập về trang Login. Chương 10: src/App.tsx: Sử dụng user để hiển thị tên và avatar ở góc giao diện.", "rels": "src/types.ts: Sử dụng interface User và AuthResponse."}, {"num": 8, "filename": "ProtectedRoute.tsx", "header": "ProtectedRoute.tsx", "path": "ProtectedRoute.tsx", "chapter": "Chương 3: Auth & Phân quyền (RBAC)", "color": "#10b981", "role": "Component bảo vệ định tuyến (Route Guard) trong React Router. Ngăn chặn học sinh truy cập vào các trang dành riêng cho giáo viên hoặc ngược lại, tự động chuyển hướng về trang đăng nhập nếu chưa xác thực.", "core": "• requiredRole check: So sánh user.role với requiredRole. Nếu học sinh cố tình gõ URL của giáo viên, hệ thống lập tức redirect về trang Student Dashboard. • Loading spinner: Hiển thị hiệu ứng tải trong khi AuthContext đang xác minh token với server.", "next_ref": "Chương 10: src/main.tsx: Các Route như /teacher/* hay /student/* sẽ được bọc bởi ProtectedRoute này.", "rels": "src/contexts/AuthContext.tsx: Gọi useAuth để kiểm tra trạng thái isAuthenticated và vai trò user.role."}, {"num": 9, "filename": "LoginPage.tsx", "header": "LoginPage.tsx", "path": "LoginPage.tsx", "chapter": "Chương 3: Auth & Phân quyền (RBAC)", "color": "#10b981", "role": "Trang giao diện đăng nhập người dùng. Cung cấp form nhập email, mật khẩu với giao diện trực quan, xử lý validation và hiển thị thông báo lỗi chi tiết khi xác thực không thành công.", "core": "• Form state handling: Quản lý email và password với state React; xử lý trạng thái đang đăng nhập (loading spinner). • Tự động chuyển hướng: Sau khi đăng nhập thành công, điều hướng thông minh dựa vào vai trò: Giáo viên về /teacher, Học sinh về /student.", "next_ref": "", "rels": "src/contexts/AuthContext.tsx: Gọi hàm login() từ hook useAuth."}, {"num": 10, "filename": "RegisterPage.tsx", "header": "RegisterPage.tsx", "path": "RegisterPage.tsx", "chapter": "Chương 3: Auth & Phân quyền (RBAC)", "color": "#10b981", "role": "Trang giao diện đăng ký tài khoản mới. Cho phép người dùng lựa chọn vai trò tài khoản là Giáo viên (Teacher) hoặc Học sinh (Student), nhập họ tên đầy đủ, email và mật khẩu.", "core": "• Role selector: Giao diện chọn thẻ trực quan (Card selection) giữa vai trò Giáo viên và Học sinh. • Form validation: Kiểm tra độ dài mật khẩu tối thiểu, định dạng email trước khi gửi lên API backend.", "next_ref": "", "rels": "src/contexts/AuthContext.tsx: Gọi hàm register() từ hook useAuth."}, {"num": 11, "filename": "api.ts", "header": "api.ts smart-whiteboard-digitizer/src/services/api.ts", "path": "smart-whiteboard-digitizer/src/services/api.ts", "chapter": "Chương 4: Networking & Client API", "color": "#8b5cf6", "role": "Tầng Client API duy nhất của ứng dụng Frontend. Đóng gói toàn bộ các endpoint gọi tới Backend vào 5 đối tượng chuyên biệt: boardApi, lectureApi, assignmentApi, submissionApi và studentApi. Tích hợp sẵn cơ chế In-Memory Cache với TTL 5 phút để tối ưu tốc độ và giảm tải server.", "core": "• In-Memory Cache (TTL 5 min): Lưu trữ dữ liệu GET trong bộ nhớ; tự động trả kết quả cũ nếu chưa quá 5 phút. Tự động xóa cache (clearCache) khi thực hiện các thao tác ghi (POST/PUT/DELETE). • getAuthHeaders(): Tự động trích xuất token 'boardvision_token' từ localStorage và đính kèm vào Authorization header dạng Bearer token. • AbortSignal Support: Hỗ trợ hủy request (AbortController) khi component bị unmount, ngăn chặn tình trạng rò rỉ bộ nhớ.", "next_ref": "Chương 10: src/App.tsx: Gọi boardApi để tải, lưu và xóa bảng số hóa. Chương 8: src/pages/CreateAssignment.tsx: Gọi assignmentApi để lưu bài tập mới lên MongoDB.", "rels": "src/types.ts: Sử dụng đầy đủ các interface dữ liệu để type-safe toàn bộ kết quả trả về."}, {"num": 12, "filename": "utils.ts", "header": "utils.ts smart-whiteboard-digitizer/src/lib/utils.ts", "path": "smart-whiteboard-digitizer/src/lib/utils.ts", "chapter": "Chương 4: Networking & Client API", "color": "#8b5cf6", "role": "Chứa hàm tiện ích cn() (Class Names) kinh điển trong hệ sinh thái Tailwind CSS. Kết hợp thư viện clsx và tailwind-merge để gộp các class CSS điều kiện và giải quyết triệt để xung đột class (ví dụ 'p-4' đè 'p-2').", "core": "• cn(...inputs): Nhận danh sách class hoặc object điều kiện, trả về chuỗi class CSS đã được tối ưu và giải quyết xung đột.", "next_ref": "Chương 10: Toàn bộ UI Components: Tất cả các components và trang đều import hàm cn() này để áp dụng styling động.", "rels": ""}, {"num": 13, "filename": "main.py", "header": "main.py smart-whiteboard-digitizer/backend/main.py", "path": "smart-whiteboard-digitizer/backend/main.py", "chapter": "Chương 5: Backend Core & Database", "color": "#ef4444", "role": "Tệp khởi động trung tâm của toàn bộ ứng dụng Backend. Cấu hình môi trường PyTorch tiết kiệm RAM, kết nối MongoDB Atlas qua Motor async, thiết lập Lifespan startup/shutdown, gắn kết các sub-routers, cung cấp các endpoint Board CRUD và serve ứng dụng React SPA ở môi trường production.", "core": "• PyTorch Memory Tuning: Giới hạn luồng PyTorch và monkey-patch torch.load weights_only=False để tương thích YOLOv8 trên PyTorch 2.6+. • Async Lifespan Management: Khởi tạo kết nối MongoDB, tạo index (timestamp, email unique, assignment_id+student_id) và đóng connection pool an toàn khi dừng server. • Board CRUD & Projection: Endpoint get_boards loại trừ originalImage và embedding để tối ưu băng thông mạng khi hiển thị danh sách. • Background Embedding Generation: Sử dụng asyncio.create_task() để tự động sinh vector embedding sau khi lưu bảng mà không làm trễ response gửi về client. • OpenAI Proxy: Forward request tới api.openai.com với server-side API key khi deploy trên Railway, hỗ trợ client dev. • Production SPA Serving: Mount static assets và trả về index.html cho mọi route React khi chạy production build.", "next_ref": "Chương 6: backend/video_service.py: Được gọi tại endpoint POST /api/video/process để stream kết quả video. Chương 7: backend/mineru_service.py: Được gọi tại endpoint POST /api/mineru/analyze để phân tích layout và OCR. Chương 7: backend/pdf_generator.py: Được gọi tại endpoint POST /api/generate-pdf để tạo file PDF. Chương 9: backend/agent/embeddings.py: Được gọi trong background task generate_and_save_embedding().", "rels": "backend/routes/*.py: Gọi init_db(database) để inject kết nối MongoDB vào từng router."}, {"num": 14, "filename": "video_service.py", "header": "video_service.py", "path": "video_service.py", "chapter": "Chương 6: AI Video Pipeline (YOLOv8)", "color": "#f97316", "role": "Module thị giác máy tính cốt lõi của đề tài. Nhận video bài giảng, áp dụng mô hình phân vùng ảnh YOLOv8-seg để phát hiện người giảng viên, áp dụng thuật toán Masked Median Filter trên chuỗi khung hình để loại bỏ hoàn toàn giáo viên và khôi phục nội dung bảng bị che khuất, sau đó stream kết quả qua SSE.", "core": "• YOLOv8-seg Person Masking: Dự đoán phân vùng trên từng frame (class 0: person). Giãn nở mặt nạ (dilation 8%) để đảm bảo xóa sạch rìa áo và chuyển động nhanh. • Thuật toán Masked Median Filter: Dùng np.ma.masked_array để loại bỏ các pixel thuộc vùng người; tính giá trị trung vị (median) của các pixel bảng sạch trên cửa sổ 60s. • Server-Sent Events (SSE) Stream: Generator process_video_stream() liên tục yield các sự kiện {type: 'progress'} và {type: 'result'} dạng 'data: ...\\n\\n'. • Singleton Pattern: get_video_processor() đảm bảo mô hình YOLOv8 chỉ được nạp vào bộ nhớ một lần duy nhất.", "next_ref": "Chương 6: src/lib/videoProcessor.ts: Client TypeScript đọc và giải mã các gói tin SSE stream này.", "rels": "backend/main.py: Endpoint POST /api/video/process gọi trực tiếp service này."}, {"num": 15, "filename": "videoProcessor.ts", "header": "videoProcessor.ts", "path": "videoProcessor.ts", "chapter": "Chương 6: AI Video Pipeline (YOLOv8)", "color": "#f97316", "role": "Lớp tiện ích phía Frontend chịu trách nhiệm gửi file video lên server bằng multipart/form-data và đọc dữ liệu SSE dạng stream bằng ReadableStream reader. Giải mã từng dòng dữ liệu và bắn event ra UI.", "core": "• Stream Chunking & Buffering: Xử lý vấn đề gói tin TCP bị chia nhỏ bằng bộ đệm buffer; chỉ phân tích khi gặp ký tự xuống dòng '\\n'. • SSE Event Parsing: Bóc tách dòng bắt đầu bằng 'data: ', parse JSON và gọi các callback onProgress, onEvent tương ứng. • Keyframe Deduplication: Loại bỏ các frame trùng lặp thời gian (|time1 - time2| < 0.1s) trước khi lưu vào mảng kết quả.", "next_ref": "Chương 6: src/components/VideoUploader.tsx: Sử dụng class VideoProcessor này để thực hiện xử lý video trong giao diện.", "rels": "backend/video_service.py: Kết nối trực tiếp với SSE endpoint do video_service cung cấp."}, {"num": 16, "filename": "VideoUploader.tsx", "header": "VideoUploader.tsx", "path": "VideoUploader.tsx", "chapter": "Chương 6: AI Video Pipeline (YOLOv8)", "color": "#f97316", "role": "Component React hoàn chỉnh quản lý toàn bộ trải nghiệm người dùng trong luồng xử lý video: từ kéo thả upload, xem preview xử lý trực tiếp theo thời gian thực (Live Preview), thanh tiến độ, cho đến bộ sưu tập các khung hình sạch đã trích xuất để người dùng lựa chọn.", "core": "• 3 Trạng thái UI: Upload Dropzone → Live Processing Stream (với thanh tiến trình và ảnh preview đang xử lý) → Review Extracted Frames (bộ sưu tập frame đã xóa người). • Khung hình sạch đã tách: Mỗi khi backend tìm thấy một bảng sạch, frame đó lập tức xuất hiện trong danh sách kèm mốc thời gian (timestamp). • Multi-select Keyframes: Người dùng tích chọn những bảng trắng ưng ý nhất để chuyển tiếp sang bước số hóa OCR.", "next_ref": "Chương 10: src/App.tsx: App.tsx truyền callback onAnalyze vào VideoUploader để nhận danh sách ảnh đã chọn.", "rels": "src/lib/videoProcessor.ts: Sử dụng VideoProcessor để upload và đọc luồng SSE."}, {"num": 17, "filename": "mineru_service.py", "header": "mineru_service.py", "path": "mineru_service.py", "chapter": "Chương 7: AI Layout & OCR (MinerU & Vision)", "color": "#ec4899", "role": "Module AI xử lý tài liệu phức tạp nhất hệ thống. Sử dụng mô hình MinerU PPDocLayoutV2 để nhận diện vùng bố cục, UnimerNet để nhận diện công thức toán học sang LaTeX, và song song hóa gọi mô hình GPT-4o/Gemini Vision để OCR chữ viết tay tiếng Việt. Hỗ trợ quy trình 2 bước: Nhận diện layout (layout-only) và Trích xuất toàn phần (full extraction).", "core": "• PPDocLayoutV2 & Natural Reading Order: Phát hiện các khối text, formula, table, diagram; tự động sắp xếp theo thứ tự đọc tự nhiên 2 chiều. • IoU Deduplication: Tính chỉ số IoU giữa các hộp bao; nếu overlap > 80%, giữ lại vùng có thứ tự ưu tiên cao hơn (Formula > Table > Title > Text). • Parallel ThreadPool OCR: Chạy song song tối đa 4 worker gọi GPT-4o/Gemini Vision để OCR chữ viết tay tiếng Việt; xoay vòng API keys để tránh rate-limit. • Multi-tier Fallback Chain: GPT-4o OCR lỗi → Gemini Flash OCR lỗi → Tự động fallback về MinerU Local OCR. • Human-in-the-loop Support: Chấp nhận danh sách existing_regions từ người dùng gửi lên; giữ nguyên tọa độ hộp bao và chỉ chạy nhận diện nội dung.", "next_ref": "Chương 7: backend/pdf_generator.py: Nhận danh sách ContentBlock từ file này để dàn trang tạo file PDF. Chương 7: src/lib/gemini.ts: Client frontend gọi endpoint của file này ở 2 bước: step='layout' và step='full'.", "rels": "backend/main.py: Cung cấp endpoint POST /api/mineru/analyze gọi trực tiếp hàm analyze_image()."}, {"num": 18, "filename": "pdf_generator.py", "header": "pdf_generator.py", "path": "pdf_generator.py", "chapter": "Chương 7: AI Layout & OCR (MinerU & Vision)", "color": "#ec4899", "role": "Module xuất bản tài liệu PDF chuyên nghiệp từ kết quả số hóa bảng. Sử dụng ReportLab canvas để định vị tuyệt đối các khối nội dung theo đúng tỷ lệ ảnh gốc, kết hợp Matplotlib render công thức LaTeX sang ảnh PNG trong suốt và HTMLTableParser để vẽ bảng biểu dạng ReportLab Table.", "core": "• Unicode Font Registration: Đăng ký font DejaVuSans từ thư viện Matplotlib để hỗ trợ tiếng Việt có dấu đầy đủ. • LaTeX to PNG Rendering: Sử dụng Matplotlib text rendering để chuyển đổi công thức LaTeX thành ảnh PNG trong suốt với độ phân giải cao. • Coordinate Mapping & Y-Axis Flip: Ánh xạ tọa độ chuẩn hóa [0, 1] sang kích thước trang PDF (595pt x Height), đảo trục Y (do ReportLab có gốc tọa độ ở góc dưới-trái thay vì trên-trái). • Faded Background Overlay: Vẽ ảnh gốc bảng trắng mờ phía dưới (opacity 8%) làm nền tham chiếu trực quan.", "next_ref": "Chương 10: src/App.tsx: Nhận chuỗi base64 PDF và hiển thị trực tiếp trong thẻ <iframe> ở tab 'PDF'.", "rels": "backend/main.py: Endpoint POST /api/generate-pdf gọi hàm generate_pdf_from_analysis()."}, {"num": 19, "filename": "gemini.ts", "header": "gemini.ts smart-whiteboard-digitizer/src/lib/gemini.ts", "path": "smart-whiteboard-digitizer/src/lib/gemini.ts", "chapter": "Chương 7: AI Layout & OCR (MinerU & Vision)", "color": "#ec4899", "role": "Module client kết nối các dịch vụ AI phía Frontend. Điều phối gọi MinerU backend, sinh bản đồ bố cục dạng chữ (ASCII layout grid), và sử dụng OpenAI GPT-4o với cấu trúc JSON Schema nghiêm ngặt (Strict Schema) để tự động tạo Flashcard học tập và Quiz trắc nghiệm từ nội dung bảng số hóa.", "core": "• analyzeWhiteboard(): Hàm giao tiếp với MinerU backend theo 2 bước: step='layout' và step='full'. • generateLayoutText(): Thuật toán dựng lưới ký tự 100x75 mô phỏng lại vị trí 2D của các khối chữ trên bảng. • generateFlashcards(): Gửi prompt kèm nội dung OCR tới OpenAI; bắt buộc trả về mảng Flashcard theo JSON Schema. • generateQuiz() & Client Shuffle: Tạo bài trắc nghiệm 4 đáp án; thực hiện đảo ngẫu nhiên đáp án ở client để triệt tiêu thiên vị vị trí của LLM. • analyzeQuizResults(): Phân tích các câu hỏi đúng/sai của học sinh, trả về nhận xét 'Điểm mạnh' và 'Điểm cần cải thiện'.", "next_ref": "Chương 10: src/App.tsx: Gọi analyzeWhiteboard, generateFlashcards, generateQuiz và analyzeQuizResults.", "rels": "src/types.ts: Sử dụng ContentBlock, Flashcard, QuizQuestion."}, {"num": 20, "filename": "lecture_routes.py", "header": "lecture_routes.py", "path": "lecture_routes.py", "chapter": "Chương 8: LMS Core (Lectures, Quiz & Grading)", "color": "#14b8a6", "role": "API endpoints quản lý Bài giảng (Lectures). Cho phép giáo viên tạo bài giảng bằng cách ghép nhiều bảng trắng đã số hóa kèm link video bài giảng, hỗ trợ phân quyền xem theo vai trò giáo viên/học sinh.", "core": "• POST /api/lectures: Yêu cầu role 'teacher'; liên kết danh sách board_ids với lecture mới tạo. • GET /api/lectures: Giáo viên chỉ thấy bài giảng của mình tạo; Học sinh được phép xem toàn bộ bài giảng trong hệ thống. • Board Joining on GET detail: Khi truy vấn chi tiết bài giảng, tự động join và trả về toàn bộ nội dung của các bảng trắng trong mảng board_ids.", "next_ref": "Chương 8: src/pages/CreateLecture.tsx: Giao diện giáo viên gọi endpoint này để tạo bài giảng.", "rels": "backend/auth.py: Sử dụng get_current_user và require_role."}, {"num": 21, "filename": "assignment_routes.py", "header": "assignment_routes.py", "path": "assignment_routes.py", "chapter": "Chương 8: LMS Core (Lectures, Quiz & Grading)", "color": "#14b8a6", "role": "API endpoints quản lý Bài tập (Assignments). Cho phép giáo viên giao bài tập trắc nghiệm gắn liền với một bảng trắng cụ thể cho danh sách học sinh được chọn, tối ưu hóa truy vấn batch để tránh lỗi N+1 Query.", "core": "• Batch Fetching Boards: Sử dụng toán tử $in để lấy danh sách tiêu đề bảng chỉ trong 1 truy vấn MongoDB duy nhất thay vì N truy vấn lặp. • Projection Optimization: Loại bỏ mảng flashcards và quiz_questions nặng nề khi người dùng lấy danh sách bài tập. • has_submitted Flag: Tự động kiểm tra xem học sinh đang đăng nhập đã nộp bài tập này hay chưa để hiển thị trạng thái trên giao diện. • Cascade Delete: Xóa bài tập sẽ tự động xóa sạch toàn bộ các bài nộp (submissions) liên quan.", "next_ref": "Chương 8: src/pages/CreateAssignment.tsx: Giao diện tạo bài tập gọi POST /api/assignments. Chương 8: src/pages/StudentDashboard.tsx: Giao diện học sinh gọi GET /api/assignments để xem bài được giao.", "rels": "backend/auth.py: Kiểm tra quyền truy cập của học sinh với bài tập được giao."}, {"num": 22, "filename": "submission_routes.py", "header": "submission_routes.py", "path": "submission_routes.py", "chapter": "Chương 8: LMS Core (Lectures, Quiz & Grading)", "color": "#14b8a6", "role": "API endpoints quản lý việc Nộp bài (Submissions), Bảng xếp hạng (Leaderboard) và Danh sách học sinh. Lưu trữ kết quả thi kèm nhận xét AI của từng học sinh.", "core": "• POST /api/submissions: Yêu cầu role 'student'; kiểm tra bài tập có tồn tại và học sinh có được phân công hay không; chống nộp bài 2 lần (HTTP 409 Conflict). • Leaderboard Compound Sorting: Sắp xếp bảng xếp hạng theo [('score', -1), ('time_spent_sec', 1)]: Điểm số cao hơn đứng trước, cùng điểm thì người làm nhanh hơn đứng trước. • Batch Fetch Student Info: Truy vấn thông tin họ tên, email và avatar_color của toàn bộ học sinh trong bảng xếp hạng qua một câu lệnh duy nhất.", "next_ref": "Chương 8: src/pages/AssignmentView.tsx: Giao diện làm bài gọi POST /api/submissions. Chương 8: src/pages/LeaderboardPage.tsx: Giao diện bảng xếp hạng gọi GET /api/assignments/{id}/leaderboard.", "rels": "backend/auth.py: Sử dụng require_role('student') và require_role('teacher')."}, {"num": 23, "filename": "CreateLecture.tsx", "header": "CreateLecture.tsx", "path": "CreateLecture.tsx", "chapter": "Chương 8: LMS Core (Lectures, Quiz & Grading)", "color": "#14b8a6", "role": "Giao diện dành cho Giáo viên để tạo Bài giảng mới. Cho phép nhập tiêu đề, mô tả, link video YouTube hoặc video lưu trữ, và tích chọn các bảng trắng đã số hóa để đính kèm vào bài giảng.", "core": "• Board Selector Grid: Hiển thị danh sách các bảng trắng có sẵn kèm ảnh thumbnail để giáo viên tích chọn nhiều bảng vào cùng bài giảng. • Form Submission: Gửi dữ liệu tạo bài giảng qua lectureApi.create() và chuyển hướng về Teacher Dashboard.", "next_ref": "", "rels": "src/services/api.ts: Gọi lectureApi và boardApi."}, {"num": 24, "filename": "CreateAssignment.tsx", "header": "CreateAssignment.tsx", "path": "CreateAssignment.tsx", "chapter": "Chương 8: LMS Core (Lectures, Quiz & Grading)", "color": "#14b8a6", "role": "Giao diện Giáo viên tạo Bài tập trắc nghiệm. Cho phép chọn bảng trắng nguồn (tự động load bộ câu hỏi trắc nghiệm đã sinh từ AI), chỉnh sửa câu hỏi/đáp án trực tiếp, đặt hạn nộp và chọn học sinh cần giao bài.", "core": "• Student Multi-select: Tải danh sách học sinh từ studentApi.list() và hiển thị checklist cho phép chọn giao bài cho toàn lớp hoặc từng học sinh cụ thể. • Question Editor: Cho phép giáo viên sửa lại nội dung câu hỏi, các đáp án trắc nghiệm và đổi đáp án đúng trước khi phát hành đề.", "next_ref": "", "rels": "src/services/api.ts: Gọi assignmentApi, boardApi, studentApi."}, {"num": 25, "filename": "TeacherAssignmentsList.tsx", "header": "TeacherAssignmentsList.tsx", "path": "TeacherAssignmentsList.tsx", "chapter": "Chương 8: LMS Core (Lectures, Quiz & Grading)", "color": "#14b8a6", "role": "Giao diện danh sách bài tập của Giáo viên. Hiển thị tất cả các bài tập do giáo viên đó tạo, thống kê số lượng học sinh đã nộp bài trên tổng số học sinh được giao, và cung cấp nút xem chi tiết bài nộp cũng như bảng xếp hạng.", "core": "• Assignment Metrics: Hiển thị badge tiến độ: '{submission_count} / {student_count} đã nộp'. • Action Buttons: Nút xem Bảng xếp hạng (Leaderboard) và nút xóa bài tập (xóa cascade).", "next_ref": "", "rels": "src/services/api.ts: Gọi assignmentApi.list() và delete()."}, {"num": 26, "filename": "AssignmentView.tsx", "header": "AssignmentView.tsx", "path": "AssignmentView.tsx", "chapter": "Chương 8: LMS Core (Lectures, Quiz & Grading)", "color": "#14b8a6", "role": "Giao diện làm bài thi trắc nghiệm của Học sinh. Hiển thị nội dung bảng trắng bài học liên quan (hoặc file PDF đính kèm) để học sinh ôn tập trước khi làm bài, đồng hồ đếm thời gian làm bài, giao diện chọn đáp án A/B/C/D, và màn hình hiển thị kết quả chấm thi tức thì cùng nhận xét AI.", "core": "• Interactive Quiz Engine: Quản lý câu hỏi hiện tại, ghi nhận lựa chọn đáp án, tính toán tỷ lệ phần trăm điểm số. • Timer Tracking: Bộ đếm thời gian làm bài theo từng giây (time_spent_sec) để phục vụ xếp hạng khi đồng điểm. • AI Evaluation Display: Hiển thị hộp nhận xét Điểm mạnh và Điểm cần cải thiện do AI phân tích.", "next_ref": "", "rels": "src/services/api.ts: Gọi assignmentApi.getById() và submissionApi.submit(). src/lib/gemini.ts: Gọi analyzeQuizResults() để sinh nhận xét AI trước khi nộp."}, {"num": 27, "filename": "LeaderboardPage.tsx", "header": "LeaderboardPage.tsx", "path": "LeaderboardPage.tsx", "chapter": "Chương 8: LMS Core (Lectures, Quiz & Grading)", "color": "#14b8a6", "role": "Trang Bảng xếp hạng thành tích học tập cho từng bài tập. Hiển thị danh sách xếp hạng học sinh từ cao xuống thấp kèm huy hiệu Vàng, Bạc, Đồng cho Top 3, điểm số phần trăm và thời gian hoàn thành bài thi.", "core": "• Rank Badges: Hiển thị icon cúp vàng (Rank 1), cúp bạc (Rank 2), cúp đồng (Rank 3) và số thứ tự cho các vị trí còn lại. • Avatar Initials: Hiển thị chữ cái đầu của học sinh trên nền màu avatar_color ngẫu nhiên được lưu từ hệ thống auth.", "next_ref": "", "rels": "src/services/api.ts: Gọi submissionApi.getLeaderboard()."}, {"num": 28, "filename": "embeddings.py", "header": "embeddings.py", "path": "embeddings.py", "chapter": "Chương 9: RAG Chatbot (ReAct Agent)", "color": "#6366f1", "role": "Module xử lý vector embeddings sử dụng mô hình OpenAI text-embedding-3-small (1536 chiều). Cung cấp hàm tiền xử lý văn bản và sinh vector bất đồng bộ (dùng trong background task) cũng như đồng bộ (dùng trong script offline).", "core": "• create_embedding_text(): Ghép có cấu trúc: Tiêu đề + Tóm tắt + Nội dung bảng kèm nhãn tiếng Việt để model nắm bắt ngữ cảnh tốt nhất. • Singleton OpenAIEmbeddings: Khởi tạo một instance duy nhất để tái sử dụng connection pool tới OpenAI API.", "next_ref": "Chương 9: backend/agent/tools.py: Tool search_whiteboards sẽ gọi hàm generate_embedding() này để chuyển câu hỏi của học sinh thành vector.", "rels": "backend/agent/config.py: Sử dụng OPENAI_API_KEY và EMBEDDING_MODEL."}, {"num": 29, "filename": "tools.py", "header": "tools.py", "path": "tools.py", "chapter": "Chương 9: RAG Chatbot (ReAct Agent)", "color": "#6366f1", "role": "Định nghĩa 3 công cụ (Tools) chuyên trách mà LangChain Agent có thể tự động quyết định kích hoạt dựa trên câu hỏi của học sinh. Chứa logic truy vấn tìm kiếm ngữ nghĩa trên MongoDB Atlas Vector Search.", "core": "• Tool search_whiteboards: Chuyển câu truy vấn thành vector → Thực thi $vectorSearch pipeline trên Atlas → Trả về top 3 bài học liên quan nhất kèm điểm tương đồng. • Tool get_whiteboard_details: Lấy toàn bộ công thức, nội dung văn bản và câu hỏi trắc nghiệm của một bài học cụ thể theo ID. • Tool generate_quiz: Lấy mẫu ngẫu nhiên ($sample) các câu hỏi trắc nghiệm từ các bảng thuộc môn học yêu cầu để cho học sinh luyện tập. • init_tools_db(): Hàm tiêm kết nối MongoDB vào module tools khi server khởi động.", "next_ref": "Chương 9: backend/agent/agent.py: AgentExecutor sẽ nhận danh sách ALL_TOOLS từ file này để ra quyết định ReAct.", "rels": "backend/agent/embeddings.py: Gọi generate_embedding() để sinh vector cho query."}, {"num": 30, "filename": "prompts.py", "header": "prompts.py", "path": "prompts.py", "chapter": "Chương 9: RAG Chatbot (ReAct Agent)", "color": "#6366f1", "role": "System Prompt định hình nhân cách, năng lực và quy tắc ứng xử của Trợ lý học tập AI. Hướng dẫn agent cách tra cứu bài học, định dạng công thức toán học KaTeX và yêu cầu trung thực, không được tự bịa đặt thông tin ngoài bài giảng.", "core": "• Persona Definition: Định nghĩa vai trò là Trợ lý Học tập AI hỗ trợ học sinh ôn tập các bài giảng trên bảng trắng. • Workflow Instructions: Hướng dẫn quy trình tư duy: Khi học sinh hỏi bài → Tìm kiếm bảng liên quan → Lấy chi tiết nội dung → Giải thích rõ ràng và trích dẫn bài giảng nào. • Formatting Rules: Yêu cầu bọc công thức toán học bằng $...$ hoặc $$...$$ để frontend render KaTeX mượt mà.", "next_ref": "Chương 9: backend/agent/agent.py: SYSTEM_PROMPT được nhúng vào ChatPromptTemplate.", "rels": ""}, {"num": 31, "filename": "agent.py", "header": "agent.py", "path": "agent.py", "chapter": "Chương 9: RAG Chatbot (ReAct Agent)", "color": "#6366f1", "role": "Bộ não của AI Chatbot. Khởi tạo mô hình ChatOpenAI (GPT-4o), kết hợp công cụ qua hàm create_tool_calling_agent(), quản lý bộ nhớ đàm thoại của từng phiên (SessionManager) và cung cấp hàm gọi chính chat_with_agent().", "core": "• SessionManager: Lưu lịch sử hội thoại per-session trong bộ nhớ RAM; tự động cắt tỉa (trim) chỉ giữ lại 20 tin nhắn gần nhất để không tràn cửa sổ ngữ cảnh. • create_tool_calling_agent: Sử dụng tính năng Function Calling tự nhiên của OpenAI GPT-4o, ổn định và chính xác hơn cơ chế parse text truyền thống. • AgentExecutor: Điều phối vòng lặp suy nghĩ và thực thi (Thought - Action - Observation); giới hạn tối đa 5 bước lặp để chống treo vòng lặp vô tận.", "next_ref": "Chương 9: backend/routes/agent_routes.py: Route POST /api/agent/chat gọi hàm chat_with_agent() của file này.", "rels": "backend/agent/tools.py: Sử dụng ALL_TOOLS. backend/agent/prompts.py: Sử dụng SYSTEM_PROMPT."}, {"num": 32, "filename": "agent_routes.py", "header": "agent_routes.py", "path": "agent_routes.py", "chapter": "Chương 9: RAG Chatbot (ReAct Agent)", "color": "#6366f1", "role": "API endpoints mở rộng cho ứng dụng web tương tác với AI Agent. Cung cấp API gửi tin nhắn (/chat), xóa lịch sử phiên (/clear) và kiểm tra sức khỏe agent (/status).", "core": "• POST /chat: Nhận tin nhắn và session_id; tự sinh UUID session_id mới nếu là lần đầu trò chuyện; trả về câu trả lời của agent. • POST /clear: Xóa bộ nhớ đàm thoại của phiên khi người dùng ấn nút 'Làm mới cuộc trò chuyện'. • GET /status: Trả về trạng thái hoạt động, số session đang hoạt động và danh sách các tools sẵn sàng.", "next_ref": "Chương 9: src/components/ChatBot.tsx: Giao diện chat phía frontend gọi các endpoint này.", "rels": "backend/agent/agent.py: Gọi chat_with_agent() và clear_session()."}, {"num": 33, "filename": "ChatBot.tsx", "header": "ChatBot.tsx", "path": "ChatBot.tsx", "chapter": "Chương 9: RAG Chatbot (ReAct Agent)", "color": "#6366f1", "role": "Giao diện bong bóng Chatbot thông minh nổi ở góc dưới màn hình (Floating Action Button). Tự xây dựng bộ phân tích Markdown tùy biến (Custom Markdown Renderer) hỗ trợ hiển thị công thức toán học KaTeX, khối mã code, danh sách gạch đầu dòng và gợi ý câu hỏi nhanh.", "core": "• Custom Inline Parser: Tự parse các ký tự đặc biệt ($$math$$, $inline$, **bold**, `code`) mà không cần thư viện markdown cồng kềnh ngoài. • Quick Suggestion Chips: 3 nút gợi ý câu hỏi nhanh ('Tìm bài học', 'Tạo bài trắc nghiệm', 'Giải thích công thức') khi người dùng mới mở chat. • Auto-resizing Input: Thẻ textarea tự động giãn chiều cao theo nội dung người dùng gõ (từ 1 đến 3 dòng) và tự cuộn xuống tin nhắn mới nhất.", "next_ref": "Chương 10: src/components/Layout.tsx: Layout chính nhúng ChatBot này vào để xuất hiện xuyên suốt mọi trang.", "rels": "backend/routes/agent_routes.py: Gửi tin nhắn tới POST /api/agent/chat."}, {"num": 34, "filename": "BoardContext.tsx", "header": "BoardContext.tsx", "path": "BoardContext.tsx", "chapter": "Chương 10: Frontend Main App & UI Components", "color": "#eab308", "role": "React Context quản lý kho dữ liệu Bảng số hóa ở máy khách. Cung cấp cơ chế tải danh sách tối ưu (Lite Summary), hỗ trợ lazy loading chi tiết bảng (getBoardDetail) và lưu trữ dự phòng ở trình duyệt qua IndexedDB (idb-keyval).", "core": "• Optimistic Updates: Cập nhật state React ngay lập tức khi thêm/sửa/xóa bảng để giao diện phản hồi mượt mà không có độ trễ mạng. • IndexedDB Fallback: Lưu trữ bản sao dữ liệu bảng vào IndexedDB của trình duyệt để người dùng có thể xem lại ngay cả khi offline.", "next_ref": "Chương 10: src/App.tsx: Gọi useBoards() để lấy danh sách bảng và bảng đang active.", "rels": "src/services/api.ts: Gọi boardApi để tương tác với server."}, {"num": 35, "filename": "Navbar.tsx", "header": "Navbar.tsx", "path": "Navbar.tsx", "chapter": "Chương 10: Frontend Main App & UI Components", "color": "#eab308", "role": "Thanh điều hướng chính của ứng dụng. Hiển thị logo, các tab chức năng tùy biến theo vai trò người dùng (Giáo viên thấy Bài giảng & Bài tập; Học sinh thấy Bảng điều khiển & Bài tập được giao), thông tin user và nút đăng xuất.", "core": "• Role-based Navigation: Hiển thị menu tương ứng: Giáo viên có tab 'Tạo bài giảng', 'Bài tập'; Học sinh có tab 'Nhiệm vụ', 'Bảng xếp hạng'. • Avatar Dropdown: Hiển thị chữ cái đầu tên người dùng trên nền avatar_color đồng bộ với backend.", "next_ref": "", "rels": "src/contexts/AuthContext.tsx: Lấy user và hàm logout."}, {"num": 36, "filename": "Footer.tsx", "header": "Footer.tsx", "path": "Footer.tsx", "chapter": "Chương 10: Frontend Main App & UI Components", "color": "#eab308", "role": "Thành phần chân trang (Footer) hiển thị thông tin bản quyền đồ án, khoa Công nghệ Thông tin 1 - Học viện Công nghệ Bưu chính Viễn thông và các liên kết giới thiệu.", "core": "• Static Footer: Thiết kế tối giản, sạch sẽ, cố định ở cuối trang.", "next_ref": "", "rels": ""}, {"num": 37, "filename": "HeroHeader.tsx", "header": "HeroHeader.tsx", "path": "HeroHeader.tsx", "chapter": "Chương 10: Frontend Main App & UI Components", "color": "#eab308", "role": "Banner nổi bật đầu trang chủ. Chứa tiêu đề giới thiệu hệ thống số hóa bảng trắng bằng AI và 2 nút kêu gọi hành động (CTA): 'Tải lên ảnh bảng' và 'Tải lên video bài giảng'.", "core": "• File Input Trigger: Kích hoạt thẻ input file ẩn khi người dùng ấn nút; hỗ trợ cả luồng upload ảnh đơn lẻ lẫn upload video bài giảng.", "next_ref": "Chương 10: src/App.tsx: Truyền các callback handleFileUpload và onVideoUpload vào HeroHeader.", "rels": ""}, {"num": 38, "filename": "SubjectCategories.tsx", "header": "SubjectCategories.tsx", "path": "SubjectCategories.tsx", "chapter": "Chương 10: Frontend Main App & UI Components", "color": "#eab308", "role": "Thanh lọc danh mục môn học (Toán, Vật lý, Hóa học, Sinh học, Tin học, Tiếng Anh...). Cho phép người dùng bấm chọn để lọc nhanh danh sách bảng trắng theo từng môn học cụ thể.", "core": "• Subject Metadata: Mỗi môn học có icon, mã màu và hình nền đặc trưng riêng (Toán học màu xanh lam, Vật lý màu tím...).", "next_ref": "", "rels": ""}, {"num": 39, "filename": "AutoFitBox.tsx", "header": "AutoFitBox.tsx", "path": "AutoFitBox.tsx", "chapter": "Chương 10: Frontend Main App & UI Components", "color": "#eab308", "role": "Component hiển thị văn bản thông minh tự động tính toán và co giãn kích thước cỡ chữ (font-size) sao cho nội dung văn bản luôn nằm vừa khít bên trong kích thước hộp bao của nó mà không bị tràn viền.", "core": "• Binary Search Font-size: Sử dụng thuật toán tìm kiếm nhị phân để dò tìm kích thước font tối đa mà nội dung không bị vượt quá scrollWidth/scrollHeight.", "next_ref": "", "rels": ""}, {"num": 40, "filename": "Balloons.tsx", "header": "Balloons.tsx", "path": "Balloons.tsx", "chapter": "Chương 10: Frontend Main App & UI Components", "color": "#eab308", "role": "Component hiệu ứng hoạt ảnh bóng bay chúc mừng (Gamification). Tự động kích hoạt thả các chùm bóng bay đầy màu sắc bay từ dưới màn hình lên khi học sinh hoàn thành bài kiểm tra đạt điểm số cao (>= 80%).", "core": "• CSS Keyframe Animation: Sử dụng hoạt ảnh CSS thuần giúp bóng bay bay lượn ngẫu nhiên mà không gây tụt khung hình của trình duyệt.", "next_ref": "", "rels": ""}, {"num": 41, "filename": "Layout.tsx", "header": "Layout.tsx", "path": "Layout.tsx", "chapter": "Chương 10: Frontend Main App & UI Components", "color": "#eab308", "role": "Khung giao diện mẫu dùng chung (Master Layout). Bọc Navbar ở trên cùng, phần nội dung trang (Outlet) ở giữa, Footer ở dưới và thả widget ChatBot ở góc phải màn hình.", "core": "• React Router Outlet: Render nội dung các trang con bên trong thẻ <main>.", "next_ref": "Chương 10: src/main.tsx: Các Route chính đều được bọc bên trong thẻ <Layout />.", "rels": "src/components/Navbar.tsx: Render Navbar. src/components/ChatBot.tsx: Render ChatBot floating."}, {"num": 42, "filename": "TeacherDashboard.tsx", "header": "TeacherDashboard.tsx", "path": "TeacherDashboard.tsx", "chapter": "Chương 10: Frontend Main App & UI Components", "color": "#eab308", "role": "Bảng điều khiển trung tâm dành cho Giáo viên. Quản lý danh sách các bài giảng đã tạo, thống kê số lượng bảng số hóa, truy cập nhanh vào công cụ số hóa bảng mới và quản trị bài tập.", "core": "• Teacher Overview: Hiển thị tổng quan các bài giảng, bảng trắng mới số hóa và lối tắt tới trang tạo bài giảng.", "next_ref": "", "rels": "src/services/api.ts: Tải danh sách bài giảng qua lectureApi.list()."}, {"num": 43, "filename": "StudentDashboard.tsx", "header": "StudentDashboard.tsx", "path": "StudentDashboard.tsx", "chapter": "Chương 10: Frontend Main App & UI Components", "color": "#eab308", "role": "Bảng điều khiển trung tâm dành cho Học sinh. Hiển thị danh sách các bài giảng công khai có thể vào học, và danh sách các bài tập được giáo viên giao kèm trạng thái 'Đã nộp' hoặc 'Chưa làm', điểm số đã đạt được và hạn nộp bài.", "core": "• Assignment Status Cards: Thẻ bài tập có màu sắc phân biệt rõ ràng: Đã nộp (màu xanh lá kèm điểm số) vs Chưa nộp (màu vàng kèm nút 'Làm bài ngay').", "next_ref": "", "rels": "src/services/api.ts: Gọi assignmentApi.list() và lectureApi.list()."}, {"num": 44, "filename": "App.tsx", "header": "App.tsx smart-whiteboard-digitizer/src/App.tsx", "path": "smart-whiteboard-digitizer/src/App.tsx", "chapter": "Chương 10: Frontend Main App & UI Components", "color": "#eab308", "role": "Tệp Workspace số hóa bảng trắng đồ sộ nhất dự án (~1372 dòng code). Đóng vai trò là bộ điều phối chính: Upload ảnh/video → Phân tích bố cục MinerU → Giao diện Review Layout cho phép giáo viên chỉnh sửa/đổi nhãn Bounding Box (Human-in-the-loop) → Trích xuất nội dung toàn phần (Digitized) → Sinh Flashcard vuốt tương tác → Làm bài Quiz trắc nghiệm → Tạo và xem trước file PDF.", "core": "• State Machine Status: Điều phối chu trình số hóa: 'processing' → 'review_layout' → 'extracting_content' → 'completed'. • Human-in-the-loop Layout Editor: Vẽ các khung viền hộp bao tuyệt đối đè lên ảnh gốc; click vào vùng để đổi nhãn thành TEXT / FORMULA / TABLE / IMAGE hoặc xóa vùng nhận diện sai. • CSS Clip Crop Trick: Hiển thị phần ảnh gốc cắt tương ứng với từng khối nội dung bằng cách biến đổi transform: translate() theo tọa độ chuẩn hóa. • Spaced Repetition Flashcards: Hoạt ảnh kéo thả (swipe drag) thẻ flashcard sang phải (đã thuộc) hoặc sang trái (cần học lại) bằng motion/react. • PDF Generation Trigger: Gọi /api/generate-pdf, chuyển đổi base64 sang Blob URL và hiển thị ngay trên tab 'PDF'.", "next_ref": "", "rels": "src/lib/gemini.ts: Gọi analyzeWhiteboard, generateFlashcards, generateQuiz. src/contexts/BoardContext.tsx: Gọi useBoards() để lưu và cập nhật bảng. src/components/VideoUploader.tsx: Nhúng component xử lý video."}, {"num": 45, "filename": "main.tsx", "header": "main.tsx smart-whiteboard-digitizer/src/main.tsx", "path": "smart-whiteboard-digitizer/src/main.tsx", "chapter": "Chương 10: Frontend Main App & UI Components", "color": "#eab308", "role": "Điểm vào (Entry point) của ứng dụng React. Khởi tạo cây component với BrowserRouter, bọc AuthProvider và BoardProvider, đồng thời định nghĩa cấu hình toàn bộ các Route bảo vệ trong hệ thống.", "core": "• Routing Architecture: Định nghĩa cây route: '/' (App Workspace), '/login', '/register', '/teacher/*' (Dashboard, Create Lecture, Create Assignment, Assignments List), '/student/*' (Dashboard, Assignment View, Leaderboard).", "next_ref": "", "rels": "src/contexts/AuthContext.tsx: Bọc AuthProvider ra ngoài cùng. src/contexts/BoardContext.tsx: Bọc BoardProvider."}, {"num": 46, "filename": "seed_users.py", "header": "seed_users.py", "path": "seed_users.py", "chapter": "Chương 11: Scripts Tiện ích & Prototypes", "color": "#64748b", "role": "Script khởi tạo dữ liệu tài khoản mẫu vào MongoDB Atlas. Tự động băm mật khẩu và tạo sẵn tài khoản Giáo viên mẫu (teacher@ptit.edu.vn) và các tài khoản Học sinh mẫu để phục vụ kiểm thử và chấm đồ án.", "core": "• Default Credentials: Mật khẩu mặc định: 'password123', tài khoản giáo viên: teacher@ptit.edu.vn, học sinh: student1@ptit.edu.vn.", "next_ref": "", "rels": "backend/auth.py: Sử dụng hash_password để băm mật khẩu."}, {"num": 47, "filename": "download_models.py", "header": "download_models.py", "path": "download_models.py", "chapter": "Chương 11: Scripts Tiện ích & Prototypes", "color": "#64748b", "role": "Script tự động tải trước các tệp trọng số mô hình nặng (YOLOv8-seg, MinerU weights) về thư mục cục bộ của dự án. Đảm bảo ứng dụng có thể khởi động ngay khi triển khai mà không bị nghẽn mạng.", "core": "• Offline Readiness: Tải trước trọng số giúp server FastAPI khởi động tức thì, không bị timeout lần đầu.", "next_ref": "", "rels": ""}, {"num": 48, "filename": "embed_whiteboards.py", "header": "embed_whiteboards.py", "path": "embed_whiteboards.py", "chapter": "Chương 11: Scripts Tiện ích & Prototypes", "color": "#64748b", "role": "Script chạy offline quét qua toàn bộ các bảng trắng đã có trong cơ sở dữ liệu MongoDB Atlas, kiểm tra những bảng nào chưa có trường vector 'embedding' thì sẽ gọi OpenAI API để sinh và cập nhật hàng loạt.", "core": "• Batch Backfill: Giúp phục hồi và sinh vector cho các dữ liệu cũ trước khi tính năng RAG Chatbot được tích hợp vào hệ thống.", "next_ref": "", "rels": "backend/agent/embeddings.py: Gọi generate_embedding_sync()."}, {"num": 49, "filename": "log_hook.py", "header": "log_hook.py scripts/log_hook.py", "path": "scripts/log_hook.py", "chapter": "Chương 11: Scripts Tiện ích & Prototypes", "color": "#64748b", "role": "Git commit hook được nhóm phát triển sử dụng để tự động ghi lại lịch sử commit, phân tích thời gian làm việc và thống kê khối lượng đóng góp mã nguồn của từng thành viên trong đồ án.", "core": "• Git Automation: Chạy tự động mỗi khi thành viên thực hiện 'git commit'.", "next_ref": "", "rels": ""}, {"num": 50, "filename": "submit_log.py", "header": "submit_log.py scripts/submit_log.py", "path": "scripts/submit_log.py", "chapter": "Chương 11: Scripts Tiện ích & Prototypes", "color": "#64748b", "role": "Script dòng lệnh đẩy nhật ký công việc (Worklog) của nhóm sinh viên lên hệ thống theo dõi tiến độ sprint đồ án tốt nghiệp.", "core": "• Sprint Reporting: Đóng gói nhật ký commit thành file markdown tổng hợp để giảng viên hướng dẫn theo dõi.", "next_ref": "", "rels": ""}, {"num": 51, "filename": "agent.py", "header": "agent.py (Prototype CLI) src/agent.py", "path": "(Prototype", "chapter": "Chương 11: Scripts Tiện ích & Prototypes", "color": "#64748b", "role": "Bản nguyên mẫu (Prototype) đầu tiên của Trợ lý AI chạy trên giao diện dòng lệnh (CLI) ở giai đoạn đầu của đề tài (Tuần 1-2). Minh chứng cho quá trình nghiên cứu và phát triển phần mềm lặp (Iterative Software Development) của nhóm.", "core": "• CLI Prototype: Chạy độc lập trên terminal để kiểm chứng tính khả thi của LangChain ReAct trước khi tích hợp vào hệ thống web FastAPI.", "next_ref": "", "rels": ""}];
+    const EDGES_DATA = [{"from": 1, "to": 11, "type": "contract", "label": "Type Contracts", "desc": "src/types.ts định nghĩa DigitizedBoard, ContentBlock, Assignment, Submission cho api.ts ép kiểu kết quả."}, {"from": 1, "to": 7, "type": "contract", "label": "Auth Types", "desc": "src/types.ts cung cấp interface User và AuthResponse cho AuthContext.tsx."}, {"from": 1, "to": 19, "type": "contract", "label": "Block Types", "desc": "src/types.ts định nghĩa ContentBlock, Flashcard, QuizQuestion cho gemini.ts."}, {"from": 2, "to": 11, "type": "env", "label": "Vite Env", "desc": "src/vite-env.d.ts khai báo kiểu VITE_API_URL cho api.ts dùng import.meta.env."}, {"from": 3, "to": 13, "type": "config", "label": "DB & Env", "desc": "backend/agent/config.py cung cấp MONGO_URI, DATABASE_NAME cho main.py kết nối Motor MongoDB."}, {"from": 3, "to": 28, "type": "config", "label": "OpenAI Key", "desc": "backend/agent/config.py cung cấp OPENAI_API_KEY, EMBEDDING_MODEL cho embeddings.py."}, {"from": 4, "to": 13, "type": "proxy", "label": "API Proxy", "desc": "vite.config.ts cấu hình proxy /api chuyển tiếp request sang backend FastAPI http://localhost:8000."}, {"from": 5, "to": 6, "type": "auth", "label": "Bcrypt & JWT", "desc": "backend/auth.py cung cấp hash_password, verify_password, create_access_token cho auth_routes.py."}, {"from": 5, "to": 20, "type": "auth", "label": "RBAC Teacher", "desc": "backend/auth.py cung cấp require_role(\"teacher\") bảo vệ lecture_routes.py."}, {"from": 5, "to": 21, "type": "auth", "label": "RBAC Assign", "desc": "backend/auth.py xác thực quyền học sinh/giáo viên trong assignment_routes.py."}, {"from": 5, "to": 22, "type": "auth", "label": "RBAC Submit", "desc": "backend/auth.py cung cấp require_role(\"student\") bảo vệ submission_routes.py."}, {"from": 5, "to": 46, "type": "auth", "label": "Hash Password", "desc": "backend/auth.py cung cấp hash_password cho seed_users.py tạo tài khoản mẫu."}, {"from": 6, "to": 7, "type": "api", "label": "/api/auth/*", "desc": "backend/routes/auth_routes.py xử lý đăng ký, đăng nhập cho AuthContext.tsx."}, {"from": 7, "to": 8, "type": "state", "label": "useAuth()", "desc": "src/contexts/AuthContext.tsx cung cấp isAuthenticated, user.role cho ProtectedRoute.tsx kiểm tra."}, {"from": 7, "to": 9, "type": "state", "label": "login()", "desc": "src/contexts/AuthContext.tsx cung cấp hàm login() cho LoginPage.tsx."}, {"from": 7, "to": 10, "type": "state", "label": "register()", "desc": "src/contexts/AuthContext.tsx cung cấp hàm register() cho RegisterPage.tsx."}, {"from": 7, "to": 35, "type": "state", "label": "user & logout", "desc": "src/contexts/AuthContext.tsx cung cấp thông tin user và hàm logout() cho Navbar.tsx."}, {"from": 8, "to": 45, "type": "route", "label": "Route Guard", "desc": "src/components/ProtectedRoute.tsx bọc các route /teacher và /student trong main.tsx."}, {"from": 11, "to": 13, "type": "api", "label": "REST API Cache", "desc": "src/services/api.ts gọi toàn bộ REST endpoints của main.py kèm in-memory cache 5 phút."}, {"from": 11, "to": 23, "type": "api", "label": "lectureApi", "desc": "src/services/api.ts cung cấp lectureApi cho CreateLecture.tsx lưu bài giảng."}, {"from": 11, "to": 24, "type": "api", "label": "assignmentApi", "desc": "src/services/api.ts cung cấp assignmentApi cho CreateAssignment.tsx tạo đề thi."}, {"from": 11, "to": 25, "type": "api", "label": "list & delete", "desc": "src/services/api.ts cung cấp assignmentApi.list() cho TeacherAssignmentsList.tsx."}, {"from": 11, "to": 26, "type": "api", "label": "submit & get", "desc": "src/services/api.ts cung cấp submissionApi.submit() cho AssignmentView.tsx nộp bài."}, {"from": 11, "to": 27, "type": "api", "label": "Leaderboard", "desc": "src/services/api.ts cung cấp submissionApi.getLeaderboard() cho LeaderboardPage.tsx."}, {"from": 11, "to": 34, "type": "api", "label": "boardApi", "desc": "src/services/api.ts cung cấp boardApi cho BoardContext.tsx đồng bộ dữ liệu bảng."}, {"from": 11, "to": 42, "type": "api", "label": "LMS Dashboard", "desc": "src/services/api.ts cung cấp dữ liệu bài giảng/bài tập cho TeacherDashboard.tsx."}, {"from": 11, "to": 43, "type": "api", "label": "Student LMS", "desc": "src/services/api.ts cung cấp bài tập được giao cho StudentDashboard.tsx."}, {"from": 13, "to": 6, "type": "router", "label": "include_router", "desc": "backend/main.py gắn kết auth_routes và inject MongoDB database."}, {"from": 13, "to": 20, "type": "router", "label": "include_router", "desc": "backend/main.py gắn kết lecture_routes quản lý bài giảng."}, {"from": 13, "to": 21, "type": "router", "label": "include_router", "desc": "backend/main.py gắn kết assignment_routes quản lý bài tập."}, {"from": 13, "to": 22, "type": "router", "label": "include_router", "desc": "backend/main.py gắn kết submission_routes chấm điểm và xếp hạng."}, {"from": 13, "to": 32, "type": "router", "label": "include_router", "desc": "backend/main.py gắn kết agent_routes phục vụ Chatbot AI."}, {"from": 13, "to": 14, "type": "service", "label": "Call YOLOv8", "desc": "backend/main.py gọi process_video_stream() trong video_service.py tại /api/video/process."}, {"from": 13, "to": 17, "type": "service", "label": "Call MinerU", "desc": "backend/main.py gọi analyze_image() trong mineru_service.py tại /api/mineru/analyze."}, {"from": 13, "to": 18, "type": "service", "label": "Call PDF Gen", "desc": "backend/main.py gọi generate_pdf_from_analysis() trong pdf_generator.py tại /api/generate-pdf."}, {"from": 14, "to": 15, "type": "stream", "label": "SSE Stream", "desc": "backend/video_service.py stream kết quả frame bảng sạch về cho videoProcessor.ts."}, {"from": 15, "to": 16, "type": "client", "label": "Process Video", "desc": "src/lib/videoProcessor.ts cung cấp class VideoProcessor cho VideoUploader.tsx upload video."}, {"from": 16, "to": 44, "type": "ui", "label": "Extracted Frames", "desc": "src/components/VideoUploader.tsx chuyển giao các frame đã tách người cho App.tsx để số hóa."}, {"from": 17, "to": 18, "type": "ai", "label": "ContentBlocks", "desc": "backend/mineru_service.py trích xuất ContentBlock sang pdf_generator.py dựng file PDF."}, {"from": 17, "to": 19, "type": "ai", "label": "Vision OCR", "desc": "backend/mineru_service.py kết hợp với gemini.ts phía client để xử lý đa luồng OCR."}, {"from": 18, "to": 44, "type": "pdf", "label": "Base64 PDF", "desc": "backend/pdf_generator.py xuất PDF base64 trả về cho App.tsx hiển thị trực tiếp."}, {"from": 19, "to": 44, "type": "ai", "label": "Flashcard/Quiz", "desc": "src/lib/gemini.ts sinh flashcards và câu hỏi quiz cho bảng trong App.tsx."}, {"from": 19, "to": 26, "type": "ai", "label": "AI Feedback", "desc": "src/lib/gemini.ts gọi analyzeQuizResults() sinh nhận xét cá nhân hóa trong AssignmentView.tsx."}, {"from": 20, "to": 23, "type": "lms", "label": "Save Lecture", "desc": "backend/routes/lecture_routes.py nhận payload lưu bài giảng từ CreateLecture.tsx."}, {"from": 21, "to": 24, "type": "lms", "label": "Save Assign", "desc": "backend/routes/assignment_routes.py nhận đề bài tập từ CreateAssignment.tsx."}, {"from": 22, "to": 26, "type": "lms", "label": "Submit Exam", "desc": "backend/routes/submission_routes.py nhận bài làm và lưu điểm từ AssignmentView.tsx."}, {"from": 22, "to": 27, "type": "lms", "label": "Ranking Data", "desc": "backend/routes/submission_routes.py trả bảng xếp hạng cho LeaderboardPage.tsx."}, {"from": 28, "to": 29, "type": "rag", "label": "Embedding Func", "desc": "backend/agent/embeddings.py cung cấp hàm generate_embedding() cho search tool trong tools.py."}, {"from": 29, "to": 31, "type": "rag", "label": "ALL_TOOLS", "desc": "backend/agent/tools.py cung cấp 3 công cụ (search, detail, quiz) cho agent.py."}, {"from": 30, "to": 31, "type": "rag", "label": "System Prompt", "desc": "backend/agent/prompts.py cung cấp SYSTEM_PROMPT định hình tính cách cho agent.py."}, {"from": 31, "to": 32, "type": "rag", "label": "Agent Executor", "desc": "backend/agent/agent.py cung cấp hàm chat_with_agent() cho agent_routes.py."}, {"from": 32, "to": 33, "type": "rag", "label": "SSE / Chat API", "desc": "backend/routes/agent_routes.py tiếp nhận câu hỏi và stream câu trả lời tới ChatBot.tsx."}, {"from": 33, "to": 41, "type": "ui", "label": "Floating Widget", "desc": "src/components/ChatBot.tsx được nhúng vào Layout.tsx xuất hiện trên mọi trang."}, {"from": 34, "to": 44, "type": "state", "label": "useBoards()", "desc": "src/contexts/BoardContext.tsx cung cấp danh sách bảng và IndexedDB cache cho App.tsx."}, {"from": 35, "to": 41, "type": "ui", "label": "Nav Header", "desc": "src/components/Navbar.tsx được nhúng vào đầu trang trong Layout.tsx."}, {"from": 37, "to": 44, "type": "ui", "label": "Upload Hero", "desc": "src/components/HeroHeader.tsx nhận hành động upload ảnh/video trong App.tsx."}, {"from": 40, "to": 26, "type": "ui", "label": "Celebration", "desc": "src/components/Balloons.tsx bắn bóng bay chúc mừng khi học sinh đạt điểm cao trong AssignmentView.tsx."}, {"from": 41, "to": 45, "type": "ui", "label": "Root Layout", "desc": "src/components/Layout.tsx bọc toàn bộ route chính trong router của main.tsx."}, {"from": 44, "to": 45, "type": "ui", "label": "Main Workspace", "desc": "src/App.tsx là trang workspace số hóa bảng trắng được đăng ký trong main.tsx."}, {"from": 48, "to": 28, "type": "script", "label": "Batch Embed", "desc": "backend/scripts/embed_whiteboards.py gọi generate_embedding_sync() từ embeddings.py."}, {"from": 47, "to": 14, "type": "script", "label": "YOLO Weights", "desc": "backend/download_models.py tải trước yolov8n-seg.pt cho video_service.py."}, {"from": 47, "to": 17, "type": "script", "label": "MinerU Weights", "desc": "backend/download_models.py tải trước mô hình PPDocLayoutV2 cho mineru_service.py."}, {"from": 49, "to": 50, "type": "script", "label": "session.jsonl", "desc": "scripts/log_hook.py ghi log vào .ai-log/session.jsonl để submit_log.py gửi lên server."}, {"from": 51, "to": 31, "type": "script", "label": "CLI Prototype", "desc": "src/agent.py là bản prototype ReAct ban đầu trước khi phát triển backend/agent/agent.py hoàn chỉnh."}];
+    const EDGE_TYPES = {"contract": {"color": "#3b82f6", "badge": "Type Contract", "bg": "rgba(59,130,246,0.15)", "text": "#2563eb"}, "env": {"color": "#06b6d4", "badge": "Environment", "bg": "rgba(6,182,212,0.15)", "text": "#0891b2"}, "config": {"color": "#0284c7", "badge": "Config & Secret", "bg": "rgba(2,132,199,0.15)", "text": "#0369a1"}, "proxy": {"color": "#64748b", "badge": "Vite Proxy", "bg": "rgba(100,116,139,0.15)", "text": "#475569"}, "auth": {"color": "#10b981", "badge": "Auth & RBAC", "bg": "rgba(16,185,129,0.15)", "text": "#059669"}, "api": {"color": "#8b5cf6", "badge": "REST API Call", "bg": "rgba(139,92,246,0.15)", "text": "#7c3aed"}, "state": {"color": "#10b981", "badge": "React Context", "bg": "rgba(16,185,129,0.15)", "text": "#047857"}, "route": {"color": "#059669", "badge": "Route Guard", "bg": "rgba(5,150,105,0.15)", "text": "#065f46"}, "router": {"color": "#ef4444", "badge": "Router Mount", "bg": "rgba(239,68,68,0.15)", "text": "#dc2626"}, "service": {"color": "#f97316", "badge": "Service Call", "bg": "rgba(249,115,22,0.15)", "text": "#ea580c"}, "stream": {"color": "#ea580c", "badge": "SSE Stream", "bg": "rgba(234,88,12,0.15)", "text": "#c2410c"}, "client": {"color": "#f97316", "badge": "Client Service", "bg": "rgba(249,115,22,0.15)", "text": "#ea580c"}, "ui": {"color": "#eab308", "badge": "UI Component", "bg": "rgba(234,179,8,0.15)", "text": "#ca8a04"}, "ai": {"color": "#ec4899", "badge": "AI Pipeline", "bg": "rgba(236,72,153,0.15)", "text": "#db2777"}, "pdf": {"color": "#be185d", "badge": "PDF Output", "bg": "rgba(190,24,93,0.15)", "text": "#9d174d"}, "lms": {"color": "#14b8a6", "badge": "LMS Workflow", "bg": "rgba(20,184,166,0.15)", "text": "#0d9488"}, "rag": {"color": "#6366f1", "badge": "ReAct / RAG Tool", "bg": "rgba(99,102,241,0.15)", "text": "#4f46e5"}, "script": {"color": "#64748b", "badge": "Offline Script", "bg": "rgba(100,116,139,0.15)", "text": "#475569"}};
+
+    const filesMap = {};
+    FILES_DATA.forEach(f => { filesMap[f.num] = f; });
+
+    // Inbound & Outbound map
+    const inEdges = {};
+    const outEdges = {};
+    FILES_DATA.forEach(f => {
+      inEdges[f.num] = [];
+      outEdges[f.num] = [];
+    });
+    EDGES_DATA.forEach(e => {
+      if (outEdges[e.from]) outEdges[e.from].push(e);
+      if (inEdges[e.to]) inEdges[e.to].push(e);
+    });
+
+    // DOM Elements
+    const viewport = document.getElementById('viewport');
+    const board = document.getElementById('canvasBoard');
+    const svgOverlay = document.getElementById('connectionsOverlay');
+
+    const tooltip = document.getElementById('tooltip');
+    const ttHeader = document.getElementById('ttHeader');
+    const ttBadge = document.getElementById('ttBadge');
+    const ttContent = document.getElementById('ttContent');
+    const ttRels = document.getElementById('ttRels');
+
+    const pinnedPanel = document.getElementById('pinnedPanel');
+    const pinTitle = document.getElementById('pinTitle');
+    const pinPath = document.getElementById('pinPath');
+    const pinChapter = document.getElementById('pinChapter');
+    const pinBody = document.getElementById('pinBody');
+    const closePinBtn = document.getElementById('closePinBtn');
+
+    const searchInput = document.getElementById('searchInput');
+    const toggleAllEdges = document.getElementById('toggleAllEdges');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const resetZoomBtn = document.getElementById('resetZoomBtn');
+
+    let currentScale = 1.0;
+    let selectedNodeId = null;
+    let hoveredNodeId = null;
+    let hoveredEdgeIdx = null;
+    let showAllLines = true;
+
+    // Jump to chapter with smooth scroll
+    window.jumpToChapter = function(chId) {
+      const el = document.getElementById(chId);
+      if (!el) return;
+      const vpRect = viewport.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+
+      viewport.scrollTo({
+        left: viewport.scrollLeft + (elRect.left - vpRect.left) - 20,
+        top: viewport.scrollTop + (elRect.top - vpRect.top) - 20,
+        behavior: 'smooth'
+      });
+
+      el.classList.add('jump-highlight');
+      setTimeout(() => el.classList.remove('jump-highlight'), 1200);
+    };
+
+    // Zoom handlers
+    zoomInBtn.addEventListener('click', () => {
+      currentScale = Math.min(1.5, currentScale + 0.15);
+      board.style.transform = `scale(${currentScale})`;
+      renderEdges();
+    });
+
+    zoomOutBtn.addEventListener('click', () => {
+      currentScale = Math.max(0.6, currentScale - 0.15);
+      board.style.transform = `scale(${currentScale})`;
+      renderEdges();
+    });
+
+    resetZoomBtn.addEventListener('click', () => {
+      currentScale = 1.0;
+      board.style.transform = 'scale(1)';
+      renderEdges();
+    });
+
+    // Calculate node position in local board coordinates
+    function getNodeAnchor(fid) {
+      const el = document.getElementById('node-' + fid);
+      if (!el || el.offsetParent === null) return null;
+
+      const boardRect = board.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+
+      const scale = currentScale || 1.0;
+      const left = (elRect.left - boardRect.left) / scale;
+      const top = (elRect.top - boardRect.top) / scale;
+      const width = elRect.width / scale;
+      const height = elRect.height / scale;
+
+      return {
+        x: left + width / 2,
+        y: top + height / 2,
+        top: top,
+        bottom: top + height,
+        left: left,
+        right: left + width,
+        w: width,
+        h: height
+      };
+    }
+
+    // Path calculation
+    function calcPath(p1, p2) {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+
+      let startX = p1.x, startY = p1.y;
+      let endX = p2.x, endY = p2.y;
+
+      if (Math.abs(dy) > Math.abs(dx)) {
+        if (dy > 0) {
+          startY = p1.bottom;
+          endY = p2.top;
+        } else {
+          startY = p1.top;
+          endY = p2.bottom;
+        }
+        const cpOffset = Math.min(Math.abs(dy) * 0.45, 140);
+        const cp1y = startY + (dy > 0 ? cpOffset : -cpOffset);
+        const cp2y = endY - (dy > 0 ? cpOffset : -cpOffset);
+        return `M ${startX} ${startY} C ${startX} ${cp1y}, ${endX} ${cp2y}, ${endX} ${endY}`;
+      } else {
+        if (dx > 0) {
+          startX = p1.right;
+          endX = p2.left;
+        } else {
+          startX = p1.left;
+          endX = p2.right;
+        }
+        const cpOffset = Math.min(Math.abs(dx) * 0.45, 140);
+        const cp1x = startX + (dx > 0 ? cpOffset : -cpOffset);
+        const cp2x = endX - (dx > 0 ? cpOffset : -cpOffset);
+        return `M ${startX} ${startY} C ${cp1x} ${startY}, ${cp2x} ${endY}, ${endX} ${endY}`;
+      }
+    }
+
+    // Render SVG Edges
+    function renderEdges() {
+      svgOverlay.innerHTML = '';
+
+      const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+      Object.entries(EDGE_TYPES).forEach(([typeKey, typeInfo]) => {
+        ['', '_hot'].forEach(suffix => {
+          const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+          marker.setAttribute('id', `marker-${typeKey}${suffix}`);
+          marker.setAttribute('markerWidth', '9');
+          marker.setAttribute('markerHeight', '9');
+          marker.setAttribute('refX', '8');
+          marker.setAttribute('refY', '3.5');
+          marker.setAttribute('orient', 'auto');
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          poly.setAttribute('points', '0 0, 9 3.5, 0 7');
+          poly.setAttribute('fill', typeInfo.color);
+          poly.setAttribute('opacity', suffix ? '1' : '0.8');
+          marker.appendChild(poly);
+          defs.appendChild(marker);
+        });
+      });
+      svgOverlay.appendChild(defs);
+
+      EDGES_DATA.forEach((edge, idx) => {
+        const p1 = getNodeAnchor(edge.from);
+        const p2 = getNodeAnchor(edge.to);
+        if (!p1 || !p2) return;
+
+        const typeInfo = EDGE_TYPES[edge.type] || { color: '#94a3b8' };
+        const d = calcPath(p1, p2);
+
+        const isFromFocused = (selectedNodeId === edge.from) || (hoveredNodeId === edge.from);
+        const isToFocused = (selectedNodeId === edge.to) || (hoveredNodeId === edge.to);
+        const isFocused = isFromFocused || isToFocused;
+        const isHovered = (hoveredEdgeIdx === idx);
+
+        let isVisible = showAllLines || isFocused || isHovered;
+        let isDimmed = !isFocused && !isHovered && (selectedNodeId !== null || hoveredNodeId !== null);
+
+        if (!isVisible && !isFocused) return;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', typeInfo.color);
+        path.setAttribute('stroke-width', (isFocused || isHovered) ? '3.5' : '1.8');
+        path.setAttribute('opacity', isDimmed ? '0.04' : ((isFocused || isHovered) ? '1' : '0.45'));
+        path.setAttribute('marker-end', `url(#marker-${edge.type}${(isFocused || isHovered) ? '_hot' : ''})`);
+        path.classList.add('edge-line');
+        if (isDimmed) path.classList.add('dimmed');
+        if (isFocused || isHovered) path.classList.add('highlighted');
+        g.appendChild(path);
+
+        // Hover Hit Area
+        const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        hit.setAttribute('d', d);
+        hit.setAttribute('fill', 'none');
+        hit.setAttribute('stroke', 'transparent');
+        hit.setAttribute('stroke-width', '24');
+        hit.classList.add('edge-hit');
+
+        hit.addEventListener('mouseenter', (e) => {
+          hoveredEdgeIdx = idx;
+          path.setAttribute('stroke-width', '3.8');
+          path.setAttribute('opacity', '1');
+          path.setAttribute('marker-end', `url(#marker-${edge.type}_hot)`);
+
+          const fromF = filesMap[edge.from];
+          const toF = filesMap[edge.to];
+          showTooltip(e, {
+            header: `Mối quan hệ Kiến trúc`,
+            badge: `<span class="px-2 py-0.5 rounded text-[11px] font-semibold" style="background:${typeInfo.bg}; color:${typeInfo.text};">${typeInfo.badge}</span>`,
+            content: `
+              <div class="flex items-center gap-2 mb-2 font-mono text-xs">
+                <span class="px-2 py-1 rounded bg-[var(--accent)] font-bold text-[var(--foreground)]">#${edge.from} ${fromF.filename}</span>
+                <span class="text-[var(--muted-foreground)]">➔</span>
+                <span class="px-2 py-1 rounded bg-[var(--accent)] font-bold text-[var(--foreground)]">#${edge.to} ${toF.filename}</span>
+              </div>
+              <div class="mt-2 text-xs leading-relaxed text-[var(--foreground)]">${edge.desc}</div>
+            `,
+            rels: `Nhãn: <strong>${edge.label}</strong>`
+          });
+        });
+
+        hit.addEventListener('mousemove', moveTooltip);
+
+        hit.addEventListener('mouseleave', () => {
+          hoveredEdgeIdx = null;
+          hideTooltip();
+          renderEdges();
+        });
+
+        g.appendChild(hit);
+        svgOverlay.appendChild(g);
+      });
+    }
+
+    // Tooltip handling
+    function showTooltip(e, data) {
+      ttHeader.innerHTML = data.header || '';
+      ttBadge.innerHTML = data.badge || '';
+      ttContent.innerHTML = data.content || '';
+      ttRels.innerHTML = data.rels || '';
+      ttRels.style.display = data.rels ? 'block' : 'none';
+      tooltip.style.display = 'block';
+      moveTooltip(e);
+    }
+
+    function moveTooltip(e) {
+      const tw = tooltip.offsetWidth;
+      const th = tooltip.offsetHeight;
+      const x = e.clientX + 16;
+      const y = e.clientY - 10;
+      tooltip.style.left = (x + tw > window.innerWidth - 12 ? e.clientX - tw - 16 : x) + 'px';
+      tooltip.style.top = (y + th > window.innerHeight - 12 ? e.clientY - th - 12 : y) + 'px';
+    }
+
+    function hideTooltip() {
+      tooltip.style.display = 'none';
+    }
+
+    // Node Interaction
+    function setupNodeInteractions() {
+      document.querySelectorAll('.file-node').forEach(node => {
+        const fid = parseInt(node.dataset.fid);
+        const f = filesMap[fid];
+
+        node.addEventListener('mouseenter', (e) => {
+          hoveredNodeId = fid;
+          applyFocusState();
+
+          const outs = outEdges[fid] || [];
+          const ins = inEdges[fid] || [];
+
+          let relsHtml = '';
+          if (outs.length > 0) {
+            relsHtml += `<div class="mb-1"><strong>Gọi / Xuất tới (${outs.length}):</strong> ` + 
+              outs.map(o => `<span class="underline decoration-indigo-400">#${o.to} ${filesMap[o.to].filename}</span>`).join(', ') + 
+              `</div>`;
+          }
+          if (ins.length > 0) {
+            relsHtml += `<div><strong>Được gọi bởi (${ins.length}):</strong> ` + 
+              ins.map(i => `<span class="underline decoration-teal-400">#${i.from} ${filesMap[i.from].filename}</span>`).join(', ') + 
+              `</div>`;
+          }
+
+          showTooltip(e, {
+            header: `<div class="flex items-center gap-2">
+                       <span class="file-id-badge" style="background:${f.color}">#${fid}</span>
+                       <span>${f.filename}</span>
+                     </div>`,
+            badge: `<div class="text-[11px] font-mono text-[var(--muted-foreground)] mt-0.5">${f.path}</div>
+                    <div class="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded" style="background:${f.color}20; color:${f.color}">${f.chapter}</div>`,
+            content: `
+              <div class="mb-2"><strong>Vai trò:</strong> ${f.role}</div>
+              ${f.core ? `<div class="mt-1 pt-1 border-t border-[var(--border)] text-[11.5px]"><strong>Điểm cốt lõi:</strong> ${f.core.slice(0, 220)}...</div>` : ''}
+            `,
+            rels: relsHtml || 'File độc lập hoặc chưa có phụ thuộc trực tiếp.'
+          });
+        });
+
+        node.addEventListener('mousemove', moveTooltip);
+
+        node.addEventListener('mouseleave', () => {
+          hoveredNodeId = null;
+          hideTooltip();
+          applyFocusState();
+        });
+
+        node.addEventListener('click', () => {
+          if (selectedNodeId === fid) {
+            selectedNodeId = null;
+            pinnedPanel.style.display = 'none';
+          } else {
+            selectedNodeId = fid;
+            showPinnedPanel(f);
+          }
+          applyFocusState();
+        });
+      });
+    }
+
+    function showPinnedPanel(f) {
+      pinTitle.innerHTML = `<span class="px-2 py-0.5 rounded text-white text-xs font-bold mr-1.5" style="background:${f.color}">#${f.num}</span> ${f.filename}`;
+      pinPath.textContent = f.path;
+      pinChapter.innerHTML = `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:${f.color}22; color:${f.color}">${f.chapter}</span>`;
+
+      const outs = outEdges[f.num] || [];
+      const ins = inEdges[f.num] || [];
+
+      let outsHtml = outs.length ? outs.map(o => `
+        <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)] text-xs mb-1">
+          <div class="font-semibold text-primary">➔ #${o.to} ${filesMap[o.to].filename} <span class="text-[11px] text-[var(--muted-foreground)]">(${o.label})</span></div>
+          <div class="text-[11.5px] mt-0.5">${o.desc}</div>
+        </div>
+      `).join('') : '<div class="text-xs text-[var(--muted-foreground)] italic">Không có</div>';
+
+      let insHtml = ins.length ? ins.map(i => `
+        <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)] text-xs mb-1">
+          <div class="font-semibold text-teal-500">⬅ #${i.from} ${filesMap[i.from].filename} <span class="text-[11px] text-[var(--muted-foreground)]">(${i.label})</span></div>
+          <div class="text-[11.5px] mt-0.5">${i.desc}</div>
+        </div>
+      `).join('') : '<div class="text-xs text-[var(--muted-foreground)] italic">Không có</div>';
+
+      pinBody.innerHTML = `
+        <div>
+          <div class="font-bold text-xs text-[var(--foreground)] mb-1">🏛️ Vai trò & Ý nghĩa Kiến trúc:</div>
+          <div>${f.role}</div>
+        </div>
+        ${f.core ? `
+          <div class="pt-2 border-t border-[var(--border)]">
+            <div class="font-bold text-xs text-[var(--foreground)] mb-1">⭐ Điểm Cốt Lõi Cần Nắm:</div>
+            <div>${f.core}</div>
+          </div>
+        ` : ''}
+        <div class="pt-2 border-t border-[var(--border)]">
+          <div class="font-bold text-xs text-[var(--foreground)] mb-1.5">🔗 Các luồng tương tác (${outs.length + ins.length}):</div>
+          <div class="font-semibold text-[11.5px] text-[var(--muted-foreground)] mb-1">Gọi đến file khác:</div>
+          ${outsHtml}
+          <div class="font-semibold text-[11.5px] text-[var(--muted-foreground)] mt-2 mb-1">Được gọi từ file khác:</div>
+          ${insHtml}
+        </div>
+      `;
+
+      pinnedPanel.style.display = 'block';
+    }
+
+    closePinBtn.addEventListener('click', () => {
+      selectedNodeId = null;
+      pinnedPanel.style.display = 'none';
+      applyFocusState();
+    });
+
+    function applyFocusState() {
+      const activeId = selectedNodeId !== null ? selectedNodeId : hoveredNodeId;
+
+      document.querySelectorAll('.file-node').forEach(node => {
+        const fid = parseInt(node.dataset.fid);
+        if (activeId === null) {
+          node.classList.remove('dimmed', 'active-selected');
+        } else if (fid === activeId) {
+          node.classList.remove('dimmed');
+          if (selectedNodeId === fid) node.classList.add('active-selected');
+        } else {
+          const isConnected = outEdges[activeId]?.some(e => e.to === fid) || inEdges[activeId]?.some(e => e.from === fid);
+          if (isConnected) {
+            node.classList.remove('dimmed');
+          } else {
+            node.classList.add('dimmed');
+          }
+          node.classList.remove('active-selected');
+        }
+      });
+
+      renderEdges();
+    }
+
+    // Search filter & scroll
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      let firstMatchNode = null;
+
+      document.querySelectorAll('.file-node').forEach(node => {
+        const fid = parseInt(node.dataset.fid);
+        const f = filesMap[fid];
+        const match = !q || 
+                      f.filename.toLowerCase().includes(q) || 
+                      f.path.toLowerCase().includes(q) || 
+                      f.role.toLowerCase().includes(q) ||
+                      ('#' + fid) === q ||
+                      fid.toString() === q;
+        
+        node.style.display = match ? 'block' : 'none';
+        if (match && q && !firstMatchNode) {
+          firstMatchNode = node;
+        }
+      });
+
+      if (firstMatchNode && q.length >= 2) {
+        const vpRect = viewport.getBoundingClientRect();
+        const nRect = firstMatchNode.getBoundingClientRect();
+        viewport.scrollTo({
+          left: viewport.scrollLeft + (nRect.left - vpRect.left) - viewport.clientWidth / 2 + 120,
+          top: viewport.scrollTop + (nRect.top - vpRect.top) - viewport.clientHeight / 2 + 60,
+          behavior: 'smooth'
+        });
+      }
+
+      renderEdges();
+    });
+
+    toggleAllEdges.addEventListener('change', (e) => {
+      showAllLines = e.target.checked;
+      renderEdges();
+    });
+
+    // Initialize
+    window.addEventListener('load', () => {
+      setupNodeInteractions();
+      renderEdges();
+    });
+
+    setTimeout(() => {
+      setupNodeInteractions();
+      renderEdges();
+    }, 150);
+  </script>
+</body>
+</html>

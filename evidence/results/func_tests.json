@@ -1,0 +1,229 @@
+{
+ "date": "2026-12-16",
+ "total_tests": 95,
+ "failed_tests": 0,
+ "cases": [
+  {
+   "id": "BG01",
+   "description": "Lưu, xem, đổi môn học rồi xóa một bảng",
+   "expected": "200; sau khi xóa trả 404",
+   "status": "passed"
+  },
+  {
+   "id": "BG02",
+   "description": "Xuất PDF từ các khối nội dung đã rà soát",
+   "expected": "Trả tệp PDF hợp lệ",
+   "status": "passed"
+  },
+  {
+   "id": "BG03",
+   "description": "Tải lên tệp không phải định dạng video",
+   "expected": "415",
+   "status": "passed"
+  },
+  {
+   "id": "BG04",
+   "description": "Xử lý video ngắn tổng hợp (không có người) bằng YOLOv8-seg",
+   "expected": "Luồng SSE có progress, result, done",
+   "status": "passed"
+  },
+  {
+   "id": "BM01",
+   "description": "Gọi API bảng, video, OCR, PDF, proxy, chatbot không có token",
+   "expected": "401",
+   "status": "passed"
+  },
+  {
+   "id": "BM02",
+   "description": "Học sinh gọi API dành cho giáo viên",
+   "expected": "403",
+   "status": "passed"
+  },
+  {
+   "id": "BM03",
+   "description": "Giáo viên khác xem, sửa, xóa bảng, bài giảng, bài tập",
+   "expected": "403 hoặc 404; danh sách rỗng",
+   "status": "passed"
+  },
+  {
+   "id": "BM04",
+   "description": "Tự đăng ký giáo viên không có mã mời",
+   "expected": "403",
+   "status": "passed"
+  },
+  {
+   "id": "BM05",
+   "description": "Học sinh mở bài tập, bài giảng trước khi nộp",
+   "expected": "Không chứa correctKey; người ngoài 403",
+   "status": "passed"
+  },
+  {
+   "id": "BM06",
+   "description": "Năm lần chèn đồng thời cùng cặp bài tập, học sinh",
+   "expected": "Chỉ một bản ghi",
+   "status": "passed"
+  },
+  {
+   "id": "BM07",
+   "description": "Nâng cấp dữ liệu cũ có bài nộp trùng",
+   "expected": "Từ chối khởi động; sau migration giữ bài sớm nhất",
+   "status": "passed"
+  },
+  {
+   "id": "BM08",
+   "description": "Công cụ chatbot gọi bởi học sinh, người không sở hữu",
+   "expected": "Không lộ đáp án; không thấy bảng ngoài quyền",
+   "status": "passed"
+  },
+  {
+   "id": "BM09",
+   "description": "Proxy với mô hình ngoài danh sách, max_tokens rất lớn",
+   "expected": "400; cắt còn 4000",
+   "status": "passed"
+  },
+  {
+   "id": "BM10",
+   "description": "Gọi PDF vượt hạn mức",
+   "expected": "429",
+   "status": "passed"
+  },
+  {
+   "id": "BM11",
+   "description": "Đọc ../.env qua route phục vụ giao diện",
+   "expected": "Bị chặn",
+   "status": "passed"
+  },
+  {
+   "id": "BM12",
+   "description": "JWT_SECRET là giá trị mặc định cũ",
+   "expected": "Từ chối chạy",
+   "status": "passed"
+  },
+  {
+   "id": "BT01",
+   "description": "Tạo, xem, sửa, xóa bài giảng",
+   "expected": "200; sau khi xóa trả 404",
+   "status": "passed"
+  },
+  {
+   "id": "BT02",
+   "description": "Tạo bài tập có câu hỏi thiếu đáp án hợp lệ",
+   "expected": "400",
+   "status": "passed"
+  },
+  {
+   "id": "BT03",
+   "description": "Học sinh được giao và không được giao xem danh sách bài tập",
+   "expected": "Chỉ người được giao thấy bài",
+   "status": "passed"
+  },
+  {
+   "id": "CD01",
+   "description": "Trả lời đúng 3/3 câu",
+   "expected": "100 điểm",
+   "status": "passed"
+  },
+  {
+   "id": "CD02",
+   "description": "Trả lời sai cả 3 câu",
+   "expected": "0 điểm",
+   "status": "passed"
+  },
+  {
+   "id": "CD03",
+   "description": "Đúng 1/3 câu",
+   "expected": "33 điểm",
+   "status": "passed"
+  },
+  {
+   "id": "CD04",
+   "description": "Đúng 2/3 câu",
+   "expected": "67 điểm",
+   "status": "passed"
+  },
+  {
+   "id": "CD05",
+   "description": "Đúng 1/8 câu (12,5%)",
+   "expected": "13 điểm, làm tròn lên",
+   "status": "passed"
+  },
+  {
+   "id": "CD06",
+   "description": "Bỏ trống một câu",
+   "expected": "Câu bỏ trống tính sai",
+   "status": "passed"
+  },
+  {
+   "id": "CD07",
+   "description": "Nộp bài không chọn câu nào",
+   "expected": "0 điểm",
+   "status": "passed"
+  },
+  {
+   "id": "CD08",
+   "description": "Gửi câu trả lời cho mã câu hỏi không tồn tại",
+   "expected": "400; không lưu bài",
+   "status": "passed"
+  },
+  {
+   "id": "CD09",
+   "description": "Trả lời một câu hai lần",
+   "expected": "400",
+   "status": "passed"
+  },
+  {
+   "id": "CD10",
+   "description": "Client gửi kèm score = 100 cho bài làm sai",
+   "expected": "Server chấm 0 điểm",
+   "status": "passed"
+  },
+  {
+   "id": "CD11",
+   "description": "Nộp khi chưa bắt đầu; nộp bài không được giao",
+   "expected": "400; 403",
+   "status": "passed"
+  },
+  {
+   "id": "CD12",
+   "description": "Nộp lần thứ hai với đáp án tốt hơn",
+   "expected": "409; điểm lần đầu giữ nguyên",
+   "status": "passed"
+  },
+  {
+   "id": "CD13",
+   "description": "Client khai thời gian làm bài bằng 0",
+   "expected": "Thời gian tính từ mốc bắt đầu ở server",
+   "status": "passed"
+  },
+  {
+   "id": "CD14",
+   "description": "Xếp hạng ba học sinh có điểm và thời gian khác nhau",
+   "expected": "Điểm cao trước; bằng điểm thì nhanh hơn trước",
+   "status": "passed"
+  },
+  {
+   "id": "TK01",
+   "description": "Đăng ký học sinh, sau đó đăng nhập và đọc hồ sơ",
+   "expected": "200; đúng vai trò student",
+   "status": "passed"
+  },
+  {
+   "id": "TK02",
+   "description": "Đăng ký email đã tồn tại",
+   "expected": "409",
+   "status": "passed"
+  },
+  {
+   "id": "TK03",
+   "description": "Đăng ký mật khẩu ngắn hơn 8 ký tự",
+   "expected": "400",
+   "status": "passed"
+  },
+  {
+   "id": "TK04",
+   "description": "Đăng nhập sai mật khẩu; dùng token đã bị sửa",
+   "expected": "401",
+   "status": "passed"
+  }
+ ]
+}

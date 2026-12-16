@@ -1,0 +1,243 @@
+{
+ "_note": "Khung bbox (pixel, ảnh 1280x720) và đáp án chuẩn do Claude đọc bằng mắt từ ảnh bảng trích từ 3 video YouTube; nhóm cần rà lại trước khi nộp.",
+ "boards": [
+  {
+   "image": "video1_s1.jpg",
+   "name": "Video 1",
+   "items": [
+    {
+     "id": "t01",
+     "kind": "ocr",
+     "bbox": [
+      410,
+      15,
+      750,
+      72
+     ],
+     "expected": "DÒNG ĐIỆN KHÔNG ĐỔI"
+    },
+    {
+     "id": "t02",
+     "kind": "ocr",
+     "bbox": [
+      258,
+      160,
+      530,
+      205
+     ],
+     "expected": "q điện lượng (C); q = n.e"
+    },
+    {
+     "id": "t03",
+     "kind": "ocr",
+     "bbox": [
+      125,
+      283,
+      505,
+      322
+     ],
+     "expected": "2. ĐL Ôm đ/v đoạn mạch chỉ có R"
+    },
+    {
+     "id": "f01",
+     "kind": "formula",
+     "bbox": [
+      140,
+      128,
+      230,
+      208
+     ],
+     "expected": "I=\\frac{q}{t}"
+    },
+    {
+     "id": "f02",
+     "kind": "formula",
+     "bbox": [
+      160,
+      332,
+      255,
+      408
+     ],
+     "expected": "I=\\frac{U}{R}"
+    },
+    {
+     "id": "f03",
+     "kind": "formula",
+     "bbox": [
+      312,
+      378,
+      415,
+      462
+     ],
+     "expected": "R_{1}=\\frac{U_{1}}{I_{1}}"
+    },
+    {
+     "id": "f04",
+     "kind": "formula",
+     "bbox": [
+      262,
+      248,
+      440,
+      288
+     ],
+     "expected": "e=1,6.10^{-19}C"
+    }
+   ]
+  },
+  {
+   "image": "video4_s1.jpg",
+   "name": "Video 4",
+   "items": [
+    {
+     "id": "t04",
+     "kind": "ocr",
+     "bbox": [
+      272,
+      52,
+      818,
+      98
+     ],
+     "expected": "Chuyên đề : CÁC ĐẶC TRƯNG CỦA DÒNG ĐIỆN XOAY CHIỀU"
+    },
+    {
+     "id": "t05",
+     "kind": "ocr",
+     "bbox": [
+      82,
+      180,
+      262,
+      212
+     ],
+     "expected": "3. Giá trị hiệu dụng"
+    },
+    {
+     "id": "t12",
+     "kind": "ocr",
+     "bbox": [
+      88,
+      305,
+      285,
+      337
+     ],
+     "expected": "5. Công suất - điện năng"
+    }
+   ]
+  },
+  {
+   "image": "video5_s1.jpg",
+   "name": "Video 5",
+   "items": [
+    {
+     "id": "t06",
+     "kind": "ocr",
+     "bbox": [
+      125,
+      5,
+      600,
+      48
+     ],
+     "expected": "Chương 2 : DÒNG ĐIỆN KHÔNG ĐỔI"
+    },
+    {
+     "id": "t07",
+     "kind": "ocr",
+     "bbox": [
+      148,
+      42,
+      310,
+      78
+     ],
+     "expected": "Xét mạch điện"
+    },
+    {
+     "id": "t11",
+     "kind": "ocr",
+     "bbox": [
+      140,
+      300,
+      380,
+      332
+     ],
+     "expected": "Cho ε = 3V; r = 0,5 Ω"
+    },
+    {
+     "id": "t08",
+     "kind": "ocr",
+     "bbox": [
+      508,
+      332,
+      1078,
+      372
+     ],
+     "expected": "d) Tìm nhiệt lượng tỏa ra ở mạch ngoài sau 30 phút"
+    },
+    {
+     "id": "t09",
+     "kind": "ocr",
+     "bbox": [
+      512,
+      402,
+      1005,
+      442
+     ],
+     "expected": "e) Tính điện năng tiêu thụ trên R2 trong 10 phút"
+    },
+    {
+     "id": "f05",
+     "kind": "formula",
+     "bbox": [
+      625,
+      162,
+      970,
+      246
+     ],
+     "expected": "R_{N}=\\frac{R_{12}.R_{34}}{R_{12}+R_{34}}=\\frac{10.15}{10+15}=6(\\Omega)"
+    },
+    {
+     "id": "f06",
+     "kind": "formula",
+     "bbox": [
+      628,
+      252,
+      1010,
+      322
+     ],
+     "expected": "I=\\frac{\\mathcal{E}_{b}}{R_{N}+r_{b}}=\\frac{12}{6+2}=1,5(A)"
+    },
+    {
+     "id": "f07",
+     "kind": "formula",
+     "bbox": [
+      628,
+      362,
+      1252,
+      406
+     ],
+     "expected": "Q_{N}=R_{N}I^{2}t=6.1,5^{2}.30.60=24300(J)=24,3(KJ)"
+    },
+    {
+     "id": "f08",
+     "kind": "formula",
+     "bbox": [
+      606,
+      118,
+      805,
+      152
+     ],
+     "expected": "R_{12}=R_{1}+R_{2}=10\\Omega"
+    },
+    {
+     "id": "f09",
+     "kind": "formula",
+     "bbox": [
+      640,
+      472,
+      1075,
+      528
+     ],
+     "expected": "I_{1}=I_{2}=I_{12}=\\frac{U_{12}}{R_{12}}=\\frac{9}{10}=0,9(A)"
+    }
+   ]
+  }
+ ]
+}

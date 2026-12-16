@@ -1,0 +1,110 @@
+{
+ "note": "Chấm thủ công 15 flashcard sinh từ nội dung chuẩn của ba ảnh bảng (lần chạy 1 trong ai_eval.json). Người chấm: trợ lý AI hỗ trợ nhóm (không phải giáo viên bộ môn). Tiêu chí đạt: (1) có trong nội dung bảng; (2) đúng về chuyên môn; (3) câu hỏi tự đủ nghĩa, chỉ một đáp án hợp lý; (4) có giá trị ôn tập (không phải nhắc lại tiêu đề). LƯU Ý: bộ flashcard này do prompt cũ sinh ra (ai_eval.json, 04:59 ngày 16/12/2026), trước khi quy tắc 6 'chỉ dùng nội dung ghi trên bảng' được thêm vào src/lib/gemini.ts (06:32 cùng ngày); prompt hiện tại chưa được đo lại.",
+ "cards": [
+  {
+   "board": "Video 1",
+   "q": "Điện lượng là gì?",
+   "a": "q điện lượng (C); q = n.e",
+   "ok": true,
+   "note": "Bám bảng, đúng; đáp án chỉ chép lại dòng ghi chú."
+  },
+  {
+   "board": "Video 1",
+   "q": "Công thức tính cường độ dòng điện?",
+   "a": "I = q/t",
+   "ok": true,
+   "note": "Đúng, nhưng bảng còn có I = U/R nên câu hỏi hơi mở."
+  },
+  {
+   "board": "Video 1",
+   "q": "Công thức Ohm cho đoạn mạch chỉ có R?",
+   "a": "I = U/R",
+   "ok": true,
+   "note": "Đúng và cụ thể."
+  },
+  {
+   "board": "Video 1",
+   "q": "Công thức tính điện trở R1?",
+   "a": "R1 = U1/I1",
+   "ok": false,
+   "note": "Không tự đủ nghĩa: R1 của mạch nào không có trong câu hỏi."
+  },
+  {
+   "board": "Video 1",
+   "q": "Giá trị của e trong điện lượng?",
+   "a": "e = 1,6×10^-19 C",
+   "ok": true,
+   "note": "Đúng (điện tích nguyên tố); diễn đạt hơi lệch."
+  },
+  {
+   "board": "Video 4",
+   "q": "Chuyên đề về gì?",
+   "a": "Các đặc trưng của dòng điện xoay chiều",
+   "ok": false,
+   "note": "Chỉ nhắc lại tiêu đề, không có giá trị ôn tập."
+  },
+  {
+   "board": "Video 4",
+   "q": "Giá trị hiệu dụng là gì?",
+   "a": "Giá trị trung bình của dòng điện xoay chiều",
+   "ok": false,
+   "note": "Sai chuyên môn (hiệu dụng khác trung bình) và bảng chỉ có tiêu đề mục."
+  },
+  {
+   "board": "Video 4",
+   "q": "Công suất trong dòng điện xoay chiều được tính như thế nào?",
+   "a": "P = U·I·cosφ",
+   "ok": false,
+   "note": "Đúng kiến thức nhưng nằm ngoài nội dung bảng (bảng chỉ có tiêu đề)."
+  },
+  {
+   "board": "Video 4",
+   "q": "Điện năng trong dòng điện xoay chiều được tính ra sao?",
+   "a": "A = P·t",
+   "ok": false,
+   "note": "Đúng kiến thức nhưng nằm ngoài nội dung bảng."
+  },
+  {
+   "board": "Video 4",
+   "q": "Có bao nhiêu đặc trưng chính của dòng điện xoay chiều?",
+   "a": "Có nhiều đặc trưng...",
+   "ok": false,
+   "note": "Đáp án mơ hồ, tự suy diễn từ ba tiêu đề."
+  },
+  {
+   "board": "Video 5",
+   "q": "Điện áp ε trong mạch là bao nhiêu?",
+   "a": "ε = 3V",
+   "ok": false,
+   "note": "Sai thuật ngữ: ε là suất điện động, không phải điện áp."
+  },
+  {
+   "board": "Video 5",
+   "q": "Điện trở r trong mạch là bao nhiêu?",
+   "a": "r = 0,5 Ω",
+   "ok": true,
+   "note": "Giá trị đúng theo bảng; nên nói rõ là điện trở trong."
+  },
+  {
+   "board": "Video 5",
+   "q": "Nhiệt lượng tỏa ra sau 30 phút là bao nhiêu?",
+   "a": "Q = 24,3 kJ",
+   "ok": true,
+   "note": "Bám bảng, số liệu khớp."
+  },
+  {
+   "board": "Video 5",
+   "q": "Công thức tính điện năng tiêu thụ trên R2?",
+   "a": "P = I²R",
+   "ok": false,
+   "note": "Sai: đây là công suất, điện năng là I²Rt; cũng không có trên bảng."
+  },
+  {
+   "board": "Video 5",
+   "q": "Giá trị dòng điện I trong mạch là bao nhiêu?",
+   "a": "I = 1,5 A",
+   "ok": true,
+   "note": "Bám bảng, số liệu khớp."
+  }
+ ]
+}

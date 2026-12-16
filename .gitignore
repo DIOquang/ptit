@@ -1,0 +1,29 @@
+# Environment
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# OS
+.DS_Store
+
+# AI logs — tracked structure, ignored content
+.ai-log/*.jsonl
+
+# Large model binaries & weights
+**/models/
+*.pt
+
+# Dataset ảnh (tải bằng scripts_download_roboflow.py)
+smart-whiteboard-digitizer/datasets/whiteboard/
+
+# Video bài giảng gốc (tải từ YouTube, không phân phối lại)
+video/

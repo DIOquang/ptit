@@ -1,0 +1,131 @@
+{
+  "settings": {
+    "W": 640,
+    "H": 360,
+    "seed": 2026
+  },
+  "exp1_methods": {
+    "Một khung hình (không xử lý)": {
+      "psnr": 12.12,
+      "psnr_ink": 11.84,
+      "ssim": 0.8444
+    },
+    "Trung bình theo thời gian": {
+      "psnr": 21.65,
+      "psnr_ink": 21.67,
+      "ssim": 0.9895
+    },
+    "Median (không mặt nạ)": {
+      "psnr": 55.1,
+      "psnr_ink": 54.76,
+      "ssim": 0.9991
+    },
+    "Trung bình có mặt nạ": {
+      "psnr": 61.63,
+      "psnr_ink": 61.56,
+      "ssim": 0.9994
+    },
+    "Median có mặt nạ (đề xuất)": {
+      "psnr": 59.73,
+      "psnr_ink": 59.66,
+      "ssim": 0.9991
+    }
+  },
+  "exp1_kernel": 14,
+  "exp2_dilation": {
+    "0 (không giãn)": {
+      "median_psnr_ink": 58.26,
+      "mean_psnr_ink": 40.98,
+      "median_psnr": 58.12,
+      "mean_psnr": 40.05
+    },
+    "kernel = 14 (8%)": {
+      "median_psnr_ink": 59.25,
+      "mean_psnr_ink": 56.01,
+      "median_psnr": 59.24,
+      "mean_psnr": 55.54
+    },
+    "kernel = 28 (16%)": {
+      "median_psnr_ink": 59.53,
+      "mean_psnr_ink": 61.4,
+      "median_psnr": 59.56,
+      "mean_psnr": 61.27
+    }
+  },
+  "exp3_window": {
+    "5": {
+      "masked_psnr": 49.87,
+      "plain_psnr": 48.45,
+      "masked_ink": 49.88,
+      "plain_ink": 48.36
+    },
+    "10": {
+      "masked_psnr": 52.4,
+      "plain_psnr": 51.06,
+      "masked_ink": 52.36,
+      "plain_ink": 50.94
+    },
+    "20": {
+      "masked_psnr": 55.15,
+      "plain_psnr": 52.95,
+      "masked_ink": 55.11,
+      "plain_ink": 52.77
+    },
+    "30": {
+      "masked_psnr": 56.8,
+      "plain_psnr": 53.9,
+      "masked_ink": 56.75,
+      "plain_ink": 53.64
+    },
+    "60": {
+      "masked_psnr": 59.73,
+      "plain_psnr": 55.11,
+      "masked_ink": 59.67,
+      "plain_ink": 54.82
+    }
+  },
+  "exp4_dwell": {
+    "20%": {
+      "masked_psnr": 60.31,
+      "plain_psnr": 57.91,
+      "masked_ink": 60.28,
+      "plain_ink": 57.51,
+      "never_visible_px": 0
+    },
+    "40%": {
+      "masked_psnr": 59.99,
+      "plain_psnr": 51.33,
+      "masked_ink": 59.9,
+      "plain_ink": 50.58,
+      "never_visible_px": 0
+    },
+    "60%": {
+      "masked_psnr": 59.38,
+      "plain_psnr": 12.15,
+      "masked_ink": 59.18,
+      "plain_ink": 11.93,
+      "never_visible_px": 0
+    },
+    "80%": {
+      "masked_psnr": 58.1,
+      "plain_psnr": 12.1,
+      "masked_ink": 57.75,
+      "plain_ink": 11.87,
+      "never_visible_px": 0
+    },
+    "95%": {
+      "masked_psnr": 54.04,
+      "plain_psnr": 12.08,
+      "masked_ink": 53.37,
+      "plain_ink": 11.85,
+      "never_visible_px": 0
+    },
+    "100%": {
+      "masked_psnr": 19.6,
+      "plain_psnr": 12.07,
+      "masked_ink": 14.76,
+      "plain_ink": 11.85,
+      "never_visible_px": 47637
+    }
+  }
+}

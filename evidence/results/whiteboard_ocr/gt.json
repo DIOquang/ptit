@@ -1,0 +1,3200 @@
+[
+ {
+  "id": "005_0",
+  "img": "005",
+  "cls": "Text",
+  "bbox": [
+   794,
+   78,
+   1701,
+   154
+  ],
+  "expected": "LỰC ĐIỆN - CƯỜNG ĐỘ ĐIỆN TRƯỜNG",
+  "idx": 0
+ },
+ {
+  "id": "005_1",
+  "img": "005",
+  "cls": "Text",
+  "bbox": [
+   439,
+   176,
+   1842,
+   284
+  ],
+  "expected": "Tại A trong môi trường điện môi có ε=2 người ta đặt 1 điện tích điểm",
+  "idx": 1
+ },
+ {
+  "id": "005_2",
+  "img": "005",
+  "cls": "Text",
+  "bbox": [
+   224,
+   280,
+   1689,
+   350
+  ],
+  "expected": "a) Xác định lực điện tác dụng lên q2 = -5.10^{-6} C đặt tại B cách A 60 cm.",
+  "idx": 2
+ },
+ {
+  "id": "005_3",
+  "img": "005",
+  "cls": "Text",
+  "bbox": [
+   232,
+   354,
+   2208,
+   440
+  ],
+  "expected": "b) Xác định độ lớn CĐĐT tổng hợp tại M do 2 điện tích q1, q2 gây ra biết AM = 20 cm, BM = 40 cm.",
+  "idx": 3
+ },
+ {
+  "id": "005_4",
+  "img": "005",
+  "cls": "Math",
+  "bbox": [
+   230,
+   476,
+   558,
+   569
+  ],
+  "expected": "A: q_1 = 3.10^{-6} C",
+  "idx": 4
+ },
+ {
+  "id": "005_5",
+  "img": "005",
+  "cls": "Math",
+  "bbox": [
+   1862,
+   160,
+   2122,
+   275
+  ],
+  "expected": "q_1 = 3.10^{-6} C",
+  "idx": 5
+ },
+ {
+  "id": "005_6",
+  "img": "005",
+  "cls": "Math",
+  "bbox": [
+   228,
+   578,
+   630,
+   657
+  ],
+  "expected": "B: q_2 = -5.10^{-6} C",
+  "idx": 6
+ },
+ {
+  "id": "005_7",
+  "img": "005",
+  "cls": "Math",
+  "bbox": [
+   284,
+   674,
+   690,
+   761
+  ],
+  "expected": "AB = 60 cm = 0,6 m",
+  "idx": 7
+ },
+ {
+  "id": "005_8",
+  "img": "005",
+  "cls": "Math",
+  "bbox": [
+   232,
+   768,
+   372,
+   843
+  ],
+  "expected": "F = ?",
+  "idx": 8
+ },
+ {
+  "id": "005_9",
+  "img": "005",
+  "cls": "Math",
+  "bbox": [
+   242,
+   866,
+   410,
+   946
+  ],
+  "expected": "E_M = ?",
+  "idx": 9
+ },
+ {
+  "id": "005_10",
+  "img": "005",
+  "cls": "Math",
+  "bbox": [
+   230,
+   954,
+   618,
+   1014
+  ],
+  "expected": "AM = 20 cm = 0,2 m",
+  "idx": 10
+ },
+ {
+  "id": "005_11",
+  "img": "005",
+  "cls": "Math",
+  "bbox": [
+   224,
+   1026,
+   608,
+   1107
+  ],
+  "expected": "BM = 40 cm = 0,4 m",
+  "idx": 11
+ },
+ {
+  "id": "005_12",
+  "img": "005",
+  "cls": "Math",
+  "bbox": [
+   914,
+   508,
+   2171,
+   656
+  ],
+  "expected": "F_{12} = k\\frac{|q_1q_2|}{\\varepsilon r^2} = 9.10^9\\frac{|3.10^{-6}.(-5.10^{-6})|}{2.0,6^2} = 0,1875 (N)",
+  "idx": 12
+ },
+ {
+  "id": "005_13",
+  "img": "005",
+  "cls": "Math",
+  "bbox": [
+   908,
+   650,
+   1951,
+   799
+  ],
+  "expected": "E_{1M} = k\\frac{|q_1|}{\\varepsilon r_1^2} = 9.10^9\\frac{|3.10^{-6}|}{2.0,2^2} = 337500 V/m",
+  "idx": 13
+ },
+ {
+  "id": "005_14",
+  "img": "005",
+  "cls": "Math",
+  "bbox": [
+   910,
+   786,
+   1995,
+   950
+  ],
+  "expected": "E_{2M} = k\\frac{|q_2|}{\\varepsilon r_2^2} = 9.10^9\\frac{|-5.10^{-6}|}{2.0,4^2} = 140625 V/m",
+  "idx": 14
+ },
+ {
+  "id": "008_0",
+  "img": "008",
+  "cls": "Text",
+  "bbox": [
+   29,
+   37,
+   265,
+   109
+  ],
+  "expected": "4. Ghép nối",
+  "idx": 15
+ },
+ {
+  "id": "008_1",
+  "img": "008",
+  "cls": "Text",
+  "bbox": [
+   59,
+   114,
+   274,
+   183
+  ],
+  "expected": "Ghép nối tiếp",
+  "idx": 16
+ },
+ {
+  "id": "008_2",
+  "img": "008",
+  "cls": "Text",
+  "bbox": [
+   601,
+   104,
+   855,
+   180
+  ],
+  "expected": "Ghép song song",
+  "idx": 17
+ },
+ {
+  "id": "008_3",
+  "img": "008",
+  "cls": "Text",
+  "bbox": [
+   51,
+   671,
+   312,
+   741
+  ],
+  "expected": "5. Nhiệt lượng",
+  "idx": 18
+ },
+ {
+  "id": "008_4",
+  "img": "008",
+  "cls": "Text",
+  "bbox": [
+   56,
+   830,
+   283,
+   901
+  ],
+  "expected": "6. Điện năng",
+  "idx": 19
+ },
+ {
+  "id": "008_5",
+  "img": "008",
+  "cls": "Text",
+  "bbox": [
+   51,
+   987,
+   320,
+   1059
+  ],
+  "expected": "7. Nguồn điện.",
+  "idx": 20
+ },
+ {
+  "id": "008_8",
+  "img": "008",
+  "cls": "Math",
+  "bbox": [
+   104,
+   273,
+   498,
+   329
+  ],
+  "expected": "R_{td} = R_1 + R_2 + ... + R_n",
+  "idx": 21
+ },
+ {
+  "id": "008_9",
+  "img": "008",
+  "cls": "Math",
+  "bbox": [
+   100,
+   346,
+   517,
+   410
+  ],
+  "expected": "I = I_1 = I_2 = ... = I_n",
+  "idx": 22
+ },
+ {
+  "id": "008_10",
+  "img": "008",
+  "cls": "Math",
+  "bbox": [
+   101,
+   417,
+   540,
+   483
+  ],
+  "expected": "U = U_1 + U_2 + ... + U_n",
+  "idx": 23
+ },
+ {
+  "id": "008_11",
+  "img": "008",
+  "cls": "Math",
+  "bbox": [
+   606,
+   327,
+   982,
+   425
+  ],
+  "expected": "\\frac{1}{R_{td}} = \\frac{1}{R_1} + \\frac{1}{R_2} \\Rightarrow R_{td}",
+  "idx": 24
+ },
+ {
+  "id": "008_12",
+  "img": "008",
+  "cls": "Math",
+  "bbox": [
+   610,
+   424,
+   1064,
+   549
+  ],
+  "expected": "(R_1 // R_2 \\Rightarrow R_{12} = \\frac{R_1R_2}{R_1+R_2})",
+  "idx": 25
+ },
+ {
+  "id": "008_13",
+  "img": "008",
+  "cls": "Math",
+  "bbox": [
+   617,
+   543,
+   1033,
+   617
+  ],
+  "expected": "U = U_1 = U_2 = ...",
+  "idx": 26
+ },
+ {
+  "id": "008_14",
+  "img": "008",
+  "cls": "Math",
+  "bbox": [
+   627,
+   620,
+   1000,
+   698
+  ],
+  "expected": "I = I_1 + I_2 ...",
+  "idx": 27
+ },
+ {
+  "id": "008_15",
+  "img": "008",
+  "cls": "Math",
+  "bbox": [
+   93,
+   701,
+   823,
+   845
+  ],
+  "expected": "Q = RI^2t = UIt = \\frac{U^2}{R}t = P.t (J)",
+  "idx": 28
+ },
+ {
+  "id": "008_16",
+  "img": "008",
+  "cls": "Math",
+  "bbox": [
+   121,
+   867,
+   834,
+   1007
+  ],
+  "expected": "A = UIt = RI^2t = \\frac{U^2}{R}t = P.t (J)",
+  "idx": 29
+ },
+ {
+  "id": "008_17",
+  "img": "008",
+  "cls": "Math",
+  "bbox": [
+   346,
+   976,
+   546,
+   1086
+  ],
+  "expected": "A_{ng} = q.ξ",
+  "idx": 30
+ },
+ {
+  "id": "008_18",
+  "img": "008",
+  "cls": "Math",
+  "bbox": [
+   906,
+   770,
+   1224,
+   917
+  ],
+  "expected": "P = \\frac{Q}{t} = \\frac{A}{t} (W)",
+  "idx": 31
+ },
+ {
+  "id": "021_0",
+  "img": "021",
+  "cls": "Text",
+  "bbox": [
+   778,
+   4,
+   1158,
+   100
+  ],
+  "expected": "MÁY BIẾN ÁP",
+  "idx": 32
+ },
+ {
+  "id": "021_1",
+  "img": "021",
+  "cls": "Text",
+  "bbox": [
+   34,
+   138,
+   300,
+   228
+  ],
+  "expected": "1. Định nghĩa",
+  "idx": 33
+ },
+ {
+  "id": "021_2",
+  "img": "021",
+  "cls": "Text",
+  "bbox": [
+   42,
+   240,
+   268,
+   311
+  ],
+  "expected": "2. Cấu tạo",
+  "idx": 34
+ },
+ {
+  "id": "021_3",
+  "img": "021",
+  "cls": "Text",
+  "bbox": [
+   48,
+   334,
+   487,
+   409
+  ],
+  "expected": "3. Nguyên tắc hoạt động",
+  "idx": 35
+ },
+ {
+  "id": "021_4",
+  "img": "021",
+  "cls": "Text",
+  "bbox": [
+   48,
+   428,
+   297,
+   503
+  ],
+  "expected": "4. Công dụng",
+  "idx": 36
+ },
+ {
+  "id": "021_5",
+  "img": "021",
+  "cls": "Text",
+  "bbox": [
+   550,
+   464,
+   918,
+   546
+  ],
+  "expected": "* Công thức MBA",
+  "idx": 37
+ },
+ {
+  "id": "021_6",
+  "img": "021",
+  "cls": "Text",
+  "bbox": [
+   564,
+   708,
+   1064,
+   775
+  ],
+  "expected": "* Máy biến áp lí tưởng",
+  "idx": 38
+ },
+ {
+  "id": "021_7",
+  "img": "021",
+  "cls": "Text",
+  "bbox": [
+   1090,
+   774,
+   2162,
+   836
+  ],
+  "expected": "Hệ Cuộn thứ cấp nối với tải tiêu thụ (VD mạch RLC; đèn)",
+  "idx": 39
+ },
+ {
+  "id": "021_8",
+  "img": "021",
+  "cls": "Text",
+  "bbox": [
+   1784,
+   486,
+   2043,
+   596
+  ],
+  "expected": "Máy tăng áp",
+  "idx": 40
+ },
+ {
+  "id": "021_9",
+  "img": "021",
+  "cls": "Text",
+  "bbox": [
+   1788,
+   646,
+   2031,
+   746
+  ],
+  "expected": "Máy hạ áp",
+  "idx": 41
+ },
+ {
+  "id": "021_10",
+  "img": "021",
+  "cls": "Text",
+  "bbox": [
+   106,
+   776,
+   611,
+   839
+  ],
+  "expected": "TH1 Cuộn thứ cấp để hở",
+  "idx": 42
+ },
+ {
+  "id": "021_12",
+  "img": "021",
+  "cls": "Math",
+  "bbox": [
+   706,
+   540,
+   918,
+   710
+  ],
+  "expected": "\\frac{U_2}{U_1} = \\frac{N_2}{N_1}",
+  "idx": 43
+ },
+ {
+  "id": "021_13",
+  "img": "021",
+  "cls": "Math",
+  "bbox": [
+   1048,
+   538,
+   1246,
+   722
+  ],
+  "expected": "\\frac{U_1}{U_2} = \\frac{N_1}{N_2}",
+  "idx": 44
+ },
+ {
+  "id": "021_14",
+  "img": "021",
+  "cls": "Math",
+  "bbox": [
+   1358,
+   496,
+   1732,
+   589
+  ],
+  "expected": "N_2 > N_1 \\Rightarrow U_2 > U_1",
+  "idx": 45
+ },
+ {
+  "id": "021_15",
+  "img": "021",
+  "cls": "Math",
+  "bbox": [
+   1356,
+   634,
+   1732,
+   730
+  ],
+  "expected": "N_2 < N_1 \\Rightarrow U_2 < U_1",
+  "idx": 46
+ },
+ {
+  "id": "021_16",
+  "img": "021",
+  "cls": "Math",
+  "bbox": [
+   1084,
+   696,
+   1434,
+   775
+  ],
+  "expected": "(H = 100%. P_1 = P_2)",
+  "idx": 47
+ },
+ {
+  "id": "021_18",
+  "img": "021",
+  "cls": "Math",
+  "bbox": [
+   352,
+   846,
+   598,
+   914
+  ],
+  "expected": "P_1 = P_2",
+  "idx": 48
+ },
+ {
+  "id": "021_19",
+  "img": "021",
+  "cls": "Math",
+  "bbox": [
+   212,
+   914,
+   658,
+   1025
+  ],
+  "expected": "\\Leftrightarrow U_1I_1 = U_2I_2",
+  "idx": 49
+ },
+ {
+  "id": "021_20",
+  "img": "021",
+  "cls": "Math",
+  "bbox": [
+   208,
+   1038,
+   577,
+   1224
+  ],
+  "expected": "\\Leftrightarrow \\frac{U_2}{U_1} = \\frac{I_1}{I_2}",
+  "idx": 50
+ },
+ {
+  "id": "022_0",
+  "img": "022",
+  "cls": "Text",
+  "bbox": [
+   480,
+   4,
+   1451,
+   100
+  ],
+  "expected": "BÀI TẬP: GIAO THOA ÁNH SÁNG",
+  "idx": 51
+ },
+ {
+  "id": "022_1",
+  "img": "022",
+  "cls": "Text",
+  "bbox": [
+   102,
+   116,
+   2222,
+   205
+  ],
+  "expected": "Trong TN Young về giao thoa ánh sáng. Người ta dùng ánh sáng đơn sắc có bước sóng 600nm, chiếu vào hai",
+  "idx": 52
+ },
+ {
+  "id": "022_2",
+  "img": "022",
+  "cls": "Text",
+  "bbox": [
+   72,
+   194,
+   1706,
+   277
+  ],
+  "expected": "khe hẹp cách nhau 2mm và đặt cách màn 100cm trong không khí. Hãy tính",
+  "idx": 53
+ },
+ {
+  "id": "022_3",
+  "img": "022",
+  "cls": "Text",
+  "bbox": [
+   136,
+   276,
+   1575,
+   353
+  ],
+  "expected": "Dạng 1. Tìm khoảng vân, khoảng cách giữa 5 vân sáng liên tiếp",
+  "idx": 54
+ },
+ {
+  "id": "022_4",
+  "img": "022",
+  "cls": "Text",
+  "bbox": [
+   134,
+   336,
+   974,
+   409
+  ],
+  "expected": "Dạng 2. Tìm vị trí vân sáng, vị trí vân tối",
+  "idx": 55
+ },
+ {
+  "id": "022_5",
+  "img": "022",
+  "cls": "Text",
+  "bbox": [
+   142,
+   420,
+   1409,
+   504
+  ],
+  "expected": "Dạng 3. Xác định tính chất của vân tại M trong miền giao thoa",
+  "idx": 56
+ },
+ {
+  "id": "022_6",
+  "img": "022",
+  "cls": "Math",
+  "bbox": [
+   542,
+   484,
+   800,
+   554
+  ],
+  "expected": "x_M = 1,5 mm",
+  "idx": 57
+ },
+ {
+  "id": "022_7",
+  "img": "022",
+  "cls": "Math",
+  "bbox": [
+   910,
+   486,
+   1192,
+   589
+  ],
+  "expected": "x_N = 1,95 mm",
+  "idx": 58
+ },
+ {
+  "id": "022_8",
+  "img": "022",
+  "cls": "Math",
+  "bbox": [
+   66,
+   598,
+   552,
+   668
+  ],
+  "expected": "\\lambda = 600 nm = 600.10^{-9} m",
+  "idx": 59
+ },
+ {
+  "id": "022_9",
+  "img": "022",
+  "cls": "Math",
+  "bbox": [
+   56,
+   682,
+   529,
+   741
+  ],
+  "expected": "a = 2 mm = 2.10^{-3} m",
+  "idx": 60
+ },
+ {
+  "id": "022_10",
+  "img": "022",
+  "cls": "Math",
+  "bbox": [
+   58,
+   744,
+   450,
+   816
+  ],
+  "expected": "D = 100 cm = 1 m",
+  "idx": 61
+ },
+ {
+  "id": "022_11",
+  "img": "022",
+  "cls": "Math",
+  "bbox": [
+   698,
+   606,
+   921,
+   682
+  ],
+  "expected": "x_s = k i",
+  "idx": 62
+ },
+ {
+  "id": "022_12",
+  "img": "022",
+  "cls": "Math",
+  "bbox": [
+   1136,
+   596,
+   1503,
+   690
+  ],
+  "expected": "x_t = (k' + \\frac{1}{2}) i",
+  "idx": 63
+ },
+ {
+  "id": "022_14",
+  "img": "022",
+  "cls": "Math",
+  "bbox": [
+   732,
+   936,
+   1092,
+   1085
+  ],
+  "expected": "\\frac{x_M}{i} = \\frac{1,5}{0,3} = 5",
+  "idx": 65
+ },
+ {
+  "id": "022_15",
+  "img": "022",
+  "cls": "Math",
+  "bbox": [
+   1568,
+   992,
+   1784,
+   1163
+  ],
+  "expected": "\\frac{x_N}{i} = \\frac{1,95}{0,3}",
+  "idx": 66
+ },
+ {
+  "id": "022_16",
+  "img": "022",
+  "cls": "Text",
+  "bbox": [
+   1468,
+   672,
+   1868,
+   768
+  ],
+  "expected": "vân sáng bậc k",
+  "idx": 67
+ },
+ {
+  "id": "022_17",
+  "img": "022",
+  "cls": "Text",
+  "bbox": [
+   1400,
+   864,
+   1698,
+   947
+  ],
+  "expected": "vân tối thứ",
+  "idx": 68
+ },
+ {
+  "id": "022_18",
+  "img": "022",
+  "cls": "Text",
+  "bbox": [
+   1156,
+   966,
+   1496,
+   1057
+  ],
+  "expected": "vân sáng bậc 5",
+  "idx": 69
+ },
+ {
+  "id": "024_0",
+  "img": "024",
+  "cls": "Text",
+  "bbox": [
+   434,
+   6,
+   1390,
+   93
+  ],
+  "expected": "BÀI TẬP: GIAO THOA ÁNH SÁNG",
+  "idx": 70
+ },
+ {
+  "id": "024_1",
+  "img": "024",
+  "cls": "Text",
+  "bbox": [
+   44,
+   110,
+   1724,
+   196
+  ],
+  "expected": "Trong TN Young về giao thoa ánh sáng. Người ta dùng ánh sáng đơn sắc có bước sóng",
+  "idx": 71
+ },
+ {
+  "id": "024_2",
+  "img": "024",
+  "cls": "Text",
+  "bbox": [
+   17,
+   190,
+   1647,
+   264
+  ],
+  "expected": "khe hẹp cách nhau 2mm và đặt cách màn 100cm trong không khí. Hãy tính",
+  "idx": 72
+ },
+ {
+  "id": "024_3",
+  "img": "024",
+  "cls": "Text",
+  "bbox": [
+   80,
+   273,
+   1524,
+   349
+  ],
+  "expected": "Dạng 1. Tìm khoảng vân, khoảng cách giữa 5 vân sáng liên tiếp",
+  "idx": 73
+ },
+ {
+  "id": "024_4",
+  "img": "024",
+  "cls": "Math",
+  "bbox": [
+   120,
+   360,
+   668,
+   436
+  ],
+  "expected": "\\lambda = 600 nm = 600.10^{-9} m",
+  "idx": 74
+ },
+ {
+  "id": "024_5",
+  "img": "024",
+  "cls": "Math",
+  "bbox": [
+   129,
+   451,
+   622,
+   519
+  ],
+  "expected": "a = 2 mm = 2.10^{-3} m",
+  "idx": 75
+ },
+ {
+  "id": "024_6",
+  "img": "024",
+  "cls": "Math",
+  "bbox": [
+   124,
+   531,
+   589,
+   601
+  ],
+  "expected": "D = 100 cm = 1 m",
+  "idx": 76
+ },
+ {
+  "id": "024_7",
+  "img": "024",
+  "cls": "Math",
+  "bbox": [
+   139,
+   610,
+   253,
+   671
+  ],
+  "expected": "i = ?",
+  "idx": 77
+ },
+ {
+  "id": "024_8",
+  "img": "024",
+  "cls": "Math",
+  "bbox": [
+   139,
+   683,
+   462,
+   769
+  ],
+  "expected": "l = ? (n = 5)",
+  "idx": 78
+ },
+ {
+  "id": "024_9",
+  "img": "024",
+  "cls": "Math",
+  "bbox": [
+   844,
+   364,
+   1312,
+   492
+  ],
+  "expected": "i = \\frac{\\lambda D}{a} = \\frac{600.10^{-9}.1}{2.10^{-3}}",
+  "idx": 79
+ },
+ {
+  "id": "024_10",
+  "img": "024",
+  "cls": "Math",
+  "bbox": [
+   746,
+   489,
+   965,
+   632
+  ],
+  "expected": "\\Rightarrow \\lambda = \\frac{ia}{D}",
+  "idx": 80
+ },
+ {
+  "id": "024_11",
+  "img": "024",
+  "cls": "Math",
+  "bbox": [
+   1080,
+   507,
+   1330,
+   591
+  ],
+  "expected": "= 0,3.10^{-3} m",
+  "idx": 81
+ },
+ {
+  "id": "024_12",
+  "img": "024",
+  "cls": "Math",
+  "bbox": [
+   1083,
+   613,
+   1338,
+   670
+  ],
+  "expected": "= 0,3 mm",
+  "idx": 82
+ },
+ {
+  "id": "024_13",
+  "img": "024",
+  "cls": "Math",
+  "bbox": [
+   843,
+   714,
+   1540,
+   806
+  ],
+  "expected": "l = 4i = 4.0,3 = 1,2 mm",
+  "idx": 83
+ },
+ {
+  "id": "026_0",
+  "img": "026",
+  "cls": "Text",
+  "bbox": [
+   169,
+   1,
+   1497,
+   101
+  ],
+  "expected": "Bài tập TỔNG TRỞ - ĐỘ LỆCH PHA GIỮA u VÀ i",
+  "idx": 84
+ },
+ {
+  "id": "026_1",
+  "img": "026",
+  "cls": "Text",
+  "bbox": [
+   99,
+   126,
+   990,
+   199
+  ],
+  "expected": "Cho mạch R, L, C mắc nối tiếp có",
+  "idx": 85
+ },
+ {
+  "id": "026_2",
+  "img": "026",
+  "cls": "Text",
+  "bbox": [
+   6,
+   191,
+   683,
+   270
+  ],
+  "expected": "mắc vào điện áp xoay chiều",
+  "idx": 86
+ },
+ {
+  "id": "026_3",
+  "img": "026",
+  "cls": "Text",
+  "bbox": [
+   391,
+   263,
+   1311,
+   352
+  ],
+  "expected": "Tìm tổng trở và độ lệch pha giữa u và i",
+  "idx": 87
+ },
+ {
+  "id": "026_4",
+  "img": "026",
+  "cls": "Math",
+  "bbox": [
+   1000,
+   110,
+   1223,
+   202
+  ],
+  "expected": "R = 50 Ω",
+  "idx": 88
+ },
+ {
+  "id": "026_5",
+  "img": "026",
+  "cls": "Math",
+  "bbox": [
+   1260,
+   116,
+   1458,
+   215
+  ],
+  "expected": "L = \\frac{1}{\\pi} H",
+  "idx": 89
+ },
+ {
+  "id": "026_6",
+  "img": "026",
+  "cls": "Math",
+  "bbox": [
+   1487,
+   94,
+   1743,
+   235
+  ],
+  "expected": "C = \\frac{10^{-3}}{5\\pi} F",
+  "idx": 90
+ },
+ {
+  "id": "026_7",
+  "img": "026",
+  "cls": "Math",
+  "bbox": [
+   706,
+   204,
+   1260,
+   293
+  ],
+  "expected": "u = 200cos(100\\pi t - \\frac{\\pi}{6}) V.",
+  "idx": 91
+ },
+ {
+  "id": "026_8",
+  "img": "026",
+  "cls": "Math",
+  "bbox": [
+   221,
+   389,
+   550,
+   457
+  ],
+  "expected": "R = 50 Ω",
+  "idx": 92
+ },
+ {
+  "id": "026_9",
+  "img": "026",
+  "cls": "Math",
+  "bbox": [
+   236,
+   491,
+   468,
+   617
+  ],
+  "expected": "L = \\frac{1}{\\pi} H",
+  "idx": 93
+ },
+ {
+  "id": "026_10",
+  "img": "026",
+  "cls": "Math",
+  "bbox": [
+   510,
+   493,
+   1044,
+   605
+  ],
+  "expected": "\\rightarrow Z_L = L\\omega = 100 Ω",
+  "idx": 94
+ },
+ {
+  "id": "026_11",
+  "img": "026",
+  "cls": "Math",
+  "bbox": [
+   233,
+   630,
+   479,
+   779
+  ],
+  "expected": "C = \\frac{10^{-3}}{5\\pi} F",
+  "idx": 95
+ },
+ {
+  "id": "026_12",
+  "img": "026",
+  "cls": "Math",
+  "bbox": [
+   521,
+   626,
+   1280,
+   867
+  ],
+  "expected": "\\Rightarrow Z_C = \\frac{1}{C\\omega} = \\frac{1}{\\frac{10^{-3}}{5\\pi}.100\\pi} = 50 Ω",
+  "idx": 96
+ },
+ {
+  "id": "035_0",
+  "img": "035",
+  "cls": "Text",
+  "bbox": [
+   366,
+   14,
+   1114,
+   104
+  ],
+  "expected": "BÀI TẬP GIAO THOA SÓNG CƠ",
+  "idx": 97
+ },
+ {
+  "id": "035_1",
+  "img": "035",
+  "cls": "Text",
+  "bbox": [
+   26,
+   74,
+   609,
+   148
+  ],
+  "expected": "Chủ đề: Tìm số cực đại, cực tiểu",
+  "idx": 98
+ },
+ {
+  "id": "035_2",
+  "img": "035",
+  "cls": "Text",
+  "bbox": [
+   134,
+   128,
+   1294,
+   248
+  ],
+  "expected": "Tại 2 điểm A,B cách nhau 15 cm trên mặt chất lỏng có 2 nguồn",
+  "idx": 99
+ },
+ {
+  "id": "035_3",
+  "img": "035",
+  "cls": "Text",
+  "bbox": [
+   0,
+   206,
+   728,
+   293
+  ],
+  "expected": "phát sóng kết hợp cùng phương, có pt",
+  "idx": 100
+ },
+ {
+  "id": "035_4",
+  "img": "035",
+  "cls": "Text",
+  "bbox": [
+   1210,
+   226,
+   1289,
+   304
+  ],
+  "expected": "Biết",
+  "idx": 101
+ },
+ {
+  "id": "035_5",
+  "img": "035",
+  "cls": "Text",
+  "bbox": [
+   0,
+   292,
+   610,
+   367
+  ],
+  "expected": "tốc độ truyền sóng là 40 cm/s.",
+  "idx": 102
+ },
+ {
+  "id": "035_6",
+  "img": "035",
+  "cls": "Text",
+  "bbox": [
+   64,
+   378,
+   1176,
+   467
+  ],
+  "expected": "a) Tìm số điểm dao động cực đại, cực tiểu trong đoạn AB.",
+  "idx": 103
+ },
+ {
+  "id": "035_7",
+  "img": "035",
+  "cls": "Text",
+  "bbox": [
+   66,
+   458,
+   754,
+   537
+  ],
+  "expected": "b) Gọi E, F là 2 điểm trên đoạn AB có",
+  "idx": 104
+ },
+ {
+  "id": "035_8",
+  "img": "035",
+  "cls": "Text",
+  "bbox": [
+   22,
+   512,
+   257,
+   574
+  ],
+  "expected": "trên đoạn EF.",
+  "idx": 105
+ },
+ {
+  "id": "035_9",
+  "img": "035",
+  "cls": "Text",
+  "bbox": [
+   552,
+   524,
+   709,
+   591
+  ],
+  "expected": "Bài làm",
+  "idx": 106
+ },
+ {
+  "id": "035_10",
+  "img": "035",
+  "cls": "Text",
+  "bbox": [
+   1008,
+   468,
+   1256,
+   533
+  ],
+  "expected": "Tìm số cực đại",
+  "idx": 107
+ },
+ {
+  "id": "035_12",
+  "img": "035",
+  "cls": "Math",
+  "bbox": [
+   178,
+   630,
+   1102,
+   809
+  ],
+  "expected": "N_{max} = [\\frac{AB}{\\lambda}] \\times 2 + 1 = [\\frac{15}{2}] \\times 2 + 1 =",
+  "idx": 108
+ },
+ {
+  "id": "035_13",
+  "img": "035",
+  "cls": "Math",
+  "bbox": [
+   174,
+   878,
+   1100,
+   1059
+  ],
+  "expected": "N_{min} = [\\frac{AB}{\\lambda} + 0,5] \\times 2 = [\\frac{15}{2} + 0,5] \\times 2 =",
+  "idx": 109
+ },
+ {
+  "id": "035_14",
+  "img": "035",
+  "cls": "Math",
+  "bbox": [
+   770,
+   448,
+   960,
+   532
+  ],
+  "expected": "AE = \\frac{1}{2} FB",
+  "idx": 110
+ },
+ {
+  "id": "035_15",
+  "img": "035",
+  "cls": "Math",
+  "bbox": [
+   740,
+   234,
+   1197,
+   297
+  ],
+  "expected": "u_1 = u_2 = A cos 40\\pi t (cm).",
+  "idx": 111
+ },
+ {
+  "id": "040_0",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   82,
+   2,
+   651,
+   74
+  ],
+  "expected": "CON LẮC TRÙNG PHÙNG",
+  "idx": 112
+ },
+ {
+  "id": "040_1",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   286,
+   103,
+   420,
+   176
+  ],
+  "expected": "Cách 2",
+  "idx": 113
+ },
+ {
+  "id": "040_2",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   53,
+   181,
+   764,
+   243
+  ],
+  "expected": "Gọi N_1; N_2 là số dđ con lắc (1) và (2)",
+  "idx": 114
+ },
+ {
+  "id": "040_3",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   6,
+   253,
+   432,
+   324
+  ],
+  "expected": "thực hiện trong thời gian",
+  "idx": 115
+ },
+ {
+  "id": "040_4",
+  "img": "040",
+  "cls": "Math",
+  "bbox": [
+   446,
+   254,
+   506,
+   311
+  ],
+  "expected": "\\Delta t",
+  "idx": 116
+ },
+ {
+  "id": "040_5",
+  "img": "040",
+  "cls": "Math",
+  "bbox": [
+   164,
+   330,
+   543,
+   398
+  ],
+  "expected": "\\Delta t = N_1T_1 = N_2T_2",
+  "idx": 117
+ },
+ {
+  "id": "040_6",
+  "img": "040",
+  "cls": "Math",
+  "bbox": [
+   176,
+   410,
+   445,
+   540
+  ],
+  "expected": "\\frac{T_2}{T_1} = \\frac{N_1}{N_2} = \\frac{a}{b}",
+  "idx": 118
+ },
+ {
+  "id": "040_7",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   460,
+   430,
+   751,
+   488
+  ],
+  "expected": "(phân số tối giản)",
+  "idx": 119
+ },
+ {
+  "id": "040_8",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   27,
+   607,
+   637,
+   678
+  ],
+  "expected": "trong đó n là số lần trùng phùng",
+  "idx": 120
+ },
+ {
+  "id": "040_9",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   29,
+   671,
+   768,
+   726
+  ],
+  "expected": "Khi n=1 thì trùng phùng lần đầu tiên",
+  "idx": 121
+ },
+ {
+  "id": "040_10",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   50,
+   760,
+   334,
+   816
+  ],
+  "expected": "Chu kì trùng phùng",
+  "idx": 122
+ },
+ {
+  "id": "040_11",
+  "img": "040",
+  "cls": "Math",
+  "bbox": [
+   55,
+   555,
+   315,
+   604
+  ],
+  "expected": "\\Rightarrow N_1 = na",
+  "idx": 123
+ },
+ {
+  "id": "040_12",
+  "img": "040",
+  "cls": "Math",
+  "bbox": [
+   445,
+   546,
+   595,
+   603
+  ],
+  "expected": "N_2 = nb",
+  "idx": 124
+ },
+ {
+  "id": "040_13",
+  "img": "040",
+  "cls": "Math",
+  "bbox": [
+   649,
+   546,
+   776,
+   606
+  ],
+  "expected": "(n \\in N^*)",
+  "idx": 125
+ },
+ {
+  "id": "040_14",
+  "img": "040",
+  "cls": "Math",
+  "bbox": [
+   360,
+   740,
+   675,
+   815
+  ],
+  "expected": "\\Delta t = aT_1 = bT_2",
+  "idx": 126
+ },
+ {
+  "id": "040_15",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   809,
+   107,
+   1439,
+   162
+  ],
+  "expected": "VD Cho 2 CLĐ treo cạnh nhau dđ",
+  "idx": 127
+ },
+ {
+  "id": "040_16",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   807,
+   175,
+   1274,
+   242
+  ],
+  "expected": "trong 2 mp song song có",
+  "idx": 128
+ },
+ {
+  "id": "040_17",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   1110,
+   247,
+   1373,
+   293
+  ],
+  "expected": "Kéo 2 con lắc",
+  "idx": 129
+ },
+ {
+  "id": "040_18",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   807,
+   293,
+   1510,
+   351
+  ],
+  "expected": "Lệch 1 góc nhỏ như nhau và buông nhẹ.",
+  "idx": 130
+ },
+ {
+  "id": "040_19",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   814,
+   361,
+   1489,
+   411
+  ],
+  "expected": "a) Tìm thời gian ngắn nhất 2 con lắc",
+  "idx": 131
+ },
+ {
+  "id": "040_20",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   814,
+   427,
+   1262,
+   484
+  ],
+  "expected": "đồng thời về vị trí này",
+  "idx": 132
+ },
+ {
+  "id": "040_21",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   809,
+   488,
+   1532,
+   542
+  ],
+  "expected": "b) Sau bao lâu 2 con lắc trùng phùng lần",
+  "idx": 133
+ },
+ {
+  "id": "040_22",
+  "img": "040",
+  "cls": "Text",
+  "bbox": [
+   812,
+   543,
+   906,
+   603
+  ],
+  "expected": "thứ 5",
+  "idx": 134
+ },
+ {
+  "id": "040_23",
+  "img": "040",
+  "cls": "Math",
+  "bbox": [
+   1277,
+   168,
+   1440,
+   238
+  ],
+  "expected": "T_1 = 4 (s)",
+  "idx": 135
+ },
+ {
+  "id": "042_0",
+  "img": "042",
+  "cls": "Text",
+  "bbox": [
+   552,
+   0,
+   1400,
+   92
+  ],
+  "expected": "NĂNG LƯỢNG TRONG DĐ ĐIỀU HÒA",
+  "idx": 136
+ },
+ {
+  "id": "042_1",
+  "img": "042",
+  "cls": "Text",
+  "bbox": [
+   10,
+   123,
+   843,
+   198
+  ],
+  "expected": "Bài tập áp dụng Một CLLX gồm vật nặng có",
+  "idx": 137
+ },
+ {
+  "id": "042_2",
+  "img": "042",
+  "cls": "Text",
+  "bbox": [
+   1070,
+   138,
+   1800,
+   185
+  ],
+  "expected": "dao động điều hòa theo phương trình",
+  "idx": 138
+ },
+ {
+  "id": "042_3",
+  "img": "042",
+  "cls": "Text",
+  "bbox": [
+   135,
+   267,
+   472,
+   343
+  ],
+  "expected": "a) Tìm cơ năng",
+  "idx": 139
+ },
+ {
+  "id": "042_4",
+  "img": "042",
+  "cls": "Text",
+  "bbox": [
+   645,
+   267,
+   1461,
+   319
+  ],
+  "expected": "b) Tìm động năng khi vật cách biên 2 cm",
+  "idx": 140
+ },
+ {
+  "id": "042_5",
+  "img": "042",
+  "cls": "Text",
+  "bbox": [
+   437,
+   327,
+   1669,
+   397
+  ],
+  "expected": "c) Tìm li độ của vật khi động năng bằng 3 lần thế năng",
+  "idx": 141
+ },
+ {
+  "id": "042_7",
+  "img": "042",
+  "cls": "Math",
+  "bbox": [
+   318,
+   202,
+   833,
+   283
+  ],
+  "expected": "x = 10cos(5\\pi t - \\frac{\\pi}{4}) cm",
+  "idx": 142
+ },
+ {
+  "id": "042_8",
+  "img": "042",
+  "cls": "Math",
+  "bbox": [
+   860,
+   138,
+   1042,
+   215
+  ],
+  "expected": "m = 200 g",
+  "idx": 143
+ },
+ {
+  "id": "042_9",
+  "img": "042",
+  "cls": "Math",
+  "bbox": [
+   865,
+   202,
+   1135,
+   268
+  ],
+  "expected": "Lấy \\pi^2 = 10",
+  "idx": 144
+ },
+ {
+  "id": "042_10",
+  "img": "042",
+  "cls": "Math",
+  "bbox": [
+   292,
+   445,
+   1415,
+   549
+  ],
+  "expected": "W = \\frac{1}{2}m\\omega^2A^2 = \\frac{1}{2}.0,2(5\\pi)^2.0,1^2 = 0,25 (J)",
+  "idx": 145
+ },
+ {
+  "id": "042_11",
+  "img": "042",
+  "cls": "Math",
+  "bbox": [
+   335,
+   572,
+   1327,
+   679
+  ],
+  "expected": "W_d = \\frac{1}{2}mv^2 = W - W_t = \\frac{1}{2}m\\omega^2(A^2 - x^2)",
+  "idx": 146
+ },
+ {
+  "id": "042_12",
+  "img": "042",
+  "cls": "Math",
+  "bbox": [
+   680,
+   700,
+   1483,
+   777
+  ],
+  "expected": "= \\frac{1}{2}.0,2(5\\pi)^2(0,1^2 - 0,08^2) = 0,09 (J)",
+  "idx": 147
+ },
+ {
+  "id": "042_13",
+  "img": "042",
+  "cls": "Math",
+  "bbox": [
+   358,
+   785,
+   753,
+   850
+  ],
+  "expected": "x = ? W_d = 3W_t",
+  "idx": 148
+ },
+ {
+  "id": "042_14",
+  "img": "042",
+  "cls": "Math",
+  "bbox": [
+   743,
+   857,
+   1105,
+   923
+  ],
+  "expected": "W = W_d + W_t",
+  "idx": 149
+ },
+ {
+  "id": "042_15",
+  "img": "042",
+  "cls": "Math",
+  "bbox": [
+   844,
+   910,
+   1320,
+   981
+  ],
+  "expected": "= 3W_t + W_t = 4W_t",
+  "idx": 150
+ },
+ {
+  "id": "042_16",
+  "img": "042",
+  "cls": "Math",
+  "bbox": [
+   660,
+   988,
+   1086,
+   1091
+  ],
+  "expected": "\\Rightarrow \\frac{1}{2}kA^2 = 4\\frac{1}{2}kx^2",
+  "idx": 151
+ },
+ {
+  "id": "043_0",
+  "img": "043",
+  "cls": "Text",
+  "bbox": [
+   723,
+   13,
+   1525,
+   89
+  ],
+  "expected": "ĐỒ THỊ TRONG DAO ĐỘNG ĐIỀU HÒA",
+  "idx": 152
+ },
+ {
+  "id": "043_4",
+  "img": "043",
+  "cls": "Math",
+  "bbox": [
+   198,
+   717,
+   691,
+   802
+  ],
+  "expected": "x = Acos(\\omega t + \\varphi)",
+  "idx": 154
+ },
+ {
+  "id": "043_5",
+  "img": "043",
+  "cls": "Math",
+  "bbox": [
+   227,
+   857,
+   489,
+   930
+  ],
+  "expected": "A = 4 (cm)",
+  "idx": 155
+ },
+ {
+  "id": "043_6",
+  "img": "043",
+  "cls": "Math",
+  "bbox": [
+   220,
+   920,
+   1118,
+   1016
+  ],
+  "expected": "\\frac{T}{2} = 5 - 2 = 3 \\Rightarrow T = 6 (s) \\Rightarrow \\omega = \\frac{2\\pi}{T} = \\frac{\\pi}{3} (rad/s)",
+  "idx": 156
+ },
+ {
+  "id": "048_0",
+  "img": "048",
+  "cls": "Text",
+  "bbox": [
+   368,
+   8,
+   1510,
+   116
+  ],
+  "expected": "Bài DÒNG ĐIỆN TRONG CHẤT ĐIỆN PHÂN",
+  "idx": 158
+ },
+ {
+  "id": "048_1",
+  "img": "048",
+  "cls": "Text",
+  "bbox": [
+   25,
+   158,
+   670,
+   251
+  ],
+  "expected": "3. Hiện tượng dương cực tan",
+  "idx": 159
+ },
+ {
+  "id": "048_3",
+  "img": "048",
+  "cls": "Math",
+  "bbox": [
+   1317,
+   208,
+   1942,
+   334
+  ],
+  "expected": "CuSO_4 \\rightarrow Cu^{2+} + SO_4^{2-}",
+  "idx": 160
+ },
+ {
+  "id": "062_0",
+  "img": "062",
+  "cls": "Text",
+  "bbox": [
+   68,
+   32,
+   2120,
+   204
+  ],
+  "expected": "Cho a, b là các số thực thỏa mãn",
+  "idx": 163
+ },
+ {
+  "id": "062_1",
+  "img": "062",
+  "cls": "Text",
+  "bbox": [
+   100,
+   426,
+   1681,
+   614
+  ],
+  "expected": "Tính giá trị biểu thức:",
+  "idx": 164
+ },
+ {
+  "id": "062_2",
+  "img": "062",
+  "cls": "Math",
+  "bbox": [
+   146,
+   254,
+   2112,
+   395
+  ],
+  "expected": "a^3 - 3a^2 + 6a = 5 và b^3 - 6b^2 + 15b = 13.",
+  "idx": 165
+ },
+ {
+  "id": "062_3",
+  "img": "062",
+  "cls": "Math",
+  "bbox": [
+   208,
+   638,
+   2116,
+   826
+  ],
+  "expected": "M = a^2 + b^2 + 2ab + 14a + 14b + 49.",
+  "idx": 166
+ },
+ {
+  "id": "066_1",
+  "img": "066",
+  "cls": "Math",
+  "bbox": [
+   317,
+   105,
+   970,
+   270
+  ],
+  "expected": "x.y.z \\neq 0",
+  "idx": 168
+ },
+ {
+  "id": "066_2",
+  "img": "066",
+  "cls": "Math",
+  "bbox": [
+   70,
+   322,
+   1776,
+   548
+  ],
+  "expected": "x^2 + y^2 + z^2 = xy + yz + zx.",
+  "idx": 169
+ },
+ {
+  "id": "066_3",
+  "img": "066",
+  "cls": "Math",
+  "bbox": [
+   198,
+   762,
+   1858,
+   1057
+  ],
+  "expected": "A = \\frac{x+y}{z} + \\frac{y+z}{x} + \\frac{z+x}{y}",
+  "idx": 170
+ },
+ {
+  "id": "066_4",
+  "img": "066",
+  "cls": "Text",
+  "bbox": [
+   90,
+   545,
+   1484,
+   744
+  ],
+  "expected": "Tính giá trị biểu thức:",
+  "idx": 171
+ },
+ {
+  "id": "066_5",
+  "img": "066",
+  "cls": "Text",
+  "bbox": [
+   1052,
+   82,
+   1718,
+   255
+  ],
+  "expected": "thỏa mãn",
+  "idx": 172
+ },
+ {
+  "id": "068_0",
+  "img": "068",
+  "cls": "Text",
+  "bbox": [
+   42,
+   22,
+   1121,
+   202
+  ],
+  "expected": "Cho x, y thỏa mãn:",
+  "idx": 173
+ },
+ {
+  "id": "068_1",
+  "img": "068",
+  "cls": "Text",
+  "bbox": [
+   53,
+   542,
+   1319,
+   711
+  ],
+  "expected": "Tính giá trị biểu thức:",
+  "idx": 174
+ },
+ {
+  "id": "068_2",
+  "img": "068",
+  "cls": "Math",
+  "bbox": [
+   58,
+   290,
+   1843,
+   486
+  ],
+  "expected": "2x^2 + y^2 - 2xy - 6x + 4y + 5 = 0.",
+  "idx": 175
+ },
+ {
+  "id": "068_3",
+  "img": "068",
+  "cls": "Math",
+  "bbox": [
+   163,
+   718,
+   2030,
+   981
+  ],
+  "expected": "M = (x+y+1)^{2022} + (x-2)^{2023} + (y+2)^{2024}",
+  "idx": 176
+ },
+ {
+  "id": "069_0",
+  "img": "069",
+  "cls": "Text",
+  "bbox": [
+   113,
+   0,
+   2049,
+   164
+  ],
+  "expected": "điểm của BE, CD. Gọi I, K lần lượt",
+  "idx": 177
+ },
+ {
+  "id": "069_1",
+  "img": "069",
+  "cls": "Text",
+  "bbox": [
+   103,
+   147,
+   2075,
+   300
+  ],
+  "expected": "là giao điểm của MN với BD và CE.",
+  "idx": 178
+ },
+ {
+  "id": "069_2",
+  "img": "069",
+  "cls": "Text",
+  "bbox": [
+   105,
+   257,
+   684,
+   414
+  ],
+  "expected": "Chứng minh",
+  "idx": 179
+ },
+ {
+  "id": "069_3",
+  "img": "069",
+  "cls": "Math",
+  "bbox": [
+   732,
+   265,
+   1692,
+   410
+  ],
+  "expected": "MI = IK = KN.",
+  "idx": 180
+ },
+ {
+  "id": "069_4",
+  "img": "069",
+  "cls": "Text",
+  "bbox": [
+   50,
+   1053,
+   1608,
+   1201
+  ],
+  "expected": "Xét ΔABC có 2 đường trung tuyến BD, CE",
+  "idx": 181
+ },
+ {
+  "id": "078_1",
+  "img": "078",
+  "cls": "Text",
+  "bbox": [
+   156,
+   176,
+   443,
+   248
+  ],
+  "expected": "Vẽ mức 0",
+  "idx": 184
+ },
+ {
+  "id": "078_2",
+  "img": "078",
+  "cls": "Text",
+  "bbox": [
+   143,
+   544,
+   755,
+   661
+  ],
+  "expected": "thay đổi một số đ.lượng",
+  "idx": 185
+ },
+ {
+  "id": "078_3",
+  "img": "078",
+  "cls": "Text",
+  "bbox": [
+   156,
+   690,
+   391,
+   783
+  ],
+  "expected": "thay đổi",
+  "idx": 186
+ },
+ {
+  "id": "078_4",
+  "img": "078",
+  "cls": "Text",
+  "bbox": [
+   783,
+   706,
+   1012,
+   781
+  ],
+  "expected": "thay đổi",
+  "idx": 187
+ },
+ {
+  "id": "078_5",
+  "img": "078",
+  "cls": "Text",
+  "bbox": [
+   766,
+   809,
+   1054,
+   917
+  ],
+  "expected": "thay đổi",
+  "idx": 188
+ },
+ {
+  "id": "078_8",
+  "img": "078",
+  "cls": "Math",
+  "bbox": [
+   1354,
+   347,
+   1767,
+   434
+  ],
+  "expected": "\\Rightarrow F = m.g",
+  "idx": 190
+ },
+ {
+  "id": "079_0",
+  "img": "079",
+  "cls": "Text",
+  "bbox": [
+   143,
+   5,
+   761,
+   103
+  ],
+  "expected": "thực hành đo B",
+  "idx": 195
+ },
+ {
+  "id": "079_1",
+  "img": "079",
+  "cls": "Text",
+  "bbox": [
+   217,
+   85,
+   1453,
+   189
+  ],
+  "expected": "Chỉ số cần thay đổi do lực từ gây ra",
+  "idx": 196
+ },
+ {
+  "id": "079_2",
+  "img": "079",
+  "cls": "Text",
+  "bbox": [
+   205,
+   247,
+   634,
+   336
+  ],
+  "expected": "Đọc thông số",
+  "idx": 197
+ },
+ {
+  "id": "079_3",
+  "img": "079",
+  "cls": "Text",
+  "bbox": [
+   225,
+   365,
+   469,
+   483
+  ],
+  "expected": "lập bảng",
+  "idx": 198
+ },
+ {
+  "id": "079_4",
+  "img": "079",
+  "cls": "Text",
+  "bbox": [
+   940,
+   257,
+   1210,
+   327
+  ],
+  "expected": "(Ampe kế)",
+  "idx": 199
+ },
+ {
+  "id": "079_5",
+  "img": "079",
+  "cls": "Text",
+  "bbox": [
+   983,
+   332,
+   1118,
+   402
+  ],
+  "expected": "(Cân)",
+  "idx": 200
+ },
+ {
+  "id": "079_6",
+  "img": "079",
+  "cls": "Text",
+  "bbox": [
+   342,
+   735,
+   676,
+   802
+  ],
+  "expected": "Xác định α",
+  "idx": 201
+ },
+ {
+  "id": "079_7",
+  "img": "079",
+  "cls": "Text",
+  "bbox": [
+   1018,
+   732,
+   1349,
+   814
+  ],
+  "expected": "Thước đo độ",
+  "idx": 202
+ },
+ {
+  "id": "079_8",
+  "img": "079",
+  "cls": "Text",
+  "bbox": [
+   1022,
+   812,
+   1363,
+   916
+  ],
+  "expected": "Thước thẳng",
+  "idx": 203
+ },
+ {
+  "id": "079_9",
+  "img": "079",
+  "cls": "Math",
+  "bbox": [
+   1585,
+   0,
+   1871,
+   80
+  ],
+  "expected": "m = a.I",
+  "idx": 204
+ },
+ {
+  "id": "079_10",
+  "img": "079",
+  "cls": "Math",
+  "bbox": [
+   1527,
+   123,
+   1780,
+   185
+  ],
+  "expected": "F = P",
+  "idx": 205
+ },
+ {
+  "id": "079_11",
+  "img": "079",
+  "cls": "Math",
+  "bbox": [
+   965,
+   173,
+   1851,
+   292
+  ],
+  "expected": "\\Rightarrow BIl = mg \\Rightarrow m = \\frac{Bl}{g}.I",
+  "idx": 206
+ },
+ {
+  "id": "079_12",
+  "img": "079",
+  "cls": "Math",
+  "bbox": [
+   477,
+   593,
+   1451,
+   744
+  ],
+  "expected": "tan α = a = \\frac{Bl}{g} \\Rightarrow B = \\frac{g.tan α}{l}",
+  "idx": 207
+ },
+ {
+  "id": "081_2",
+  "img": "081",
+  "cls": "Text",
+  "bbox": [
+   688,
+   108,
+   1079,
+   185
+  ],
+  "expected": "Treo dây dẫn",
+  "idx": 210
+ },
+ {
+  "id": "081_4",
+  "img": "081",
+  "cls": "Text",
+  "bbox": [
+   628,
+   336,
+   929,
+   403
+  ],
+  "expected": "Moment lực",
+  "idx": 212
+ },
+ {
+  "id": "081_5",
+  "img": "081",
+  "cls": "Text",
+  "bbox": [
+   642,
+   406,
+   873,
+   486
+  ],
+  "expected": "Ngẫu lực",
+  "idx": 213
+ },
+ {
+  "id": "081_6",
+  "img": "081",
+  "cls": "Text",
+  "bbox": [
+   1170,
+   122,
+   1432,
+   214
+  ],
+  "expected": "phân tích lực",
+  "idx": 214
+ },
+ {
+  "id": "081_13",
+  "img": "081",
+  "cls": "Math",
+  "bbox": [
+   1000,
+   324,
+   1273,
+   405
+  ],
+  "expected": "M = F.d",
+  "idx": 215
+ },
+ {
+  "id": "081_14",
+  "img": "081",
+  "cls": "Math",
+  "bbox": [
+   948,
+   418,
+   1202,
+   494
+  ],
+  "expected": "M = F.d",
+  "idx": 216
+ },
+ {
+  "id": "081_15",
+  "img": "081",
+  "cls": "Math",
+  "bbox": [
+   726,
+   500,
+   1116,
+   576
+  ],
+  "expected": "F_1 = F_2 = F",
+  "idx": 217
+ },
+ {
+  "id": "082_0",
+  "img": "082",
+  "cls": "Text",
+  "bbox": [
+   236,
+   2,
+   1411,
+   111
+  ],
+  "expected": "Bài 3. Hiện tượng cảm ứng điện từ",
+  "idx": 219
+ },
+ {
+  "id": "082_1",
+  "img": "082",
+  "cls": "Text",
+  "bbox": [
+   52,
+   93,
+   473,
+   175
+  ],
+  "expected": "1. Từ thông",
+  "idx": 220
+ },
+ {
+  "id": "082_3",
+  "img": "082",
+  "cls": "Text",
+  "bbox": [
+   605,
+   332,
+   1062,
+   399
+  ],
+  "expected": "N: Số vòng dây",
+  "idx": 222
+ },
+ {
+  "id": "082_4",
+  "img": "082",
+  "cls": "Text",
+  "bbox": [
+   598,
+   407,
+   1288,
+   476
+  ],
+  "expected": "B: Véc tơ cảm ứng từ (T)",
+  "idx": 223
+ },
+ {
+  "id": "082_5",
+  "img": "082",
+  "cls": "Text",
+  "bbox": [
+   598,
+   485,
+   1290,
+   551
+  ],
+  "expected": "S: diện tích khung (m^2)",
+  "idx": 224
+ },
+ {
+  "id": "082_7",
+  "img": "082",
+  "cls": "Text",
+  "bbox": [
+   1397,
+   245,
+   1650,
+   316
+  ],
+  "expected": "Wb: Vê be",
+  "idx": 226
+ },
+ {
+  "id": "082_8",
+  "img": "082",
+  "cls": "Math",
+  "bbox": [
+   498,
+   250,
+   1236,
+   331
+  ],
+  "expected": "\\Phi = N.B.S cos(\\vec{n}; \\vec{B})",
+  "idx": 227
+ },
+ {
+  "id": "082_9",
+  "img": "082",
+  "cls": "Math",
+  "bbox": [
+   587,
+   648,
+   1074,
+   708
+  ],
+  "expected": "1 cm^2 = 10^{-4} m^2",
+  "idx": 228
+ },
+ {
+  "id": "082_10",
+  "img": "082",
+  "cls": "Math",
+  "bbox": [
+   600,
+   710,
+   1100,
+   780
+  ],
+  "expected": "mWb = 10^{-3} Wb",
+  "idx": 229
+ },
+ {
+  "id": "082_11",
+  "img": "082",
+  "cls": "Math",
+  "bbox": [
+   637,
+   785,
+   1108,
+   868
+  ],
+  "expected": "mT = 10^{-3} T",
+  "idx": 230
+ },
+ {
+  "id": "089_0",
+  "img": "089",
+  "cls": "Math",
+  "bbox": [
+   213,
+   2,
+   842,
+   88
+  ],
+  "expected": "u_M = a.cos(\\omega(t - t_0) + \\varphi)",
+  "idx": 231
+ },
+ {
+  "id": "089_1",
+  "img": "089",
+  "cls": "Math",
+  "bbox": [
+   213,
+   88,
+   934,
+   195
+  ],
+  "expected": "u_M = a cos(\\omega t + \\varphi - 2\\pi\\frac{x}{\\lambda})",
+  "idx": 232
+ },
+ {
+  "id": "089_3",
+  "img": "089",
+  "cls": "Math",
+  "bbox": [
+   1262,
+   428,
+   1860,
+   538
+  ],
+  "expected": "\\Delta\\varphi = k2\\pi \\Rightarrow d = k\\lambda",
+  "idx": 234
+ },
+ {
+  "id": "089_4",
+  "img": "089",
+  "cls": "Math",
+  "bbox": [
+   1270,
+   557,
+   1939,
+   668
+  ],
+  "expected": "\\Delta\\varphi = (2k+1)\\pi \\Rightarrow d = (k+0,5)\\lambda",
+  "idx": 235
+ },
+ {
+  "id": "089_5",
+  "img": "089",
+  "cls": "Math",
+  "bbox": [
+   1260,
+   678,
+   1955,
+   794
+  ],
+  "expected": "\\Delta\\varphi = (2k+1)\\frac{\\pi}{2} \\Rightarrow d = (2k+1)\\frac{\\lambda}{4}",
+  "idx": 236
+ },
+ {
+  "id": "089_6",
+  "img": "089",
+  "cls": "Math",
+  "bbox": [
+   502,
+   578,
+   840,
+   692
+  ],
+  "expected": "\\Delta\\varphi = 2\\pi\\frac{d}{\\lambda}",
+  "idx": 237
+ },
+ {
+  "id": "089_9",
+  "img": "089",
+  "cls": "Math",
+  "bbox": [
+   177,
+   457,
+   682,
+   574
+  ],
+  "expected": "\\Delta\\varphi = 2\\pi\\frac{x_N - x_M}{\\lambda}",
+  "idx": 240
+ },
+ {
+  "id": "089_13",
+  "img": "089",
+  "cls": "Text",
+  "bbox": [
+   1047,
+   437,
+   1246,
+   529
+  ],
+  "expected": "Cùng pha",
+  "idx": 244
+ },
+ {
+  "id": "089_14",
+  "img": "089",
+  "cls": "Text",
+  "bbox": [
+   1033,
+   567,
+   1228,
+   635
+  ],
+  "expected": "Ngược pha",
+  "idx": 245
+ },
+ {
+  "id": "089_15",
+  "img": "089",
+  "cls": "Text",
+  "bbox": [
+   1003,
+   663,
+   1245,
+   759
+  ],
+  "expected": "Vuông pha.",
+  "idx": 246
+ },
+ {
+  "id": "102_1",
+  "img": "102",
+  "cls": "Text",
+  "bbox": [
+   285,
+   68,
+   417,
+   109
+  ],
+  "expected": "Sơ đồ ĐKH",
+  "idx": 248
+ },
+ {
+  "id": "102_2",
+  "img": "102",
+  "cls": "Text",
+  "bbox": [
+   491,
+   68,
+   667,
+   116
+  ],
+  "expected": "Công thức ĐKH",
+  "idx": 249
+ },
+ {
+  "id": "105_1",
+  "img": "105",
+  "cls": "Text",
+  "bbox": [
+   477,
+   95,
+   628,
+   139
+  ],
+  "expected": "Sơ đồ ĐKH",
+  "idx": 252
+ },
+ {
+  "id": "105_2",
+  "img": "105",
+  "cls": "Text",
+  "bbox": [
+   755,
+   91,
+   959,
+   156
+  ],
+  "expected": "Công thức ĐKH",
+  "idx": 253
+ },
+ {
+  "id": "109_0",
+  "img": "109",
+  "cls": "Text",
+  "bbox": [
+   93,
+   17,
+   515,
+   104
+  ],
+  "expected": "Tỉ lệ thể tích trong khối hộp.",
+  "idx": 256
+ },
+ {
+  "id": "109_2",
+  "img": "109",
+  "cls": "Math",
+  "bbox": [
+   391,
+   115,
+   638,
+   228
+  ],
+  "expected": "\\frac{V_{BDA'C'}}{V_{ABCD.A'B'C'D'}} = \\frac{1}{3}",
+  "idx": 258
+ },
+ {
+  "id": "110_2",
+  "img": "110",
+  "cls": "Math",
+  "bbox": [
+   630,
+   141,
+   1251,
+   239
+  ],
+  "expected": "tan\\widehat{CSB} = \\frac{BC}{SB} = \\frac{a}{\\sqrt{SA^2+AB^2}} = \\frac{a}{\\sqrt{a^2+a^2}} = \\frac{a}{a\\sqrt{2}}",
+  "idx": 260
+ },
+ {
+  "id": "110_3",
+  "img": "110",
+  "cls": "Math",
+  "bbox": [
+   538,
+   211,
+   789,
+   302
+  ],
+  "expected": "\\widehat{CSB} = arctan\\frac{1}{\\sqrt{2}}",
+  "idx": 261
+ },
+ {
+  "id": "110_5",
+  "img": "110",
+  "cls": "Text",
+  "bbox": [
+   421,
+   84,
+   544,
+   136
+  ],
+  "expected": "cạnh bên",
+  "idx": 263
+ },
+ {
+  "id": "110_7",
+  "img": "110",
+  "cls": "Text",
+  "bbox": [
+   540,
+   150,
+   614,
+   198
+  ],
+  "expected": "SBC :",
+  "idx": 265
+ },
+ {
+  "id": "111_4",
+  "img": "111",
+  "cls": "Math",
+  "bbox": [
+   114,
+   4,
+   314,
+   67
+  ],
+  "expected": "(P) \\perp (đáy)",
+  "idx": 267
+ },
+ {
+  "id": "111_5",
+  "img": "111",
+  "cls": "Math",
+  "bbox": [
+   388,
+   105,
+   836,
+   188
+  ],
+  "expected": "h = SH = \\frac{1}{2}AB = \\frac{1}{2}.2a = a",
+  "idx": 268
+ },
+ {
+  "id": "111_6",
+  "img": "111",
+  "cls": "Math",
+  "bbox": [
+   383,
+   173,
+   540,
+   237
+  ],
+  "expected": "S_đ = 3a^2",
+  "idx": 269
+ },
+ {
+  "id": "111_7",
+  "img": "111",
+  "cls": "Math",
+  "bbox": [
+   406,
+   221,
+   966,
+   313
+  ],
+  "expected": "V = \\frac{1}{3}.h.S_đ = \\frac{1}{3}.a.3a^2 = a^3",
+  "idx": 270
+ },
+ {
+  "id": "119_0",
+  "img": "119",
+  "cls": "Text",
+  "bbox": [
+   88,
+   10,
+   917,
+   110
+  ],
+  "expected": "Các phương pháp tính tỉ số thường gặp:",
+  "idx": 271
+ },
+ {
+  "id": "119_1",
+  "img": "119",
+  "cls": "Text",
+  "bbox": [
+   74,
+   118,
+   545,
+   210
+  ],
+  "expected": "Đường trung bình trong Δ",
+  "idx": 272
+ },
+ {
+  "id": "119_2",
+  "img": "119",
+  "cls": "Text",
+  "bbox": [
+   794,
+   114,
+   1051,
+   195
+  ],
+  "expected": "Định lí Ta lét",
+  "idx": 273
+ },
+ {
+  "id": "119_5",
+  "img": "119",
+  "cls": "Math",
+  "bbox": [
+   384,
+   223,
+   610,
+   310
+  ],
+  "expected": "MN // BC",
+  "idx": 276
+ },
+ {
+  "id": "119_6",
+  "img": "119",
+  "cls": "Math",
+  "bbox": [
+   379,
+   285,
+   602,
+   394
+  ],
+  "expected": "MN = \\frac{1}{2}BC",
+  "idx": 277
+ },
+ {
+  "id": "119_7",
+  "img": "119",
+  "cls": "Math",
+  "bbox": [
+   912,
+   197,
+   1101,
+   274
+  ],
+  "expected": "HK // BC",
+  "idx": 278
+ },
+ {
+  "id": "119_8",
+  "img": "119",
+  "cls": "Math",
+  "bbox": [
+   919,
+   272,
+   1232,
+   413
+  ],
+  "expected": "\\Rightarrow \\frac{AK}{AB} = \\frac{AH}{AC} = \\frac{KH}{BC}",
+  "idx": 279
+ },
+ {
+  "id": "Screenshot 2026-05-04 121658 - Copy_0",
+  "img": "Screenshot 2026-05-04 121658 - Copy",
+  "cls": "Text",
+  "bbox": [
+   5,
+   5,
+   607,
+   132
+  ],
+  "expected": "So sánh lũy thừa",
+  "idx": 280
+ },
+ {
+  "id": "Screenshot 2026-05-04 121658 - Copy_1",
+  "img": "Screenshot 2026-05-04 121658 - Copy",
+  "cls": "Math",
+  "bbox": [
+   653,
+   0,
+   1035,
+   149
+  ],
+  "expected": "a^m > a^n",
+  "idx": 281
+ },
+ {
+  "id": "Screenshot 2026-05-04 121658 - Copy_2",
+  "img": "Screenshot 2026-05-04 121658 - Copy",
+  "cls": "Math",
+  "bbox": [
+   398,
+   153,
+   1306,
+   448
+  ],
+  "expected": "TH1: a > 1 \\Rightarrow m > n (ĐB) TH2: a \\in (0,1) \\Rightarrow m < n (NB)",
+  "idx": 282
+ }
+]
