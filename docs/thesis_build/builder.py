@@ -227,7 +227,7 @@ class Builder:
             w = min(width or FW, FW)
             content = Image(path, width=w, height=w * ih / iw)
         nh = evidence.note_html(label)
-        note = [Paragraph(nh, PS("evn", fontSize=10.5, leading=13, alignment=1))] if nh else []
+        note = [Paragraph(nh, PS("evn", fontSize=10, leading=12.5, alignment=0))] if nh else []
         self.story.append(KeepTogether([Entry(self.state, "lof", 0, num, caption), Spacer(1, 4), content, self._caption("Hình", num, caption)] + note))
 
     def figrow(self, label, caption, paths, subcaps, width=None):
@@ -252,7 +252,7 @@ class Builder:
         t.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), gap / 2), ("RIGHTPADDING", (0, 0), (-1, -1), gap / 2),
                                ("VALIGN", (0, 0), (-1, -1), "TOP"), ("BOTTOMPADDING", (0, 0), (-1, -1), 2)]))
         nh = evidence.note_html(label)
-        note = [Paragraph(nh, PS("evn", fontSize=10.5, leading=13, alignment=1))] if nh else []
+        note = [Paragraph(nh, PS("evn", fontSize=10, leading=12.5, alignment=0))] if nh else []
         self.story.append(KeepTogether([Entry(self.state, "lof", 0, num, caption), Spacer(1, 4), t, self._caption("Hình", num, caption)] + note))
 
     def eq(self, label, text):

@@ -43,9 +43,9 @@ def note_html(label):
     paths = EVID.get(label)
     if not paths:
         return None
-    parts = []
+    lines = []
     for p in paths:
-        name = p.rstrip("/").split("/")[-1]
         base = DIR if not os.path.splitext(p)[1] else TREE
-        parts.append('<a href="%s%s" color="#1a4fa0">%s</a>' % (base, p, name))
-    return "Nguồn bằng chứng: " + ", ".join(parts) + "."
+        u = base + p
+        lines.append('<a href="%s" color="#1a4fa0">%s</a>' % (u, u))
+    return "<b>Nguồn bằng chứng:</b><br/>" + "<br/>".join(lines)
