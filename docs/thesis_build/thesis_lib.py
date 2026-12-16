@@ -104,6 +104,7 @@ ST = {
     "cellc": PS("cellc", fontSize=11.5, leading=14.2, alignment=TA_CENTER),
     "cellhd": PS("cellhd", fontName="Pal-B", fontSize=11.5, leading=14.2, alignment=TA_LEFT),
     "title0": PS("title0", fontName="Pal-B", fontSize=17, leading=23, alignment=TA_LEFT, spaceAfter=14),
+    "abstract": PS("abstract", alignment=TA_JUSTIFY, firstLineIndent=28, spaceAfter=7, leading=18),
     "front": PS("front", alignment=TA_JUSTIFY, firstLineIndent=0, spaceAfter=7, leading=18),
     "refs": PS("refs", fontSize=12, leading=15, leftIndent=26, firstLineIndent=-26, spaceAfter=4.5, alignment=TA_LEFT),
     "code": ParagraphStyle("code", fontName="Cour", fontSize=7.9, leading=9.6, textColor=colors.black,

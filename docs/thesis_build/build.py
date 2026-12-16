@@ -110,7 +110,7 @@ def summary_pages(st):
     head = PS("fmhead", fontName="Pal-B", fontSize=15, leading=20, alignment=TA_CENTER, spaceAfter=14)
     flows = [PageBreak(), SetHeader(st, "TÓM TẮT", plain=True), Entry(st, "toc", 0, "", "Tóm tắt"),
              Paragraph("TÓM TẮT", head)]
-    flows += [Paragraph(fmt(t), ST["front"]) for t in ABSTRACT]
+    flows += [Paragraph(fmt(t), ST["abstract"]) for t in ABSTRACT]
     flows += [Spacer(1, 6), Paragraph(fmt("**Từ khóa:** " + KEYWORDS + "."), ST["front"])]
 
     cell = PS("asg", fontSize=10.5, leading=14, alignment=0)
