@@ -70,15 +70,15 @@ def testing(b):
         table("t_grade", "Ca kiểm thử chấm điểm trắc nghiệm", ["CD"])
         table("t_security", "Ca kiểm thử bảo mật", ["BM"])
     b.sub("Phạm vi chưa kiểm thử")
-    b.p("Các chức năng phụ thuộc mô hình bên ngoài chưa có trong bộ kiểm thử trên nên **không được ghi là đạt**: phân tích bố cục và OCR, sinh flashcard và câu hỏi, nhận xét bài làm, trợ lý với mô hình thật, trace trên máy chủ Langfuse thật, khôi phục bảng trên đủ video thật, bản Docker và triển khai Railway. Lý do và cách đánh giá dự kiến nêu ở {tab:t_untested}.")
+    b.p("Các chức năng phụ thuộc mô hình bên ngoài chưa có trong bộ kiểm thử trên nên **không được ghi là đạt**: phân tích bố cục và OCR, sinh flashcard và câu hỏi, nhận xét bài làm, trợ lý với mô hình thật, trace trên máy chủ Langfuse thật, khôi phục bảng trên đủ video thật, triển khai Railway. Lý do và cách đánh giá dự kiến nêu ở {tab:t_untested}.")
     with b.appendix("B", "Chức năng chưa được kiểm thử tự động"):
         b.table("t_untested", "Chức năng chưa được kiểm thử tự động", ["Chức năng", "Lý do", "Cách đánh giá dự kiến"],
                 [["Phân tích bố cục và OCR", "Cần MinerU và gọi mô hình thị giác", "scripts/eval_ai.py, người chấm"],
                  ["Sinh flashcard, câu hỏi; nhận xét bài làm", "Gọi mô hình ngôn ngữ trả phí", "scripts/eval_ai.py, người chấm"],
-                 ["Trợ lý giảng dạy với mô hình thật", "Gọi mô hình trả phí; kiểm thử tự động chỉ dùng mô hình giả (mục 3.4.11)", "Chạy evals --real (mục 3.4.12) và 105 ca thủ công"],
+                 ["Trợ lý giảng dạy với mô hình thật", "Gọi mô hình trả phí; mới chạy thử 5 ca (mục 3.4.12)", "Chạy đủ 58 ca evals --real và 105 ca thủ công"],
                  ["Trace trên máy chủ Langfuse thật", "Máy phát triển không có Docker", "Chạy observability/docker-compose.yml và gửi vài lượt chat"],
                  ["Khôi phục bảng trên video thật", "Đã đo trên 3/5 video bài giảng với ảnh tham chiếu đã được nhóm kiểm tra", "scripts/eval_videos_longref.py; quay thêm video có đoạn bảng sạch để dùng eval_videos.py"],
-                 ["Bản Docker và triển khai Railway", "Máy phát triển không có Docker; chưa build image và chưa triển khai lại sau chỉnh sửa", "Build image, triển khai và chạy lại luồng chính (mục 4.1)"]],
+                 ["Triển khai Railway", "Image đã build và chạy thử trên CI; chưa triển khai lại sau chỉnh sửa", "Triển khai và chạy lại luồng chính (mục 4.1)"]],
                 widths=[3.0, 2.8, 3.2], fs=9)
 
 
@@ -105,9 +105,9 @@ def ch4(b):
                  ["MAX_FRAME_DIM, STREAM_JPEG_QUALITY, OUTPUT_JPEG_QUALITY", "1280, 70, 85", "Tham số xử lý video."],
                  ["PORT, HOST, WEB_CONCURRENCY", "8000, 0.0.0.0, 1", "Cấu hình chạy máy chủ."]],
                 widths=[3.0, 2.8, 3.2], fs=9)
-    b.p("Chạy ở môi trường phát triển: cài thư viện (pip install -r requirements.txt, npm install) rồi chạy npm run dev để khởi động đồng thời giao diện (cổng 3000) và backend (cổng 8000). Vite chuyển tiếp mọi đường dẫn /api, gồm cả /api/openai, tới backend; khóa API không xuất hiện trong mã giao diện. Dữ liệu cũ cần chạy scripts/migrate_security.py một lần để gán chủ sở hữu bảng và xử lý bài nộp trùng.")
+    b.p("Chạy ở môi trường phát triển: cài thư viện (pip install -r requirements.txt, npm install) rồi chạy npm run dev để khởi động đồng thời giao diện (cổng 3000) và backend (cổng 8000). Vite chuyển tiếp mọi đường dẫn /api, gồm cả /api/openai, tới backend; khóa API không xuất hiện trong mã giao diện. Dữ liệu cũ cần chạy scripts/migrate_security.py một lần để gán chủ sở hữu bảng và xử lý bài nộp trùng, và scripts/migrate_classes.py để chuyển trường classroom thành lớp học của một giáo viên.")
     b.p("Để đóng gói, nhóm dùng Dockerfile nhiều giai đoạn ({code:docker}). Giai đoạn đầu build giao diện bằng Node 20; giai đoạn sau dựa trên python:3.10-slim, cài PyTorch bản CPU, cài các thư viện backend, sao chép bản build vào backend/dist và tải sẵn trọng số YOLOv8-seg. Railway build bằng Dockerfile, kiểm tra sức khỏe tại /api/health với thời gian chờ 300 giây và tự khởi động lại khi lỗi tối đa 10 lần.")
-    b.p("**Mức độ đã kiểm chứng của phần đóng gói.** Sau các chỉnh sửa cuối, nhóm kiểm tra lại được các thành phần sau trên máy phát triển, không dùng Docker: build giao diện bằng npm run build thành công; bộ pytest %d/%d đạt; backend khởi động, kết nối MongoDB, tạo chỉ mục, trả về trạng thái healthy tại /api/health và phục vụ bản build giao diện tại đường dẫn gốc. **Chưa kiểm chứng:** build image từ Dockerfile (máy phát triển không có Docker) và triển khai lại lên Railway sau các chỉnh sửa; cấu hình này chỉ được suy ra là chạy được từ các lần triển khai trước trong lịch sử commit. Ngoài ra requirements.txt chưa ghim phiên bản MinerU, nên image build mới có thể lấy bản khác với bản đã chạy thử. Vì vậy đồ án **không tuyên bố** sản phẩm đã triển khai hoàn chỉnh trên môi trường đám mây ở trạng thái hiện tại; Dockerfile và railway.json là cấu hình đã chuẩn bị, cần build và chạy lại luồng chính (đăng nhập, số hóa ảnh, xử lý video, bài tập) trước khi công bố." % _test_counts())
+    b.p("**Mức độ đã kiểm chứng của phần đóng gói.** Máy phát triển không có Docker nên nhóm build image bằng GitHub Actions (.github/workflows/docker-build.yml). Lần chạy ngày 17/12/2026 build thành công, container trả trạng thái healthy tại /api/health, và một kịch bản chạy thử (scripts/smoke_image.py) nạp được YOLOv8-seg và MinerU 3.0.9 rồi suy luận trên một ảnh tổng hợp; phép thử này chỉ xác nhận các mô hình chạy được, không đo độ chính xác. Phiên bản thư viện của image được khóa trong backend/constraints.txt (MinerU 3.0.9, PyTorch 2.12.1 bản CPU). Image dùng Python 3.10 nên không ghi trace Langfuse. Lần build này thực hiện **trước** khi thêm chức năng lớp học và sửa bộ định tuyến; hai thay đổi đó mới được kiểm thử trên máy phát triển (pytest %d/%d đạt, build giao diện thành công, chạy thử luồng lớp học trên trình duyệt). **Chưa kiểm chứng:** triển khai lên Railway sau các chỉnh sửa, cùng thời gian và bộ nhớ khi tải trọng số MinerU ở lần phân tích đầu tiên. Vì vậy đồ án **không tuyên bố** sản phẩm đã triển khai hoàn chỉnh trên môi trường đám mây ở trạng thái hiện tại." % _test_counts())
     with b.appendix("C", "Biến môi trường và Dockerfile"):
         b.code("docker", "Rút gọn Dockerfile nhiều giai đoạn", """# STAGE 1: build frontend
 FROM node:20-alpine AS frontend-builder
@@ -119,10 +119,11 @@ RUN npm run build
 
 # STAGE 2: backend + bản build frontend
 FROM python:3.10-slim AS final
-RUN pip install --no-cache-dir torch torchvision \\
-    --extra-index-url https://download.pytorch.org/whl/cpu
-COPY backend/requirements.txt ./backend/requirements.txt
-RUN pip install --no-cache-dir -r backend/requirements.txt
+RUN pip install --no-cache-dir torch==2.12.1 torchvision==0.27.1 \\
+    --index-url https://download.pytorch.org/whl/cpu
+COPY backend/requirements.txt backend/constraints.txt ./backend/
+RUN pip install --no-cache-dir -r backend/requirements.txt \\
+    -c backend/constraints.txt
 COPY backend/ ./backend/
 COPY --from=frontend-builder /app/dist ./backend/dist
 ENV TORCH_THREADS=2 OMP_NUM_THREADS=2 WEB_CONCURRENCY=1 PORT=8000""")
@@ -215,7 +216,7 @@ except DuplicateKeyError:     # id đã thuộc giáo viên khác
         b.fig("ui_teacher_lessons", "Tổng quan bài tập đã giao", "ui_teacher_lessons.jpg", width=400)
         b.fig("ui_assign_new", "Tạo bài tập mới (bước 1: chọn bảng nội dung)", "ui_assign_new.jpg", width=400)
         b.fig("ui_leaderboard", "Bảng xếp hạng của một bài tập", "ui_leaderboard.jpg", width=400)
-    b.p("Trang **Students** liệt kê học sinh theo lớp, cho phép lọc và tìm theo tên hoặc email; chọn một học sinh sẽ mở hồ sơ gồm số bài được giao, đã nộp, điểm trung bình và kết quả từng bài do chính giáo viên giao ({fig:ui_students}). Từ bảng xếp hạng, giáo viên bấm vào tên để mở thẳng hồ sơ này.")
+    b.p("Trang **Students** cho giáo viên tạo lớp, xem mã lớp và xóa thành viên; học sinh nhập mã ở trang chủ để vào lớp. Trang này liệt kê học sinh theo lớp, cho phép lọc và tìm theo tên hoặc email; chọn một học sinh sẽ mở hồ sơ gồm số bài được giao, đã nộp, điểm trung bình và kết quả từng bài do chính giáo viên giao ({fig:ui_students}). Từ bảng xếp hạng, giáo viên bấm vào tên để mở thẳng hồ sơ này.")
     with b.appendix("D", "Giao diện giáo viên"):
         b.fig("ui_students", "Quản lý học sinh theo lớp và hồ sơ học sinh", "ui_students.jpg", width=400)
     b.sub("Giao diện trợ lý giảng dạy")
@@ -242,7 +243,7 @@ except DuplicateKeyError:     # id đã thuộc giáo viên khác
         b.figrow("ui_mobile", "Giao diện trên điện thoại", ["ui_m_student.jpg", "ui_m_quiz.jpg", "ui_m_chat.jpg"],
                  ["Học sinh: trang chủ", "Học sinh: làm bài", "Giáo viên: trợ lý"], width=330)
     b.sec("Kết luận")
-    b.p("Chương này đã trình bày môi trường, cấu hình và quy trình triển khai bằng Docker trên Railway, quy mô mã nguồn và các đoạn mã tiêu biểu, cùng giao diện của hệ thống cho giáo viên, học sinh và thiết bị di động.")
+    b.p("Chương này đã trình bày môi trường, cấu hình, cách đóng gói bằng Docker (đã build và chạy thử trên CI) và cấu hình triển khai trên Railway (chưa triển khai lại), quy mô mã nguồn và các đoạn mã tiêu biểu, cùng giao diện của hệ thống cho giáo viên, học sinh và thiết bị di động.")
 
 
 def conclusion(b):
@@ -251,36 +252,37 @@ def conclusion(b):
     b.p("Đồ án đã xây dựng hệ thống số hóa bảng trắng và quản lý học tập thông minh ứng dụng trí tuệ nhân tạo. Các kết quả đạt được gồm:")
     b.bullets([
         "Khảo sát bốn nhóm giải pháp hiện có (quét tài liệu, OCR công thức, ghi chú viết tay, LMS) và xác định các khoảng trống về video có người che bảng, chữ viết tay tiếng Việt, liên thông giữa số hóa và LMS, và trợ lý làm việc trên dữ liệu lớp học.",
-        "Phân tích và thiết kế hệ thống với các mô hình UML (use case, hoạt động, lớp, tuần tự, trạng thái), kiến trúc năm tầng, hợp đồng API, cơ sở dữ liệu MongoDB gồm tám collection và giao diện cho hai vai trò.",
+        "Phân tích và thiết kế hệ thống với các mô hình UML (use case, hoạt động, lớp, tuần tự, trạng thái), kiến trúc năm tầng, hợp đồng API, cơ sở dữ liệu MongoDB gồm chín collection và giao diện cho hai vai trò.",
         "Cài đặt quy trình xử lý video: phân vùng người bằng YOLOv8-seg, lọc median có mặt nạ (cửa sổ 60 giây, cứ mỗi 2 giây lấy một mẫu) và truyền kết quả theo luồng SSE.",
         "Cài đặt quy trình số hóa hai bước có giáo viên rà soát (human-in-the-loop): bố cục bằng MinerU, khử trùng lặp bằng IoU, OCR chữ viết tay song song (tối đa 4 luồng) với chuỗi dự phòng, công thức sang LaTeX, bảng sang HTML, xuất PDF giữ bố cục.",
         "Tự động sinh flashcard, câu hỏi trắc nghiệm và nhận xét học tập bằng lược đồ JSON nghiêm ngặt; xây dựng LMS với giao bài, nộp bài một lần, bảng xếp hạng theo điểm và thời gian.",
-        "Xây dựng trợ lý giảng dạy cho giáo viên trên đồ thị LangGraph: bảy kỹ năng, công cụ giới hạn theo quyền sở hữu, ba lớp guardrail, xác nhận trước khi ghi, lưu lịch sử phiên và trang quản lý học sinh.",
-        "Bổ sung giám sát vận hành cho trợ lý (trace lên Langfuse tự host, chưa chạy với máy chủ thật) và bộ đánh giá theo luật gồm 58 ca, hiện mới chạy chế độ không gọi mô hình.",
-        "Bảo vệ ở backend: xác thực và phân quyền cho mọi API nghiệp vụ, chấm điểm phía máy chủ, không lộ đáp án trước khi nộp, chỉ mục duy nhất cho bài nộp, giới hạn tần suất; có kiểm thử tự động.",
+        "Xây dựng trợ lý giảng dạy cho giáo viên trên đồ thị LangGraph: bảy kỹ năng, công cụ giới hạn theo quyền sở hữu và lớp học, ba lớp guardrail, xác nhận trước khi ghi, lưu lịch sử phiên và trang quản lý lớp, học sinh.",
+        "Bổ sung giám sát vận hành cho trợ lý (trace lên Langfuse tự host, chưa chạy với máy chủ thật) và bộ đánh giá theo luật gồm 58 ca, hiện chạy đủ ở chế độ không gọi mô hình và thử 5 ca với mô hình thật.",
+        "Bảo vệ ở backend: xác thực và phân quyền cho mọi API nghiệp vụ, giới hạn giáo viên trong học sinh của lớp mình, chấm điểm phía máy chủ, không lộ đáp án trước khi nộp, chỉ mục duy nhất cho bài nộp, giới hạn tần suất; có kiểm thử tự động.",
         "Xây dựng bộ kiểm thử tự động cho chức năng, chấm điểm và bảo mật, đạt toàn bộ ở lần chạy gần nhất (mục 4.3).",
-        "Chuẩn bị Dockerfile nhiều giai đoạn và cấu hình triển khai trên Railway (chưa build lại và triển khai lại sau các chỉnh sửa cuối); phép đo trên video bài giảng thật cho thấy median có mặt nạ vượt rõ một khung đơn.",
+        "Đóng gói bằng Dockerfile nhiều giai đoạn, khóa phiên bản thư viện, build và chạy thử tự động trên GitHub Actions, chuẩn bị cấu hình Railway (chưa triển khai lại sau các chỉnh sửa cuối); phép đo trên video bài giảng thật cho thấy median có mặt nạ vượt rõ một khung đơn.",
     ])
     b.p("**Hạn chế của đồ án:**", indent=False)
     b.bullets([
-        "**Đánh giá trên dữ liệu thật còn hạn chế:** khôi phục bảng đã được đo trên 5 đoạn của 3 video bài giảng, dùng ảnh tham chiếu đã được nhóm kiểm tra và xác nhận đạt yêu cầu; nhận dạng chữ, công thức và sinh câu hỏi chỉ được đo trên 20 mục từ 3 ảnh bảng (chạy ba lần, 45 câu hỏi của bản đầu và 30 câu của bản cải tiến được chấm, đầu vào là nội dung đã rà soát lý tưởng, bản cải tiến đã được tinh chỉnh trên chính tập đo), với đáp án chuẩn chưa được giáo viên kiểm tra và người chấm là người thực hiện; CER/WER của OCR được đo thêm một lần trên 246 hộp chữ và công thức của bộ WhiteBoard với đáp án do trợ lý AI phiên âm; flashcard được chấm thủ công 15 thẻ; trợ lý giảng dạy chưa được đo với mô hình thật và bộ 105 ca kiểm thử thủ công chưa ghi nhận kết quả.",
+        "**Đánh giá trên dữ liệu thật còn hạn chế:** khôi phục bảng đã được đo trên 5 đoạn của 3 video bài giảng, dùng ảnh tham chiếu đã được nhóm kiểm tra và xác nhận đạt yêu cầu; nhận dạng chữ, công thức và sinh câu hỏi chỉ được đo trên 20 mục từ 3 ảnh bảng (chạy ba lần, 45 câu hỏi của bản đầu và 30 câu của bản cải tiến được chấm, đầu vào là nội dung đã rà soát lý tưởng, bản cải tiến đã được tinh chỉnh trên chính tập đo), với đáp án chuẩn chưa được giáo viên kiểm tra và người chấm là người thực hiện; CER/WER của OCR được đo thêm một lần trên 246 hộp chữ và công thức của bộ WhiteBoard với đáp án do trợ lý AI phiên âm; flashcard được chấm thủ công 15 thẻ; trợ lý giảng dạy mới chạy thử 5 ca với mô hình thật và bộ 105 ca kiểm thử thủ công chưa ghi nhận kết quả.",
         "**Nội dung viết hoặc xóa muộn trong cửa sổ:** trung vị loại nội dung xuất hiện dưới một nửa số khung nhìn thấy được; phương án đuôi ổn định có rủi ro khi phân vùng bỏ sót nên chưa bật.",
         "**Bảo mật còn lại:** token lưu ở localStorage có nguy cơ khi có lỗ hổng XSS; chưa có cơ chế thu hồi token và xác minh email; giới hạn tần suất nằm trong RAM của từng tiến trình; guardrail đầu vào dựa trên mẫu câu nên có thể bị né hoặc chặn nhầm.",
-        "**Giới hạn của trợ lý giảng dạy:** danh sách học sinh chưa gắn theo giáo viên hay lớp phụ trách, nên giáo viên nào cũng xem và giao bài được cho mọi học sinh; sau khi đã dùng một kỹ năng, câu lạc đề không được từ chối bằng quy tắc và câu nối tiếp có thể bị giữ ở kỹ năng không có công cụ phù hợp (ca B08, K01 ở mục 3.4.12); đề do trợ lý soạn chưa được đo chất lượng; chỉ kiểm tra số liệu ở mức số có xuất hiện trong kết quả công cụ.",
+        "**Giới hạn của trợ lý giảng dạy:** mới chạy thử 5 ca với mô hình thật nên chưa có tỷ lệ chọn đúng công cụ; dấu hiệu nhận biết câu nối tiếp của bộ định tuyến là danh sách mẫu câu nên có thể sót; đề do trợ lý soạn chưa được đo chất lượng; chỉ kiểm tra số liệu ở mức số có xuất hiện trong kết quả công cụ.",
+        "**Giới hạn của lớp học:** ai có mã lớp đều vào được, chưa có bước giáo viên duyệt hay đổi mã; bài giảng vẫn được công bố cho mọi học sinh, chưa giới hạn theo lớp.",
         "**Trạng thái trong bộ nhớ:** thẻ đang chờ xác nhận, hạn mức và bộ nhớ đệm phía client mất khi khởi động lại và không dùng chung giữa nhiều instance (lịch sử trò chuyện đã lưu ở MongoDB).",
-        "**Phụ thuộc dịch vụ bên ngoài và tài nguyên:** chi phí, độ trễ và giới hạn tốc độ của OpenAI và Gemini; xử lý video bằng CPU chậm với video dài; chưa có quy trình CI/CD.",
+        "**Phụ thuộc dịch vụ bên ngoài và tài nguyên:** chi phí, độ trễ và giới hạn tốc độ của OpenAI và Gemini; xử lý video bằng CPU chậm với video dài; CI mới build và chạy thử image, chưa chạy kiểm thử và chưa triển khai tự động.",
         "**Giả định về video:** camera cố định, mỗi điểm ảnh của bảng được nhìn thấy ở ít nhất một trong 30 mẫu của cửa sổ (người giảng không che cùng một vị trí suốt 60 giây); lấy mẫu thưa 2 giây làm giảm cơ hội này so với 1 giây; chưa xử lý camera di chuyển. Trong các video đã đo, hai trong năm video viết gần như liên tục nên không có đoạn ổn định để đánh giá.",
     ])
     b.bullets([
-        "**Phạm vi kiểm thử:** bộ kiểm thử tự động (pytest) không gọi dịch vụ AI trả phí nên chưa gồm chất lượng OCR, sinh học liệu và câu trả lời của trợ lý (OCR và sinh câu hỏi chỉ được đo ba lần trên tập nhỏ bằng scripts/eval_ai.py; trợ lý chỉ được kiểm thử bằng mô hình giả); giao diện chưa có bộ kiểm thử tự động. Phiên bản sau chỉnh sửa mới được kiểm thử trên máy phát triển, chưa build lại Docker và triển khai lại. Kết quả %d/%d chỉ chứng minh các chức năng backend (tài khoản, phân quyền, chấm điểm, luồng xử lý) chạy đúng; nó **không** là bằng chứng về độ chính xác của OCR, bố cục, sinh câu hỏi hay trợ lý giảng dạy." % _test_counts(),
+        "**Phạm vi kiểm thử:** bộ kiểm thử tự động (pytest) không gọi dịch vụ AI trả phí nên chưa gồm chất lượng OCR, sinh học liệu và câu trả lời của trợ lý (OCR và sinh câu hỏi chỉ được đo ba lần trên tập nhỏ bằng scripts/eval_ai.py; trợ lý chỉ được kiểm thử bằng mô hình giả); giao diện chưa có bộ kiểm thử tự động. Phiên bản sau chỉnh sửa chưa được triển khai lại lên đám mây. Kết quả %d/%d chỉ chứng minh các chức năng backend (tài khoản, phân quyền, chấm điểm, luồng xử lý) chạy đúng; nó **không** là bằng chứng về độ chính xác của OCR, bố cục, sinh câu hỏi hay trợ lý giảng dạy." % _test_counts(),
     ])
     b.p("**Hướng phát triển:**", indent=False)
     b.bullets([
         "Chuyển token sang cookie httpOnly kèm refresh token và cơ chế thu hồi; chuyển hạn mức sang Redis; chuyển việc sinh học liệu hoàn toàn về backend để bỏ proxy.",
-        "Nâng bộ đáp án OCR từ 246 hộp do trợ lý AI phiên âm lên tập do giáo viên kiểm tra, đo mAP cho bố cục, chạy bộ đánh giá với mô hình thật và bộ 105 ca thủ công, sửa bước giữ kỹ năng của bộ định tuyến, đo tỉ lệ định tuyến đúng, chất lượng đề, prompt injection cho trợ lý giảng dạy, bổ sung cơ chế gắn cờ kết quả OCR đáng ngờ và ghi lại vùng bị loại khi khử trùng lặp; quay video có đoạn bảng sạch để đo với ảnh chuẩn thật và so sánh với các phương pháp ước lượng nền khác.",
+        "Nâng bộ đáp án OCR từ 246 hộp do trợ lý AI phiên âm lên tập do giáo viên kiểm tra, đo mAP cho bố cục, chạy đủ bộ đánh giá với mô hình thật và bộ 105 ca thủ công, đo tỉ lệ định tuyến đúng, chất lượng đề, prompt injection cho trợ lý giảng dạy, bổ sung cơ chế gắn cờ kết quả OCR đáng ngờ và ghi lại vùng bị loại khi khử trùng lặp; quay video có đoạn bảng sạch để đo với ảnh chuẩn thật và so sánh với các phương pháp ước lượng nền khác.",
         "Tinh chỉnh hoặc thay thế OCR bằng mô hình cục bộ cho chữ viết tay tiếng Việt để giảm chi phí và phụ thuộc đám mây.",
         "Dùng hàng đợi công việc (Celery hoặc tương đương với Redis) và GPU cho video; chuyển điểm dừng chờ xác nhận và bộ nhớ đệm sang kho dùng chung để mở rộng ngang.",
-        "Tách App.tsx thành các thành phần và hook nhỏ hơn; mở rộng kiểm thử và thêm CI/CD với GitHub Actions.",
-        "Gắn học sinh với lớp do giáo viên phụ trách; bổ sung trợ lý ôn tập cho học sinh có giới hạn theo quyền xem và không lộ đáp án.",
+        "Tách App.tsx thành các thành phần và hook nhỏ hơn; mở rộng kiểm thử, đưa pytest và triển khai tự động vào GitHub Actions.",
+        "Cho giáo viên đổi mã lớp và duyệt thành viên, giới hạn bài giảng theo lớp; bổ sung trợ lý ôn tập cho học sinh có giới hạn theo quyền xem và không lộ đáp án.",
         "Mở rộng chức năng: chấm bài tự luận bằng AI, thống kê học tập theo từng học sinh, ôn tập lặp lại ngắt quãng theo lịch, hỗ trợ đa ngôn ngữ.",
     ])

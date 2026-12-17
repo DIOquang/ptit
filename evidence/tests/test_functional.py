@@ -34,7 +34,8 @@ def school(app_client):
     teacher, teacher_id = _register(c, "gv-fn@x.vn", "teacher")
     board = {"id": "fn-board", "title": "Định luật II Newton", "text": "F = m.a", "status": "completed"}
     assert c.post("/api/boards", json=board, headers=teacher).status_code == 200
-    return {"c": c, "t": teacher, "teacher_id": teacher_id, "n": 0}
+    code = c.post("/api/classes", headers=teacher, json={"name": "FN"}).json()["code"]
+    return {"c": c, "t": teacher, "teacher_id": teacher_id, "code": code, "n": 0}
 
 
 def _new_quiz(school, questions=3, students=1, start=True):
@@ -44,6 +45,7 @@ def _new_quiz(school, questions=3, students=1, start=True):
     for _ in range(students):
         school["n"] += 1
         pupils.append(_register(c, f"hs-fn{school['n']}@x.vn"))
+        assert c.post("/api/classes/join", headers=pupils[-1][0], json={"code": school["code"]}).status_code == 200
     r = c.post("/api/assignments", headers=school["t"], json={
         "title": "Quiz", "board_id": "fn-board", "quiz_questions": _questions(questions),
         "assigned_to": [p[1] for p in pupils]})

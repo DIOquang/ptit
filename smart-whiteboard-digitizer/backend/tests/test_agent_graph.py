@@ -539,7 +539,7 @@ def test_student_management_skill(mongo_uri):
     run(scenario())
 
 
-@pytest.mark.case('AG30', 'Câu lạc đề ngay sau một lượt tra cứu; câu nối tiếp ngay sau đó',
+@pytest.mark.case('AG31', 'Câu lạc đề ngay sau một lượt tra cứu; câu nối tiếp ngay sau đó',
                   'Lạc đề được phân loại lại và từ chối; câu nối tiếp giữ kỹ năng, không gọi thêm bộ phân loại')
 def test_router_does_not_stick_to_unrelated_turn(mongo_uri):
     async def scenario():

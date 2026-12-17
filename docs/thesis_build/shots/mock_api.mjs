@@ -29,7 +29,8 @@ const board = [
   { rank: 2, student_id: 's1', student_name: 'Trần Thị Bình', avatar_color: '#10B981', score: 67, total_questions: 3, time_spent_sec: 75, submitted_at: '2026-11-10T09:00:00Z' },
   { rank: 3, student_id: 's3', student_name: 'Phạm Quốc Dũng', avatar_color: '#8B5CF6', score: 33, total_questions: 3, time_spent_sec: 90, submitted_at: '2026-11-11T09:00:00Z' },
 ];
-const students = [{ ...S, classroom: 'A' }, { id: 's2', email: 'chau@ptit.edu.vn', full_name: 'Lê Minh Châu', role: 'student', avatar_color: '#F59E0B', classroom: 'A' }, { id: 's3', email: 'dung@ptit.edu.vn', full_name: 'Phạm Quốc Dũng', role: 'student', avatar_color: '#8B5CF6', classroom: 'B' }];
+const students = [{ ...S, classrooms: ['12A1'] }, { id: 's2', email: 'chau@ptit.edu.vn', full_name: 'Lê Minh Châu', role: 'student', avatar_color: '#F59E0B', classrooms: ['12A1'] }, { id: 's3', email: 'dung@ptit.edu.vn', full_name: 'Phạm Quốc Dũng', role: 'student', avatar_color: '#8B5CF6', classrooms: ['12A2'] }];
+const classes = [{ id: 'c1', name: '12A1', code: 'K7MPQ2XA', student_ids: ['s1', 's2'] }, { id: 'c2', name: '12A2', code: 'R4TWN9HC', student_ids: ['s3'] }];
 const studentDetail = { ...students[0], created_at: '2026-09-05T00:00:00Z', submitted: 1, average_score: 67, assignments: [
   { id: 'a2', title: 'Bài tập về nhà: Phương trình bậc hai', due_date: '2026-12-20T00:00:00Z', score: 67, submitted_at: '2026-11-10T09:00:00Z', time_spent_sec: 75, strengths: 'Nắm được công thức và đơn vị của lực.', improvements: 'Cần ôn lại cách tính gia tốc.' },
   { id: 'a1', title: 'Kiểm tra 15 phút: Động lực học', due_date: '2026-12-20T00:00:00Z', score: null, submitted_at: null, time_spent_sec: null, strengths: null, improvements: null } ] };
@@ -62,6 +63,7 @@ http.createServer((req, res) => {
   if ((m = url.match(/^\/api\/assignments\/([^/]+)\/leaderboard$/))) return send(res, board);
   if ((m = url.match(/^\/api\/assignments\/([^/]+)\/submissions$/))) return send(res, []);
   if ((m = url.match(/^\/api\/assignments\/([^/]+)$/))) return send(res, assignments.find(a => a.id === m[1]) || assignments[0]);
+  if (url === '/api/classes') return send(res, user.role === 'teacher' ? classes : [{ id: 'c1', name: '12A1', teacher_name: T.full_name }]);
   if (url === '/api/students') return send(res, students);
   if (url.startsWith('/api/students/')) return send(res, studentDetail);
   if (url.endsWith('/start')) return send(res, { status: 'ok' });

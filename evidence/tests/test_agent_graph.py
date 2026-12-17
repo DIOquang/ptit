@@ -43,6 +43,7 @@ async def world(mongo_uri, script=None):
         {"_id": "b3", "owner_id": other, "title": "Newton của người khác", "category": "physics", "text": "bí mật"},
     ])
     sid = [str(s) for s in students]
+    await db["classes"].insert_one({"teacher_id": teacher, "name": "A", "code": uuid.uuid4().hex, "student_ids": sid})
     aid = str((await db["assignments"].insert_one({
         "teacher_id": teacher, "board_id": "b1", "title": "Bài Newton", "quiz_questions": QUESTIONS,
         "assigned_to": sid, "due_date": None, "created_at": "2026-01-01"})).inserted_id)
@@ -470,18 +471,36 @@ def test_stats_return_charts(mongo_uri):
     run(scenario())
 
 
+@pytest.mark.case('AG30', 'So sánh hai bảng hiển thị dạng bảng', 'Bảng 2 cột, từ khóa có dấu, công thức riêng theo từng bảng')
+def test_compare_returns_table(mongo_uri):
+    async def scenario():
+        async with world(mongo_uri) as w:
+            w["llm"].script = [call_tool("compare_boards_data", board_id_a="b1", board_id_b="b2"), say("Nhận xét.")]
+            r = await chat("so sánh bảng b1 và b2")
+            [table] = r["charts"]
+            assert table["kind"] == "table" and len(table["columns"]) == 2
+            assert "Định luật Newton" in table["columns"][0]
+            rows = {row["label"]: row["cells"] for row in table["rows"]}
+            assert len(rows["Số từ"]) == 2 and len(rows["Công thức chung"]) == 1
+            assert any(ch in " ".join(rows["Từ khóa riêng"]) for ch in "ộđạắềốươ")
+
+    run(scenario())
+
+
 @pytest.mark.case('AG27', 'Xem danh sách và chi tiết học sinh theo lớp', 'Chỉ giáo viên; chi tiết chỉ gồm bài của giáo viên đó')
 def test_student_detail_scoped(app_client):
     owner = _register(app_client, "hs-gv1@gv.vn", "teacher", invite_code="invite-for-tests")
     other = _register(app_client, "hs-gv2@gv.vn", "teacher", invite_code="invite-for-tests")
     student = _register(app_client, "hs-1@hs.vn", "student", classroom="A")
+    created = app_client.post("/api/classes", headers=owner, json={"name": "A"}).json()
+    assert app_client.post("/api/classes/join", headers=student, json={"code": created["code"]}).status_code == 200
     listed = app_client.get("/api/students", headers=owner).json()
     mine = next(s for s in listed if s["email"] == "hs-1@hs.vn")
-    assert "classroom" in mine
+    assert mine["classrooms"] == ["A"]
 
     r = app_client.get(f"/api/students/{mine['id']}", headers=owner)
     assert r.status_code == 200 and r.json()["assignments"] == [] and r.json()["average_score"] is None
-    assert app_client.get(f"/api/students/{mine['id']}", headers=other).json()["assignments"] == []
+    assert app_client.get(f"/api/students/{mine['id']}", headers=other).status_code == 404
     assert app_client.get(f"/api/students/{mine['id']}", headers=student).status_code == 403
     assert app_client.get("/api/students/abc", headers=owner).status_code == 404
 
@@ -490,9 +509,10 @@ def test_student_detail_scoped(app_client):
 def test_list_students_by_class(mongo_uri):
     async def scenario():
         async with world(mongo_uri) as w:
-            await w["db"]["users"].update_one({"_id": ObjectId(w["students"][0])}, {"$set": {"classroom": "A"}})
-            out = await invoke(tools.list_students, classroom="lớp A")
-            assert out.startswith("1 học sinh") and "lớp A" in out, out
+            await w["db"]["classes"].insert_one(
+                {"teacher_id": w["teacher"], "name": "Lớp B", "code": uuid.uuid4().hex, "student_ids": w["students"][:1]})
+            out = await invoke(tools.list_students, classroom="B")
+            assert out.startswith("1 học sinh") and "Lớp B" in out, out
 
     run(scenario())
 
@@ -509,11 +529,30 @@ def test_student_management_skill(mongo_uri):
     async def scenario():
         async with world(mongo_uri) as w:
             sid = w["students"][0]
-            await w["db"]["users"].update_one({"_id": ObjectId(sid)}, {"$set": {"classroom": "A", "email": "a@hs.vn"}})
+            await w["db"]["users"].update_one({"_id": ObjectId(sid)}, {"$set": {"email": "a@hs.vn"}})
             overview = await invoke(tools.get_student_overview)
-            assert "Tổng số học sinh: 3" in overview and "A: 1" in overview, overview
+            assert "Tổng số học sinh: 3" in overview and "A: 3" in overview, overview
             profile = await invoke(tools.get_student_profile, student_id=sid)
             assert "Đã nộp: 1" in profile and "60/100" in profile and "a@hs.vn" not in profile, profile
             assert (await invoke(tools.get_student_profile, student_id=w["teacher"])).startswith("Lỗi:")
+
+    run(scenario())
+
+
+@pytest.mark.case('AG31', 'Câu lạc đề ngay sau một lượt tra cứu; câu nối tiếp ngay sau đó',
+                  'Lạc đề được phân loại lại và từ chối; câu nối tiếp giữ kỹ năng, không gọi thêm bộ phân loại')
+def test_router_does_not_stick_to_unrelated_turn(mongo_uri):
+    async def scenario():
+        async with world(mongo_uri) as w:
+            def classify(messages):
+                assert "nhãn library" in messages[-1].content
+                return say("off_topic")
+
+            w["llm"].script = [say("Đây là các bảng."), classify, say("Đây là bảng đó.")]
+            await chat("danh sách bảng giảng của tôi")
+            r = await chat("hôm nay thời tiết thế nào?")
+            assert r["response"] == guardrails.REFUSALS["off_topic"]
+            r = await chat("xem lại bảng đó")
+            assert r["response"].startswith("Đây là bảng đó") and w["llm"].calls == 3
 
     run(scenario())

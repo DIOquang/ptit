@@ -440,7 +440,7 @@ def _diamond_at(c, x, y, dx, dy):
     c.restoreState()
 
 
-@dim("class_all", 460, 505)
+@dim("class_all", 460, 545)
 def class_all(c, dw, dh):
     W = 124
     X = [4, 168, 332]
@@ -450,12 +450,13 @@ def class_all(c, dw, dh):
     blk = _cls(c, X[2], top, W, "ContentBlock", ["-type : String", "-content : String", "-imageContent : Base64"])
     box = _cls(c, X[2], top - 86, W, "NormalizedBBox", ["-x : Float", "-y : Float", "-width : Float", "-height : Float"])
     y2 = top - 186
-    usr = _cls(c, X[0], y2, W, "User", ["-id : String", "-email : String", "-full_name : String", "-role : Role", "-classroom : String", "-avatar_color : String", "-password_hash : String"])
+    usr = _cls(c, X[0], y2, W, "User", ["-id : String", "-email : String", "-full_name : String", "-role : Role", "-avatar_color : String", "-password_hash : String"])
     asg = _cls(c, X[1], y2, W, "Assignment", ["-id : String", "-teacher_id : String", "-board_id : String", "-title : String", "-assigned_to : String[]", "-due_date : String", "-created_at : String"])
     fla = _cls(c, X[2], y2, W, "Flashcard", ["-id : String", "-question : String", "-answer : String"])
     qz = _cls(c, X[2], y2 - 58, W, "QuizQuestion", ["-id : String", "-question : String", "-options : QuizOption[4]", "-correctKey : Char"])
     y3 = y2 - 126
     sub = _cls(c, X[0], y3, W, "Submission", ["-id : String", "-assignment_id : String", "-student_id : String", "-answers : QuizAnswer[]", "-score : Float", "-total_questions : Int", "-time_spent_sec : Int", "-strengths : String", "-improvements : String", "-submitted_at : String"])
+    cls = _cls(c, X[0], sub[1] - 14, W, "Classroom", ["-id : String", "-teacher_id : String", "-name : String", "-code : String", "-student_ids : String[]", "-created_at : String"])
     drf = _cls(c, X[1], y3, W, "AgentDraft", ["-teacher_id : String", "-board_id : String", "-questions : QuizQuestion[]", "-difficulty : String", "-status : String", "-assignment_id : String"])
     ses = _cls(c, X[1], y3 - 92, W, "AgentSession", ["-user_id : String", "-session_id : String", "-title : String", "-messages : Object[]", "-last_intent : String", "-updated_at : String"])
     _cls(c, X[2], y3, W, "Role", ["teacher", "student"], stereo="enumeration")
@@ -527,6 +528,11 @@ def class_all(c, dw, dh):
     _ln(c, [(X[0] + W, yu), (xs, yu), (xs, yse), (X[1], yse)])
     m(X[0] + W + 3, yu + 3, "1", "l")
     m(X[1] - 3, yse + 3, "0..*", "r")
+    # User — Classroom (sở hữu qua teacher_id, tham gia qua student_ids)
+    yu2, xs2, yc = usr[1] + 24, X[0] + W + 8, cls[1] + cls[3] / 2
+    _ln(c, [(X[0] + W, yu2), (xs2, yu2), (xs2, yc), (X[0] + W, yc)])
+    m(X[0] + W + 3, yu2 + 3, "*", "l")
+    m(X[0] + W + 3, yc + 3, "*", "l")
 
 
 # ============================================================ TUẦN TỰ
@@ -1183,11 +1189,12 @@ def erd(c, dw, dh):
     drf = _table(c, X[2], top - 40, W, "agent_drafts", [("pk", "_id", "objectId", 0), ("fk", "teacher_id", "string", 0), ("fk", "board_id", "string", 0), ("", "questions", "array", 0), ("", "difficulty", "string", 0), ("", "status", "string", 0), ("", "title", "string", 1), ("fk", "assigned_to", "array", 1), ("fk", "assignment_id", "string", 1)])
     r2 = top - 250
     ses = _table(c, X[0], r2, W, "agent_sessions", [("pk", "_id", "objectId", 0), ("fk", "user_id", "string", 0), ("", "session_id", "string", 0), ("", "title", "string", 0), ("", "messages", "array", 0), ("", "last_intent", "string", 1), ("", "updated_at", "date", 0)])
-    usr = _table(c, X[1], r2, W, "users", [("pk", "_id", "objectId", 0), ("", "email", "string", 0), ("", "password_hash", "string", 0), ("", "full_name", "string", 0), ("", "role", "string", 0), ("", "classroom", "string", 1), ("", "avatar_color", "string", 0), ("", "created_at", "string", 0)])
+    usr = _table(c, X[1], r2, W, "users", [("pk", "_id", "objectId", 0), ("", "email", "string", 0), ("", "password_hash", "string", 0), ("", "full_name", "string", 0), ("", "role", "string", 0), ("", "avatar_color", "string", 0), ("", "created_at", "string", 0)])
     asg = _table(c, X[2], r2, W, "assignments", [("pk", "_id", "objectId", 0), ("fk", "teacher_id", "string", 0), ("fk", "board_id", "string", 0), ("", "title", "string", 0), ("", "quiz_questions", "array", 0), ("", "flashcards", "array", 0), ("fk", "assigned_to", "array", 0), ("", "due_date", "string", 1), ("", "created_at", "string", 0)])
     r3 = top - 420
     att = _table(c, X[0], r3, W, "attempts", [("pk", "_id", "objectId", 0), ("fk", "assignment_id", "string", 0), ("fk", "student_id", "string", 0), ("", "started_at", "string", 0)])
     sub = _table(c, X[2], r3, W, "submissions", [("pk", "_id", "objectId", 0), ("fk", "assignment_id", "string", 0), ("fk", "student_id", "string", 0), ("", "answers", "array", 0), ("", "score", "double", 0), ("", "total_questions", "int", 0), ("", "time_spent_sec", "int", 0), ("", "strengths", "string", 1), ("", "improvements", "string", 1), ("", "submitted_at", "string", 0)])
+    cls = _table(c, X[1], r3 - 22, W, "classes", [("pk", "_id", "objectId", 0), ("fk", "teacher_id", "string", 0), ("", "name", "string", 0), ("", "code", "string", 0), ("fk", "student_ids", "array", 0), ("", "created_at", "string", 0)])
     T = lambda t: t[1] + t[3]
     ux0, ux1 = X[1], X[1] + W
     # lectures N-N boards
@@ -1221,14 +1228,17 @@ def erd(c, dw, dh):
     ym = r3 + 12
     _fk(c, [(ux1 - 28, usr[1]), (ux1 - 28, ym), (350, ym), (350, T(sub))], label="student_id", at=(318, ym + 3))
     _fk(c, [(ux0 + 28, usr[1]), (ux0 + 28, ym), (100, ym), (100, T(att))], label="student_id", at=(146, ym + 3))
+    # users 1-N classes (teacher_id) và N-N (student_ids)
+    _fk(c, [(218, usr[1]), (218, T(cls))], label="teacher_id", at=(218, ym - 7))
+    _fk(c, [(250, usr[1]), (250, T(cls))], a_many=True, label="student_ids", at=(250, ym - 17))
     # assignments 1-N attempts
     yb = 8
     _fk(c, [(X[2] + W, asg[1] + 12), (458, asg[1] + 12), (458, yb), (70, yb), (70, att[1])], label="assignment_id", at=(230, yb + 3))
     # chú giải
-    ly = att[1] - 4
-    _key(c, 166, ly)
-    txt(c, 178, ly + 0.5, "khóa chính", fs=6, anchor="l")
-    _key(c, 222, ly, fk=True)
-    txt(c, 234, ly + 0.5, "tham chiếu", fs=6, anchor="l")
+    ly = sub[1] - 8
+    _key(c, 340, ly)
+    txt(c, 352, ly + 0.5, "khóa chính", fs=6, anchor="l")
+    _key(c, 396, ly, fk=True)
+    txt(c, 408, ly + 0.5, "tham chiếu", fs=6, anchor="l")
     for i, t in enumerate(["N: trường có thể trống", "Nét đứt: tham chiếu,", "không cưỡng chế"]):
-        txt(c, 166, ly - 11 - i * 8, t, fs=6, anchor="l")
+        txt(c, 340, ly - 11 - i * 8, t, fs=6, anchor="l")

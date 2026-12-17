@@ -1,6 +1,6 @@
 {
  "date": "2026-12-17",
- "total_tests": 156,
+ "total_tests": 171,
  "failed_tests": 0,
  "cases": [
   {
@@ -179,14 +179,14 @@
   },
   {
    "id": "AG30",
-   "description": "Không cấu hình Langfuse",
-   "expected": "Không tạo trace, chat chạy bình thường",
+   "description": "So sánh hai bảng hiển thị dạng bảng",
+   "expected": "Bảng 2 cột, từ khóa có dấu, công thức riêng theo từng bảng",
    "status": "passed"
   },
   {
    "id": "AG31",
-   "description": "Lượt soạn đề có trace",
-   "expected": "Mọi lời gọi LLM (router, skill, tool) vào callback; điểm được gửi",
+   "description": "Câu lạc đề ngay sau một lượt tra cứu; câu nối tiếp ngay sau đó",
+   "expected": "Lạc đề được phân loại lại và từ chối; câu nối tiếp giữ kỹ năng, không gọi thêm bộ phân loại",
    "status": "passed"
   },
   {
@@ -301,6 +301,12 @@
    "id": "BM12",
    "description": "JWT_SECRET là giá trị mặc định cũ",
    "expected": "Từ chối chạy",
+   "status": "passed"
+  },
+  {
+   "id": "BM13",
+   "description": "Giáo viên A truy cập học sinh chỉ thuộc lớp của giáo viên B (API, chatbot)",
+   "expected": "Không thấy trong danh sách; hồ sơ 404; giao bài 403; không sửa được lớp của B",
    "status": "passed"
   },
   {

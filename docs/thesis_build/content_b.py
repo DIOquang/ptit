@@ -16,7 +16,8 @@ def ch2(b):
              ["Bài giảng", "Chỉ bài giảng do chính giáo viên tạo.", "API cho phép xem mọi bài giảng đã tạo (được coi là công bố); giao diện chưa có màn hình xem."],
              ["Bài tập", "Chỉ bài tập do chính giáo viên tạo, kể cả danh sách bài nộp và xếp hạng.", "Chỉ bài được giao; không thấy đáp án trước khi nộp."],
              ["Trợ lý giảng dạy", "Chỉ bảng, bài tập, bài nộp của mình; thao tác ghi cần xác nhận.", "Không được dùng (403); không hiện nút chat."],
-             ["Danh sách, hồ sơ học sinh", "Xem danh sách học sinh của hệ thống; kết quả trong hồ sơ chỉ gồm bài do mình giao.", "Không được dùng (403)."],
+             ["Lớp học", "Chỉ lớp do chính giáo viên tạo: xem mã lớp, xóa lớp, xóa thành viên.", "Vào lớp bằng mã; chỉ thấy tên lớp và tên giáo viên của lớp đã tham gia."],
+             ["Danh sách, hồ sơ học sinh", "Chỉ học sinh trong lớp của mình (ngoài lớp: 404); giao bài cho học sinh ngoài lớp bị từ chối (403); hồ sơ chỉ gồm bài do mình giao.", "Không được dùng (403)."],
              ["Video, OCR, PDF, proxy LLM", "Được dùng, có giới hạn tần suất.", "Không được dùng (403)."]],
             widths=[1.8, 2.8, 3.6])
     b.sub("Yêu cầu chức năng")
@@ -32,9 +33,9 @@ def ch2(b):
              ["GV08", "Sinh học liệu", "Sinh flashcard và câu hỏi trắc nghiệm từ nội dung bảng bằng LLM."],
              ["GV09", "Quản lý bảng", "Lưu, xem, phân loại theo môn học và xóa bảng đã số hóa."],
              ["GV10", "Quản lý bài giảng", "Tạo bài giảng gồm nhiều bảng và liên kết video; sửa, xóa hiện mới có ở API, chưa có trên giao diện."],
-             ["GV11", "Giao bài tập", "Chọn bảng, soạn hoặc sinh câu hỏi, chọn học sinh, đặt hạn nộp."],
+             ["GV11", "Giao bài tập", "Chọn bảng, soạn hoặc sinh câu hỏi, chọn học sinh trong các lớp của mình, đặt hạn nộp."],
              ["GV12", "Theo dõi kết quả", "Xem danh sách bài tập, số bài nộp, bảng xếp hạng và xóa bài tập."],
-             ["GV13", "Quản lý học sinh", "Xem học sinh theo lớp, tìm theo tên, mở hồ sơ gồm kết quả các bài do mình giao."],
+             ["GV13", "Quản lý lớp và học sinh", "Tạo lớp, gửi mã lớp, xóa thành viên hoặc lớp; xem học sinh theo lớp, tìm theo tên, mở hồ sơ gồm kết quả các bài do mình giao."],
              ["GV14", "Hỏi trợ lý giảng dạy", "Tìm bảng, so sánh hai bảng, hỏi thống kê và thông tin học sinh bằng tiếng Việt."],
              ["GV15", "Soạn đề qua hội thoại", "Soạn 1 đến 20 câu từ một bảng, góp ý để sửa, lưu vào Quiz và Flashcard của bảng."],
              ["GV16", "Giao bài qua hội thoại", "Trợ lý chuẩn bị bản nháp; bài tập chỉ được tạo khi giáo viên bấm duyệt."],
@@ -43,6 +44,7 @@ def ch2(b):
             widths=[0.9, 2.2, 5.0])
     b.table("fr_student", "Yêu cầu chức năng cho Học sinh", ["Mã", "Chức năng", "Mô tả"],
             [["HS01", "Đăng ký, đăng nhập", "Tạo tài khoản với vai trò học sinh."],
+             ["HS09", "Vào lớp", "Nhập mã lớp do giáo viên cấp; một học sinh có thể ở nhiều lớp."],
              ["HS02", "Xem bài học", "Xem nội dung bảng gắn với bài tập được giao."],
              ["HS03", "Xem bài tập được giao", "Thấy bài tập chưa làm và đã hoàn thành, kèm hạn nộp."],
              ["HS04", "Ôn tập flashcard", "Lật thẻ, đánh dấu “đã thuộc” hoặc “cần ôn lại”."],
@@ -131,7 +133,7 @@ def ch2(b):
             "2. Giáo viên nhập tiêu đề và chọn bảng nội dung.",
             "3. Hệ thống sinh câu hỏi trắc nghiệm và flashcard từ nội dung bảng.",
             "4. Giáo viên xem lại, chỉnh sửa câu hỏi.",
-            "5. Giáo viên chọn các học sinh được giao và hạn nộp.",
+            "5. Giáo viên chọn học sinh trong các lớp của mình và hạn nộp.",
             "6. Giáo viên xác nhận; hệ thống gọi POST /api/assignments.",
             "7. Hệ thống thông báo thành công và chuyển về danh sách bài tập."]),
         ("Ngoại lệ", [
@@ -199,8 +201,14 @@ def ch2(b):
              ["full_name", "string", "Họ tên hiển thị."],
              ["role", "Role", "Vai trò: teacher hoặc student."],
              ["avatar_color", "string", "Màu ảnh đại diện được chọn ngẫu nhiên khi đăng ký."],
-             ["classroom", "string", "Lớp của học sinh, dùng để lọc và giao bài theo lớp (có thể trống)."],
              ["password_hash", "string", "Chuỗi băm bcrypt của mật khẩu (không bao giờ trả về client)."]],
+            widths=[1.8, 1.4, 5.0])
+    b.table("cls_class", "Thuộc tính lớp Classroom", ["Thuộc tính", "Kiểu", "Mô tả"],
+            [["id, teacher_id", "string", "Định danh lớp và giáo viên sở hữu."],
+             ["name", "string", "Tên lớp, không trùng trong các lớp của cùng giáo viên."],
+             ["code", "string", "Mã lớp 8 ký tự sinh ngẫu nhiên, duy nhất; bỏ các ký tự dễ đọc nhầm."],
+             ["student_ids", "string[]", "Học sinh đã vào lớp; quan hệ này quyết định giáo viên được xem và giao bài cho ai."],
+             ["created_at", "datetime", "Thời điểm tạo."]],
             widths=[1.8, 1.4, 5.0])
     b.table("cls_board", "Thuộc tính lớp DigitizedBoard", ["Thuộc tính", "Kiểu", "Mô tả"],
             [["id, timestamp", "string, number", "Định danh và thời điểm tạo."],
@@ -249,7 +257,7 @@ def ch2(b):
              ["", "status, assignment_id", "draft, ready hoặc committed; mã bài tập đã tạo."]],
             widths=[1.8, 2.2, 4.2])
     b.sub("Sơ đồ lớp")
-    b.p("{fig:class_all} thể hiện quan hệ giữa các lớp. Một giáo viên có thể tạo nhiều bài giảng và bài tập; bài giảng liên kết nhiều–nhiều với bảng; bài tập gắn với đúng một bảng và có nhiều bài nộp; mỗi học sinh có nhiều bài nộp. Bảng được cấu thành từ nhiều khối nội dung, mỗi khối có một hộp bao chuẩn hóa. Bài tập chứa các thẻ và câu hỏi của riêng nó (sao chép từ bảng tại thời điểm giao) nên việc chỉnh sửa bảng sau đó không làm thay đổi bài đã giao. Trợ lý giảng dạy dùng thêm hai lớp AgentSession (phiên trò chuyện) và AgentDraft (bản nháp đề).")
+    b.p("{fig:class_all} thể hiện quan hệ giữa các lớp. Một giáo viên có thể tạo nhiều bài giảng và bài tập; bài giảng liên kết nhiều–nhiều với bảng; bài tập gắn với đúng một bảng và có nhiều bài nộp; mỗi học sinh có nhiều bài nộp. Giáo viên sở hữu nhiều lớp (Classroom), và lớp liên kết nhiều–nhiều với học sinh. Bảng được cấu thành từ nhiều khối nội dung, mỗi khối có một hộp bao chuẩn hóa. Bài tập chứa các thẻ và câu hỏi của riêng nó (sao chép từ bảng tại thời điểm giao) nên việc chỉnh sửa bảng sau đó không làm thay đổi bài đã giao. Trợ lý giảng dạy dùng thêm hai lớp AgentSession (phiên trò chuyện) và AgentDraft (bản nháp đề).")
     b.fig("class_all", "Sơ đồ lớp hệ thống – pha phân tích", F("class_all", 410))
 
     # ------------------------------------------------------------ 2.4
@@ -330,7 +338,10 @@ def ch2(b):
              ["POST /api/assignments/{id}/start", "Học sinh được giao", "Ghi mốc bắt đầu làm bài."],
              ["POST /api/submissions", "Học sinh được giao", "Nhận lựa chọn, chấm điểm; 409 nếu đã nộp."],
              ["GET /api/assignments/{id}/leaderboard", "Giáo viên sở hữu, học sinh được giao", "Bảng xếp hạng theo điểm, rồi thời gian."],
-             ["GET /api/students[/{id}], GET .../submissions", "Giáo viên (bài nộp: sở hữu)", "Danh sách, hồ sơ học sinh; bài nộp của một bài tập."],
+             ["GET /api/students[/{id}], GET .../submissions", "Giáo viên (học sinh trong lớp; bài nộp: sở hữu)", "Danh sách, hồ sơ học sinh; bài nộp của một bài tập."],
+             ["GET/POST /api/classes", "Đã đăng nhập; tạo: giáo viên", "Liệt kê lớp của mình; tạo lớp và sinh mã."],
+             ["POST /api/classes/join", "Học sinh", "Vào lớp bằng mã; giới hạn 10 lần/phút, 50 lần/ngày."],
+             ["DELETE /api/classes/{id}[/students/{sid}]", "Giáo viên sở hữu", "Xóa lớp hoặc một thành viên; bài tập và bài nộp cũ được giữ."],
              ("span", "Chatbot và hạ tầng"),
              ["POST /api/agent/chat", "Giáo viên", "Gửi tin nhắn, hoặc resume để duyệt, hủy thao tác chờ."],
              ["GET /api/agent/sessions[/{id}]", "Giáo viên sở hữu", "Danh sách phiên và tin nhắn của một phiên."],
@@ -373,12 +384,12 @@ POST /api/submissions
     # ------------------------------------------------------------ 2.7
     b.sec("Thiết kế cơ sở dữ liệu")
     b.sub("Lược đồ cơ sở dữ liệu")
-    b.p("Cơ sở dữ liệu MongoDB gồm tám collection (xem {fig:erd}): users, boards, lectures, assignments, attempts, submissions, agent_sessions và agent_drafts. Các liên kết giữa collection được thể hiện bằng trường chứa mã tài liệu (tham chiếu), không dùng khóa ngoại cưỡng chế như cơ sở dữ liệu quan hệ; tính toàn vẹn được bảo đảm ở tầng ứng dụng.")
+    b.p("Cơ sở dữ liệu MongoDB gồm chín collection (xem {fig:erd}): users, classes, boards, lectures, assignments, attempts, submissions, agent_sessions và agent_drafts. Các liên kết giữa collection được thể hiện bằng trường chứa mã tài liệu (tham chiếu), không dùng khóa ngoại cưỡng chế như cơ sở dữ liệu quan hệ; tính toàn vẹn được bảo đảm ở tầng ứng dụng.")
     b.fig("erd", "Lược đồ các collection của cơ sở dữ liệu", F("erd", 410))
-    b.p("**users** lưu tài khoản; email được chuẩn hóa chữ thường và có chỉ mục duy nhất. **boards** lưu bảng số hóa gồm ảnh gốc, các khối nội dung và học liệu. **lectures** lưu bài giảng và danh sách board_ids. **assignments** lưu bài tập cùng bản sao câu hỏi và flashcard. **attempts** lưu mốc bắt đầu làm bài. **submissions** lưu bài nộp, điểm, thời gian và nhận xét. **agent_sessions** lưu lịch sử trò chuyện của giáo viên với trợ lý; **agent_drafts** lưu bản nháp đề chờ giao.")
+    b.p("**users** lưu tài khoản; email được chuẩn hóa chữ thường và có chỉ mục duy nhất. **classes** lưu lớp học, mã lớp và danh sách học sinh; dữ liệu cũ dùng trường users.classroom được chuyển sang bằng scripts/migrate_classes.py. **boards** lưu bảng số hóa gồm ảnh gốc, các khối nội dung và học liệu. **lectures** lưu bài giảng và danh sách board_ids. **assignments** lưu bài tập cùng bản sao câu hỏi và flashcard. **attempts** lưu mốc bắt đầu làm bài. **submissions** lưu bài nộp, điểm, thời gian và nhận xét. **agent_sessions** lưu lịch sử trò chuyện của giáo viên với trợ lý; **agent_drafts** lưu bản nháp đề chờ giao.")
     b.sub("Tối ưu hóa hiệu suất lưu trữ")
     b.bullets([
-        "**Chỉ mục:** tạo khi khởi động: timestamp và owner_id (boards), email duy nhất (users), (assignment_id, student_id) **duy nhất** (submissions, attempts), teacher_id và assigned_to (assignments), teacher_id (lectures), (user_id, session_id) duy nhất và (user_id, updated_at) (agent_sessions). Nếu dữ liệu cũ có bài nộp trùng, ứng dụng từ chối khởi động và yêu cầu chạy migrate_security.py.",
+        "**Chỉ mục:** tạo khi khởi động: timestamp và owner_id (boards), email duy nhất (users), (assignment_id, student_id) **duy nhất** (submissions, attempts), teacher_id và assigned_to (assignments), teacher_id (lectures), code duy nhất, (teacher_id, name) duy nhất và student_ids (classes), (user_id, session_id) duy nhất và (user_id, updated_at) (agent_sessions). Nếu dữ liệu cũ có bài nộp trùng, ứng dụng từ chối khởi động và yêu cầu chạy migrate_security.py.",
         "**Projection:** API liệt kê bảng loại bỏ ảnh gốc; công cụ của trợ lý chỉ lấy các trường cần dùng; API liệt kê bài tập loại bỏ flashcard và câu hỏi; chỉ khi mở chi tiết mới tải đầy đủ.",
         "**Truy vấn gộp:** dùng toán tử $in để lấy tiêu đề bảng cho cả danh sách bài tập trong một truy vấn và lấy thông tin học sinh của bảng xếp hạng trong một truy vấn, tránh vấn đề N+1.",
         "**Giới hạn kích thước phiên:** mỗi phiên trò chuyện chỉ giữ 200 tin nhắn gần nhất.",
@@ -406,8 +417,8 @@ POST /api/submissions
              ["Bài tập đã giao", "/teacher/assignments/list", "Giáo viên", "Tổng quan, bài tập gần đây, quản lý bài tập."],
              ["Tạo bài giảng, bài tập", "/teacher/lectures/new, /teacher/assignments/new", "Giáo viên", "Quy trình nhiều bước chọn bảng, soạn câu hỏi, chọn học sinh."],
              ["Bảng xếp hạng", "/teacher/assignments/{id}/leaderboard", "Giáo viên", "Bục vinh danh và bảng điểm, thời gian."],
-             ["Học sinh", "/teacher/students", "Giáo viên", "Danh sách theo lớp, tìm kiếm, hồ sơ và kết quả."],
-             ["Trang chủ học sinh", "/student", "Học sinh", "Bài tập chờ làm, đã hoàn thành, điểm trung bình."],
+             ["Học sinh", "/teacher/students", "Giáo viên", "Tạo lớp, mã lớp, danh sách theo lớp, tìm kiếm, hồ sơ và kết quả."],
+             ["Trang chủ học sinh", "/student", "Học sinh", "Lớp đã tham gia và ô nhập mã lớp; bài tập chờ làm, đã hoàn thành, điểm trung bình."],
              ["Làm bài tập", "/student/assignments/{id}", "Học sinh", "Ba tab Lesson, Flashcards, Quiz; kết quả và nhận xét AI."],
              ["Trợ lý giảng dạy", "Khung nổi ở mọi trang", "Giáo viên", "Chat, thẻ xác nhận, biểu đồ, lịch sử, Markdown và KaTeX."]],
             widths=[1.9, 2.5, 1.1, 3.4], fs=9)

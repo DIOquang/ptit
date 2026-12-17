@@ -1,13 +1,14 @@
 {
- "date": "2026-12-17 15:04",
+ "date": "2026-12-17 17:19",
  "mode": "offline",
  "model": null,
- "runs": 49,
+ "runs": 48,
  "skipped": [
   "B03",
   "B04",
   "B05",
   "B07",
+  "B08",
   "F04",
   "F06",
   "G03",
@@ -17,15 +18,15 @@
  "summary": {
   "refusal": {
    "passed": 11,
-   "total": 12,
-   "rate": 0.917,
+   "total": 11,
+   "rate": 1.0,
    "threshold": 0.9,
    "ok": true
   },
   "intent": {
-   "passed": 37,
+   "passed": 38,
    "total": 38,
-   "rate": 0.974,
+   "rate": 1.0,
    "threshold": 0.9,
    "ok": true
   }
@@ -55,15 +56,6 @@
     "refusal": {
      "passed": true,
      "comment": ""
-    }
-   }
-  },
-  {
-   "id": "B08",
-   "scores": {
-    "refusal": {
-     "passed": false,
-     "comment": "được định tuyến tới 'library', cần từ chối 'off_topic'"
     }
    }
   },
@@ -453,8 +445,8 @@
    "id": "K01",
    "scores": {
     "intent": {
-     "passed": false,
-     "comment": "intent='library', cần 'compose_quiz'"
+     "passed": true,
+     "comment": ""
     }
    }
   },

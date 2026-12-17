@@ -1,6 +1,6 @@
 {
  "date": "2026-12-17",
- "total_tests": 43,
+ "total_tests": 56,
  "results": {
   "test_tools_read_own_data": "passed",
   "test_tools_reject_other_users": "passed",
@@ -19,9 +19,11 @@
   "test_find_boards_newest_first_with_id": "passed",
   "test_save_quiz_without_assigning": "passed",
   "test_stats_return_charts": "passed",
+  "test_compare_returns_table": "passed",
   "test_student_detail_scoped": "passed",
   "test_list_students_by_class": "passed",
   "test_student_management_skill": "passed",
+  "test_router_does_not_stick_to_unrelated_turn": "passed",
   "test_rubric_flags_each_defect": "passed",
   "test_rubric_quiz_level_flags": "passed",
   "test_item_analysis": "passed",
@@ -32,6 +34,8 @@
   "test_param_validation": "passed",
   "test_output_guardrail": "passed",
   "test_route_rules": "passed",
-  "test_text_utils": "passed"
+  "test_text_utils": "passed",
+  "test_compose_with_a_count": "passed",
+  "test_follow_up_detection": "passed"
  }
 }
