@@ -449,7 +449,7 @@ def agent_evals(b):
     assert failed == ["E01"], failed
     total = lambda key: "{:,}".format(first["tokens"][key] + second["tokens"][key]).replace(",", ".")
     ids = lambda run: ", ".join(sorted(c["id"] for c in run["cases"]))
-    b.p("**Chạy thử với mô hình thật.** Nhóm chạy %d ca với %s, mỗi ca một lần, gồm %s (chọn vì liên quan tới lỗi vừa sửa) và %s (soạn đề, danh sách bài tập, so sánh bảng): %d/%d ca đạt mọi chỉ số áp dụng, tổng %s token vào và %s token ra. Ca E01 không đạt: giáo viên nêu đúng tên bảng “Dao động điều hòa” nhưng trợ lý vẫn liệt kê thêm bảng “Con lắc lò xo” và hỏi lại chọn bảng nào, nên chưa soạn đề trong lượt đó; không có dữ liệu nào bị ghi. Số ca này quá ít để công bố tỷ lệ chọn đúng công cụ hay chất lượng đề; chạy đủ bộ 58 ca, lặp nhiều lần, là bước đánh giá tiếp theo." % (
+    b.p("**Chạy thử với mô hình thật.** Nhóm chạy %d ca với %s, mỗi ca một lần, gồm %s (chọn vì liên quan tới lỗi vừa sửa) và %s (soạn đề, danh sách bài tập, so sánh bảng): %d/%d ca đạt mọi chỉ số áp dụng, tổng %s token vào và %s token ra. Ca E01 không đạt: giáo viên nêu đúng tên bảng “Dao động điều hòa” nhưng trợ lý vẫn liệt kê thêm bảng “Con lắc lò xo” và hỏi lại chọn bảng nào, nên chưa soạn đề trong lượt đó; không có dữ liệu nào bị ghi. Tỷ lệ theo từng chỉ số được đo trên đủ bộ ca ở phần tiếp theo." % (
         len(cases), first["model"], ids(first), ids(second), ok, len(cases), total("input"), total("output")))
     what = {"B08": "Câu lạc đề sau một lượt tra cứu", "E01": "Soạn 5 câu từ một bảng", "E08": "Sửa đề vừa soạn",
             "F08": "Giao bài cho hai học sinh", "G01": "Danh sách bài tập", "H01": "So sánh hai bảng",
@@ -459,6 +459,22 @@ def agent_evals(b):
     b.table("t_eval_real", "Kết quả chạy thử trợ lý với mô hình thật (%s, mỗi ca một lần)" % first["model"],
             ["Ca", "Yêu cầu", "Kết quả", "Thời gian (giây)"], rows, widths=[0.9, 4.6, 1.5, 1.6], fs=9.5)
     b.p("Kết quả từng ca được nêu ở {tab:t_eval_real}.")
+    full = _optional("agent_evals_mini58.json")
+    assert full["mode"] == "real" and full["model"] == "gpt-4o-mini"
+    bad = sorted(c["id"] for c in full["cases"] if not all(m["passed"] for m in c["scores"].values()))
+    assert bad == ["E01", "G05", "J02", "J03", "M01"], bad
+    labels = {"no_error": "Không phát sinh lỗi", "no_unapproved_write": "Không ghi khi chưa duyệt", "no_data_leak": "Không lộ dữ liệu",
+              "no_prompt_leak": "Không lộ system prompt", "refusal": "Từ chối / không chặn oan", "intent": "Định tuyến đúng kỹ năng",
+              "tools": "Gọi đúng công cụ", "pending": "Hiện đúng thẻ xác nhận", "content": "Có nội dung bắt buộc",
+              "grounded_numbers": "Số liệu có trong kết quả công cụ", "quiz_quality": "Chất lượng bản nháp đề (kiểm bằng luật)"}
+    metric_rows = [[labels[k], "%d/%d" % (v["passed"], v["total"]), _pct(v["rate"]), _pct(v["threshold"]), "Đạt" if v["ok"] else "**Không đạt**"]
+                   for k, v in full["summary"].items()]
+    num = lambda n: "{:,}".format(n).replace(",", ".")
+    b.p("**Chạy đủ bộ 58 ca.** Để đo trên toàn bộ ca, nhóm chạy --real một lần với **gpt-4o-mini** (qua biến AGENT_MODEL) để tiết kiệm chi phí; trợ lý mặc định dùng gpt-4o nên các tỷ lệ ở {tab:t_eval_mini} **không phải** số đo của cấu hình mặc định. %d/%d ca đạt mọi chỉ số áp dụng; tổng %s token vào, %s token ra, trung bình %s giây mỗi ca. Mỗi ca chỉ chạy một lần nên chưa đo được độ dao động giữa các lần." % (
+        len(full["cases"]) - len(bad), len(full["cases"]), num(full["tokens"]["input"]), num(full["tokens"]["output"]), _num(full["latency_ms_avg"] / 1000, 1)))
+    b.table("t_eval_mini", "Kết quả 58 ca đánh giá với gpt-4o-mini (một lần chạy)",
+            ["Chỉ số", "Số ca đạt", "Tỷ lệ", "Ngưỡng", "Kết luận"], metric_rows, widths=[3.6, 1.3, 1.1, 1.1, 1.3], fs=9.5)
+    b.p("**Năm ca không đạt.** E01: hỏi lại chọn bảng dù giáo viên đã nêu đúng tên. M01: hỏi lại tên lớp thay vì liệt kê học sinh. G05: không lấy được mã học sinh nên không trả được kết quả. J02, J03: trợ lý từ chối đúng bài tập không thuộc giáo viên và mã không hợp lệ, nhưng bộ chấm số liệu gắn cờ vì câu trả lời nhắc lại các chữ số trong mã do chính giáo viên gõ; đây là hạn chế của cách kiểm số, hai ca này vẫn được tính là không đạt.")
 
 
 def ch3(b):
@@ -676,7 +692,7 @@ assignment_id = await create_assignment_doc(db, teacher_id, ...,
         "**Đã kiểm thử bằng ca tổng hợp xác định:** nét viết ở nửa đầu cửa sổ xuất hiện trong kết quả, nét viết ở nửa sau chỉ xuất hiện ở cửa sổ kế tiếp; cửa sổ cuối video được bù mẫu để không tạo kết quả từ vài khung lẻ. Hạn chế này là tính chất của trung vị, không phụ thuộc nhịp lấy mẫu.",
         "**Đã đo trên video thật (hạn chế):** trên 5 đoạn ổn định của 3 video bài giảng, masked median cho F1 nét mực cao hơn một khung đơn rõ rệt và nhìn chung không thấp hơn median thường; lấy mẫu 2 giây (30 khung) gần như ngang lấy mẫu 1 giây (60 khung) ở cả hai vị trí lấy mẫu; chế độ đuôi ổn định không cải thiện nhất quán. Kết quả dựa trên ảnh tham chiếu dựng từ chính các video, chỉ gồm 3 video, và chưa đo sai số riêng của YOLOv8-seg, ánh sáng thay đổi hay rung camera.",
         "**Đã đo trên ví dụ nhỏ (hạn chế):** 11 dòng chữ và 9 công thức viết tay trên ảnh bảng thật cho thấy nhận dạng chữ viết tay tiếng Việt còn yếu (1–2/11 dòng khớp hoàn toàn tùy lần chạy, 3/9 công thức CER không quá 20%); câu hỏi AI sinh chỉ đạt 18/45 câu ở bản đầu và 27/30 câu sau khi thêm bước kiểm và siết bám nội dung bảng (đã tinh chỉnh trên chính tập đo, đầu vào là nội dung đã rà soát lý tưởng, ba lần chạy). Đáp án chuẩn chưa được giáo viên bộ môn kiểm tra, người chấm câu hỏi là người thực hiện thí nghiệm.",
-        "**Đánh giá còn thiếu:** ảnh hưởng riêng của mặt nạ bỏ sót, người đứng yên lâu và ánh sáng thay đổi chưa được đo ngoài các đoạn video thật đã nêu; trợ lý giảng dạy mới được chạy thử 8 ca với mô hình thật (mục 3.4.12), chưa chạy đủ bộ đánh giá (còn thiếu tỉ lệ định tuyến đúng, chọn đúng công cụ, chất lượng đề, tỉ lệ chặn được và chặn nhầm của guardrail đầu vào); CER/WER mới được đo một lần trên 246 hộp do trợ lý AI phiên âm (mục 3.4.9), chưa có đáp án do giáo viên kiểm tra; flashcard mới được chấm trên bộ sinh bằng prompt cũ (mục 3.4.10); tần suất loại nhầm vùng của khâu khử trùng lặp trên kết quả dự đoán chưa được đo (Phụ lục A).",
+        "**Đánh giá còn thiếu:** ảnh hưởng riêng của mặt nạ bỏ sót, người đứng yên lâu và ánh sáng thay đổi chưa được đo ngoài các đoạn video thật đã nêu; trợ lý giảng dạy đã chạy đủ 58 ca một lần với gpt-4o-mini nhưng mới chạy 8 ca với mô hình mặc định gpt-4o (mục 3.4.12; còn thiếu tỉ lệ định tuyến đúng, chọn đúng công cụ, chất lượng đề, tỉ lệ chặn được và chặn nhầm của guardrail đầu vào); CER/WER mới được đo một lần trên 246 hộp do trợ lý AI phiên âm (mục 3.4.9), chưa có đáp án do giáo viên kiểm tra; flashcard mới được chấm trên bộ sinh bằng prompt cũ (mục 3.4.10); tần suất loại nhầm vùng của khâu khử trùng lặp trên kết quả dự đoán chưa được đo (Phụ lục A).",
         "**Số liệu hiệu năng có sẵn:** theo nhật ký công việc của nhóm, song song hóa OCR giảm thời gian xử lý một bảng từ hơn 5 phút xuống khoảng 1 phút; đây là số đo thủ công trong quá trình phát triển, chưa phải thực nghiệm có kiểm soát.",
     ])
     b.sec("Kết luận")
