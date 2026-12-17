@@ -35,7 +35,7 @@ export default function CreateAssignment() {
   const [isSuccess, setIsSuccess] = useState(false);
 
   useEffect(() => {
-    studentApi.list()
+    studentApi.list(true)
       .then(setStudents)
       .catch(console.error)
       .finally(() => setIsLoading(false));
@@ -383,7 +383,7 @@ export default function CreateAssignment() {
           <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
             {students.length === 0 ? (
               <p className="text-sm text-[#6B7280] text-center py-8">
-                No students registered yet.
+                No students in your classes yet. Create a class on the Students page and share its code.
               </p>
             ) : (
               <>

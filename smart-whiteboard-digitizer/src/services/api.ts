@@ -5,6 +5,7 @@ import type {
   LeaderboardEntry,
   StudentInfo,
   StudentDetail,
+  ClassInfo,
   GradedSubmission,
 } from "../types";
 import { authFetch } from "../lib/http";
@@ -310,6 +311,31 @@ export const studentApi = {
     if (!res.ok) throw new Error("Failed to fetch student");
     return res.json();
   },
+};
+
+// ── Classes API ─────────────────────────────────────────────────────────
+
+async function classRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const res = await authFetch(`${API_BASE_URL}/classes${path}`, {
+    method,
+    headers: getAuthHeaders(),
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(typeof err.detail === "string" ? err.detail : "Request failed");
+  }
+  if (method !== "GET") clearCache("students"); // thành viên lớp đổi
+  return res.json();
+}
+
+export const classApi = {
+  list: () => classRequest<ClassInfo[]>(""),
+  create: (name: string) => classRequest<ClassInfo>("", "POST", { name }),
+  join: (code: string) => classRequest<ClassInfo>("/join", "POST", { code }),
+  remove: (classId: string) => classRequest(`/${classId}`, "DELETE"),
+  removeStudent: (classId: string, studentId: string) =>
+    classRequest(`/${classId}/students/${studentId}`, "DELETE"),
 };
 
 /** Địa chỉ Langfuse; null khi người dùng không phải quản trị viên hoặc chưa bật observability. */

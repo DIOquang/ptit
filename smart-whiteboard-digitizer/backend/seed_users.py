@@ -16,6 +16,7 @@ load_dotenv()
 
 from motor.motor_asyncio import AsyncIOMotorClient
 from auth import hash_password
+from scripts.migrate_classes import migrate
 
 SEED_PASSWORD = os.getenv("SEED_PASSWORD", "")
 if len(SEED_PASSWORD) < 8:
@@ -133,6 +134,7 @@ async def seed():
         created += 1
 
     # ── Summary ───────────────────────────────────────────────────────
+    await migrate(db, TEACHER["email"], apply=True)  # tạo lớp A, B cho giáo viên mẫu
     total = await users.count_documents({})
     print(f"\n{'='*50}")
     print(f"✨ Tạo mới: {created} | Bỏ qua: {skipped} | Tổng users trong DB: {total}")

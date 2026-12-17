@@ -198,7 +198,18 @@ export interface StudentInfo {
   email: string;
   full_name: string;
   avatar_color: string;
-  classroom?: string | null;
+  /** Chỉ các lớp của giáo viên đang đăng nhập. */
+  classrooms: string[];
+}
+
+export interface ClassInfo {
+  id: string;
+  name: string;
+  /** Giáo viên nhận được. */
+  code?: string;
+  student_ids?: string[];
+  /** Học sinh nhận được. */
+  teacher_name?: string;
 }
 
 export interface StudentDetail extends StudentInfo {

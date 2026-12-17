@@ -3,11 +3,14 @@ from typing import Optional
 
 from bson import ObjectId
 
+from classroom_service import teacher_classes
+
 
 async def student_detail(db, teacher_id: str, student_id: str) -> Optional[dict]:
-    """Trả về None nếu không phải học sinh."""
+    """Trả về None nếu không phải học sinh trong lớp của giáo viên."""
+    classrooms = [c["name"] for c in await teacher_classes(db, teacher_id) if student_id in c.get("student_ids", [])]
     doc = None
-    if ObjectId.is_valid(student_id):
+    if classrooms and ObjectId.is_valid(student_id):
         doc = await db["users"].find_one({"_id": ObjectId(student_id), "role": "student"})
     if not doc:
         return None
@@ -34,7 +37,7 @@ async def student_detail(db, teacher_id: str, student_id: str) -> Optional[dict]
         "id": student_id,
         "full_name": doc["full_name"],
         "email": doc["email"],
-        "classroom": doc.get("classroom"),
+        "classrooms": classrooms,
         "avatar_color": doc.get("avatar_color", "#0068FF"),
         "created_at": doc.get("created_at"),
         "submitted": len(submissions),

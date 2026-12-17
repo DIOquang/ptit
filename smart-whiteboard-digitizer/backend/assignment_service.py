@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 from bson import ObjectId
 from fastapi import HTTPException
 
+from classroom_service import teacher_student_ids
 from grading import validate_questions
 from security import require_owned_boards
 
@@ -49,6 +50,8 @@ async def create_assignment_doc(
         {"_id": {"$in": [ObjectId(s) for s in student_ids]}, "role": "student"}
     ) != len(student_ids):
         raise ServiceError(400, "assigned_to must contain student IDs only")
+    if not student_ids <= await teacher_student_ids(db, teacher_id):
+        raise ServiceError(403, "You can only assign to students in your classes")
 
     doc = {
         "teacher_id": teacher_id,

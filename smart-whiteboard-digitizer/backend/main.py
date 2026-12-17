@@ -129,18 +129,21 @@ from routes.lecture_routes import router as lecture_router, init_db as init_lect
 from routes.assignment_routes import router as assignment_router, init_db as init_assignment_db
 from routes.submission_routes import router as submission_router, init_db as init_submission_db
 from routes.agent_routes import router as agent_router, init_db as init_agent_db
+from routes.class_routes import router as class_router, init_db as init_class_db
 
 init_auth_db(db)
 init_lecture_db(db)
 init_assignment_db(db)
 init_submission_db(db)
 init_agent_db(db)
+init_class_db(db)
 
 app.include_router(auth_router)
 app.include_router(lecture_router)
 app.include_router(assignment_router)
 app.include_router(submission_router)
 app.include_router(agent_router)
+app.include_router(class_router)
 
 
 # ── Health Check (for Railway monitoring) ──────────────────────────────────

@@ -43,6 +43,7 @@ async def world(mongo_uri, script=None):
         {"_id": "b3", "owner_id": other, "title": "Newton của người khác", "category": "physics", "text": "bí mật"},
     ])
     sid = [str(s) for s in students]
+    await db["classes"].insert_one({"teacher_id": teacher, "name": "A", "code": uuid.uuid4().hex, "student_ids": sid})
     aid = str((await db["assignments"].insert_one({
         "teacher_id": teacher, "board_id": "b1", "title": "Bài Newton", "quiz_questions": QUESTIONS,
         "assigned_to": sid, "due_date": None, "created_at": "2026-01-01"})).inserted_id)
@@ -491,13 +492,15 @@ def test_student_detail_scoped(app_client):
     owner = _register(app_client, "hs-gv1@gv.vn", "teacher", invite_code="invite-for-tests")
     other = _register(app_client, "hs-gv2@gv.vn", "teacher", invite_code="invite-for-tests")
     student = _register(app_client, "hs-1@hs.vn", "student", classroom="A")
+    created = app_client.post("/api/classes", headers=owner, json={"name": "A"}).json()
+    assert app_client.post("/api/classes/join", headers=student, json={"code": created["code"]}).status_code == 200
     listed = app_client.get("/api/students", headers=owner).json()
     mine = next(s for s in listed if s["email"] == "hs-1@hs.vn")
-    assert "classroom" in mine
+    assert mine["classrooms"] == ["A"]
 
     r = app_client.get(f"/api/students/{mine['id']}", headers=owner)
     assert r.status_code == 200 and r.json()["assignments"] == [] and r.json()["average_score"] is None
-    assert app_client.get(f"/api/students/{mine['id']}", headers=other).json()["assignments"] == []
+    assert app_client.get(f"/api/students/{mine['id']}", headers=other).status_code == 404
     assert app_client.get(f"/api/students/{mine['id']}", headers=student).status_code == 403
     assert app_client.get("/api/students/abc", headers=owner).status_code == 404
 
@@ -506,9 +509,10 @@ def test_student_detail_scoped(app_client):
 def test_list_students_by_class(mongo_uri):
     async def scenario():
         async with world(mongo_uri) as w:
-            await w["db"]["users"].update_one({"_id": ObjectId(w["students"][0])}, {"$set": {"classroom": "A"}})
-            out = await invoke(tools.list_students, classroom="lớp A")
-            assert out.startswith("1 học sinh") and "lớp A" in out, out
+            await w["db"]["classes"].insert_one(
+                {"teacher_id": w["teacher"], "name": "Lớp B", "code": uuid.uuid4().hex, "student_ids": w["students"][:1]})
+            out = await invoke(tools.list_students, classroom="B")
+            assert out.startswith("1 học sinh") and "Lớp B" in out, out
 
     run(scenario())
 
@@ -525,9 +529,9 @@ def test_student_management_skill(mongo_uri):
     async def scenario():
         async with world(mongo_uri) as w:
             sid = w["students"][0]
-            await w["db"]["users"].update_one({"_id": ObjectId(sid)}, {"$set": {"classroom": "A", "email": "a@hs.vn"}})
+            await w["db"]["users"].update_one({"_id": ObjectId(sid)}, {"$set": {"email": "a@hs.vn"}})
             overview = await invoke(tools.get_student_overview)
-            assert "Tổng số học sinh: 3" in overview and "A: 1" in overview, overview
+            assert "Tổng số học sinh: 3" in overview and "A: 3" in overview, overview
             profile = await invoke(tools.get_student_profile, student_id=sid)
             assert "Đã nộp: 1" in profile and "60/100" in profile and "a@hs.vn" not in profile, profile
             assert (await invoke(tools.get_student_profile, student_id=w["teacher"])).startswith("Lỗi:")

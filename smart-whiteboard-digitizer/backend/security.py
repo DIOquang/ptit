@@ -27,6 +27,7 @@ DEFAULT_LIMITS = {
     "pdf": (20, 300),
     "login": (10, 200),
     "register": (5, 50),
+    "join": (10, 50),
     "analysis": (10, 100),
 }
 

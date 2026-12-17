@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field, field_validator
 from agent import board_compare, guardrails, quiz_rubric, stats
 from agent.board_sync import sync_board_study_set
 from agent.config import BOARDS_COLLECTION
+from classroom_service import teacher_student_ids, teacher_students
 from student_service import student_detail
 from agent.context import get_current_user_ctx, add_chart
 from agent.llm import get_llm
@@ -353,45 +354,49 @@ async def _list_my_assignments(limit: int = 10) -> str:
     return "\n".join(lines)
 
 
+def _class_key(name: str) -> str:
+    return normalize(name).removeprefix("lop").strip()
+
+
 async def _list_students(query: str = "", classroom: str = "") -> str:
-    _teacher()
-    cursor = _get_db()["users"].find({"role": "student"}, {"full_name": 1, "classroom": 1}).sort("full_name", 1).limit(500)
-    students = [s async for s in cursor]
+    students = await teacher_students(_get_db(), _teacher()["user_id"])
     if classroom:
-        wanted = normalize(classroom).removeprefix("lop").strip()
-        students = [s for s in students if normalize(str(s.get("classroom") or "")) == wanted]
+        wanted = _class_key(classroom)
+        students = [s for s in students if wanted in map(_class_key, s["classrooms"])]
     if query:
         students = [s for s in students if normalize(query) in normalize(s.get("full_name", ""))]
     if not students:
-        return "Không có học sinh nào khớp."
+        return "Không có học sinh nào khớp trong các lớp của bạn."
     shown = students[:100]
     lines = [f"{len(students)} học sinh" + (f" (hiển thị {len(shown)})" if len(shown) < len(students) else "") + ":"]
-    lines += [f"- {s.get('full_name', '?')} (lớp {s.get('classroom') or 'chưa có'}, ID: {s['_id']})" for s in shown]
+    lines += [f"- {s.get('full_name', '?')} (lớp {', '.join(s['classrooms'])}, ID: {s['_id']})" for s in shown]
     return "\n".join(lines)
 
 
 async def _get_student_overview() -> str:
     teacher_id = _teacher()["user_id"]
     db = _get_db()
+    students = await teacher_students(db, teacher_id)
+    if not students:
+        return "Các lớp của bạn chưa có học sinh nào. Tạo lớp ở trang Students và gửi mã lớp cho học sinh."
     classes: dict[str, int] = {}
-    async for s in db["users"].find({"role": "student"}, {"classroom": 1}):
-        name = s.get("classroom") or "Chưa có lớp"
-        classes[name] = classes.get(name, 0) + 1
-    if not classes:
-        return "Chưa có học sinh nào."
-    ordered = sorted(classes, key=lambda c: (c == "Chưa có lớp", c))
+    for s in students:
+        for name in s["classrooms"]:
+            classes[name] = classes.get(name, 0) + 1
+    ordered = sorted(classes)
     assigned: set[str] = set()
     count = 0
     async for a in db["assignments"].find({"teacher_id": teacher_id}, {"assigned_to": 1}):
         count += 1
         assigned.update(a.get("assigned_to", []))
+    assigned &= {str(s["_id"]) for s in students}
     add_chart({
         "kind": "column", "unit": "", "max": 0, "title": "Số học sinh theo lớp",
-        "subtitle": f"Tổng {sum(classes.values())} học sinh",
+        "subtitle": f"Tổng {len(students)} học sinh",
         "items": [{"label": c, "value": classes[c]} for c in ordered],
     })
     return "\n".join([
-        f"Tổng số học sinh: {sum(classes.values())}",
+        f"Tổng số học sinh: {len(students)}",
         "Theo lớp: " + ", ".join(f"{c}: {classes[c]}" for c in ordered),
         f"Số học sinh đã được bạn giao bài: {len(assigned)} (qua {count} bài tập)",
     ])
@@ -404,7 +409,7 @@ async def _get_student_profile(student_id: str) -> str:
     rows = detail["assignments"]
     # Không đưa email vào prompt: không cần cho việc trả lời.
     lines = [
-        f"{detail['full_name']} (lớp {detail['classroom'] or 'chưa có'}, ID: {student_id})",
+        f"{detail['full_name']} (lớp {', '.join(detail['classrooms'])}, ID: {student_id})",
         f"Được bạn giao: {len(rows)} bài | Đã nộp: {detail['submitted']} | Chưa nộp: {len(rows) - detail['submitted']}"
         + (f" | Điểm trung bình: {detail['average_score']}" if detail["average_score"] is not None else ""),
     ]
@@ -688,14 +693,13 @@ async def _create_assignment_draft(draft_id: str, title: str, student_ids: Optio
     validate_questions(draft["questions"])  # đề phải hợp lệ mới được giao
     db = _get_db()
     if assign_all:
-        ids = [str(s["_id"]) async for s in db["users"].find({"role": "student"}, {"_id": 1})]
+        ids = [str(s["_id"]) for s in await teacher_students(db, _teacher()["user_id"])]
     else:
         ids = list(dict.fromkeys(student_ids or []))
     if not ids:
         raise ValueError("Chưa chọn học sinh nào (dùng student_ids hoặc assign_all=true)")
-    found = await db["users"].count_documents({"_id": {"$in": [ObjectId(i) for i in ids]}, "role": "student"})
-    if found != len(ids):
-        raise ValueError("Danh sách có ID không phải học sinh")
+    if not set(ids) <= await teacher_student_ids(db, _teacher()["user_id"]):
+        raise ValueError("Danh sách có ID không phải học sinh trong lớp của bạn")
     await db[DRAFTS].update_one({"_id": draft["_id"]}, {"$set": {
         "title": title, "assigned_to": ids, "due_date": due_date, "status": "ready"}})
     # Mở luôn thẻ xác nhận: không phụ thuộc việc model có nhớ gọi commit_assignment hay không.

@@ -45,6 +45,9 @@ async def ensure_indexes(db) -> None:
     await db["assignments"].create_index([("teacher_id", 1)])
     await db["assignments"].create_index([("assigned_to", 1)])
     await db["lectures"].create_index([("teacher_id", 1)])
+    await db["classes"].create_index([("code", 1)], unique=True)
+    await db["classes"].create_index([("teacher_id", 1), ("name", 1)], unique=True)
+    await db["classes"].create_index([("student_ids", 1)])
     await db["agent_sessions"].create_index([("user_id", 1), ("session_id", 1)], unique=True)
     await db["agent_sessions"].create_index([("user_id", 1), ("updated_at", -1)])
 

@@ -7,6 +7,7 @@ import {
   ClipboardList, Trophy, Calendar, ArrowRight,
   CheckCircle2, Clock, BookOpen, BarChart3, GraduationCap, Sparkles
 } from 'lucide-react';
+import JoinClass from '../components/JoinClass';
 import sidebarBg from "../assets/sidebar-bg.jpg";
 
 export default function StudentDashboard() {
@@ -78,6 +79,8 @@ export default function StudentDashboard() {
               </div>
             </div>
           </div>
+
+          <JoinClass />
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-4">

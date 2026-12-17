@@ -11,6 +11,7 @@ from typing import List, Dict, Any, Optional
 from bson import ObjectId
 from pymongo.errors import DuplicateKeyError
 from auth import get_current_user, require_role
+from classroom_service import teacher_students
 from student_service import student_detail as load_student_detail
 from grading import grade, normalize_questions
 from security import check_rate
@@ -249,23 +250,19 @@ async def get_leaderboard(
 
 @router.get("/api/students")
 async def list_students(current_user: dict = Depends(require_role("teacher"))):
-    """List all students for assignment targeting."""
-    cursor = db["users"].find({"role": "student"}).sort("full_name", 1)
-    students = []
-    async for doc in cursor:
-        students.append({
-            "id": str(doc["_id"]),
-            "email": doc["email"],
-            "full_name": doc["full_name"],
-            "avatar_color": doc.get("avatar_color", "#0068FF"),
-            "classroom": doc.get("classroom"),
-        })
-    return students
+    """Học sinh trong các lớp của giáo viên này."""
+    return [{
+        "id": str(doc["_id"]),
+        "email": doc["email"],
+        "full_name": doc["full_name"],
+        "avatar_color": doc.get("avatar_color", "#0068FF"),
+        "classrooms": doc["classrooms"],
+    } for doc in await teacher_students(db, current_user["user_id"])]
 
 
 @router.get("/api/students/{student_id}")
 async def student_detail(student_id: str, current_user: dict = Depends(require_role("teacher"))):
-    """Hồ sơ một học sinh và kết quả các bài do CHÍNH giáo viên này giao."""
+    """Hồ sơ một học sinh trong lớp của mình và kết quả các bài do CHÍNH giáo viên này giao."""
     detail = await load_student_detail(db, current_user["user_id"], student_id)
     if not detail:
         raise HTTPException(status_code=404, detail="Student not found")

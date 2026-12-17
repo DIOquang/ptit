@@ -58,6 +58,10 @@ async def seed(db) -> dict:
            for i, (s, (name, cls)) in enumerate(zip(students, STUDENTS))])
 
     owner = str(teacher)
+    await db["classes"].insert_many([
+        {"teacher_id": owner, "name": name, "code": f"EVAL{name}",
+         "student_ids": [str(s) for s, (_, cls) in zip(students, STUDENTS) if cls == name]}
+        for name in ("A", "B")])
     boards = [
         {"_id": "b1", "title": "Dao động điều hòa", "category": "physics", "timestamp": 5000,
          "summary": "Li độ, chu kỳ, tần số, biên độ của dao động điều hòa",

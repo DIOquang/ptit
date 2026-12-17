@@ -25,6 +25,8 @@ def world(app_client):
     t2, _ = _register(c, "t2@x.vn", "teacher", invite_code="invite-for-tests")
     s1, s1_id = _register(c, "s1@x.vn", "student")
     s2, _ = _register(c, "s2@x.vn", "student")
+    code = c.post("/api/classes", headers=t1, json={"name": "A"}).json()["code"]
+    assert c.post("/api/classes/join", headers=s1, json={"code": code}).status_code == 200
     board = {"id": "b1", "title": "Newton", "summary": "", "text": "F = m.a", "originalImage": PNG,
              "status": "completed", "quiz_questions": QUIZ, "owner_id": "forged"}
     assert c.post("/api/boards", json=board, headers=t1).status_code == 200
@@ -233,3 +235,78 @@ def test_weak_jwt_secret_is_refused(monkeypatch):
         auth._load_jwt_secret()
     monkeypatch.delenv("JWT_SECRET")
     assert len(auth._load_jwt_secret()) >= 32
+
+
+@pytest.mark.case('BM13', 'Giáo viên A truy cập học sinh chỉ thuộc lớp của giáo viên B (API, chatbot)',
+                  'Không thấy trong danh sách; hồ sơ 404; giao bài 403; không sửa được lớp của B')
+def test_students_are_scoped_to_own_classes(world, mongo_uri):
+    from motor.motor_asyncio import AsyncIOMotorClient
+
+    from agent import tools
+    from agent.context import set_current_user
+
+    c, t1 = world["c"], world["t1"]
+    tb, tb_id = _register(c, "tb@x.vn", "teacher", invite_code="invite-for-tests")
+    sb, sb_id = _register(c, "sb@x.vn", "student")
+    cls = c.post("/api/classes", headers=tb, json={"name": "B"}).json()
+    # Mã lớp: không phân biệt hoa thường, bỏ qua dấu gạch.
+    assert c.post("/api/classes/join", headers=sb, json={"code": "XXXXXXXX"}).status_code == 404
+    typed = f" {cls['code'][:4].lower()}-{cls['code'][4:]} "
+    assert c.post("/api/classes/join", headers=sb, json={"code": typed}).status_code == 200
+    assert c.post("/api/classes/join", headers=t1, json={"code": cls["code"]}).status_code == 403
+
+    assert sb_id in [s["id"] for s in c.get("/api/students", headers=tb).json()]
+    assert sb_id not in [s["id"] for s in c.get("/api/students", headers=t1).json()]
+    assert c.get(f"/api/students/{sb_id}", headers=t1).status_code == 404
+    r = c.post("/api/assignments", headers=t1, json={
+        "title": "x", "board_id": "b1", "quiz_questions": QUIZ, "assigned_to": [sb_id]})
+    assert r.status_code == 403, r.text
+
+    assert cls["id"] not in [x["id"] for x in c.get("/api/classes", headers=t1).json()]
+    assert c.delete(f"/api/classes/{cls['id']}", headers=t1).status_code == 404
+    assert c.delete(f"/api/classes/{cls['id']}/students/{sb_id}", headers=t1).status_code == 404
+    mine = c.get("/api/classes", headers=sb).json()
+    assert [x["name"] for x in mine] == ["B"] and not {"code", "student_ids"} & set(mine[0])
+
+    async def run():
+        real = tools._db
+        db = AsyncIOMotorClient(mongo_uri)["bv_test"]
+        tools.init_tools_db(db)
+        owner = (await db["boards"].find_one({"_id": "b1"}))["owner_id"]
+        try:
+            set_current_user({"user_id": owner, "role": "teacher"})
+            listing = await tools.list_students.ainvoke({})
+            assert sb_id not in listing and world["s1_id"] in listing
+            assert (await tools.get_student_profile.ainvoke({"student_id": sb_id})).startswith("Lỗi:")
+            assert "Tổng số học sinh: 1" in await tools.get_student_overview.ainvoke({})
+        finally:
+            tools._db = real
+            set_current_user(None)
+
+    asyncio.run(run())
+
+    # Bị xóa khỏi lớp thì giáo viên không còn thấy và không giao bài được nữa.
+    assert c.delete(f"/api/classes/{cls['id']}/students/{sb_id}", headers=tb).status_code == 200
+    assert c.get(f"/api/students/{sb_id}", headers=tb).status_code == 404
+    assert c.delete(f"/api/classes/{cls['id']}", headers=tb).status_code == 200
+
+
+def test_migrate_classroom_field(mongo_uri):
+    from motor.motor_asyncio import AsyncIOMotorClient
+
+    from scripts.migrate_classes import migrate
+
+    async def run():
+        db = AsyncIOMotorClient(mongo_uri)["bv_migrate_classes"]
+        await db["users"].insert_many(
+            [{"role": "teacher", "email": "gv@x.vn"}]
+            + [{"role": "student", "email": f"{i}@x.vn", "classroom": cls} for i, cls in enumerate(["A", "A", "B", None])])
+        dry = await migrate(db, "gv@x.vn", apply=False)
+        assert dry == {"classes": {"A": 2, "B": 1}, "without_class": 1}
+        assert await db["classes"].count_documents({}) == 0
+        await migrate(db, "gv@x.vn", apply=True)
+        await migrate(db, "gv@x.vn", apply=True)  # chạy lại không nhân đôi
+        docs = await db["classes"].find().sort("name", 1).to_list(length=None)
+        assert [(d["name"], len(d["student_ids"])) for d in docs] == [("A", 2), ("B", 1)]
+
+    asyncio.run(run())
