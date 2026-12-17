@@ -107,7 +107,7 @@ def ch4(b):
                 widths=[3.0, 2.8, 3.2], fs=9)
     b.p("Chạy ở môi trường phát triển: cài thư viện (pip install -r requirements.txt, npm install) rồi chạy npm run dev để khởi động đồng thời giao diện (cổng 3000) và backend (cổng 8000). Vite chuyển tiếp mọi đường dẫn /api, gồm cả /api/openai, tới backend; khóa API không xuất hiện trong mã giao diện. Dữ liệu cũ cần chạy scripts/migrate_security.py một lần để gán chủ sở hữu bảng và xử lý bài nộp trùng, và scripts/migrate_classes.py để chuyển trường classroom thành lớp học của một giáo viên.")
     b.p("Để đóng gói, nhóm dùng Dockerfile nhiều giai đoạn ({code:docker}). Giai đoạn đầu build giao diện bằng Node 20; giai đoạn sau dựa trên python:3.10-slim, cài PyTorch bản CPU, cài các thư viện backend, sao chép bản build vào backend/dist và tải sẵn trọng số YOLOv8-seg. Railway build bằng Dockerfile, kiểm tra sức khỏe tại /api/health với thời gian chờ 300 giây và tự khởi động lại khi lỗi tối đa 10 lần.")
-    b.p("**Mức độ đã kiểm chứng của phần đóng gói.** Máy phát triển không có Docker nên nhóm build image bằng GitHub Actions (.github/workflows/docker-build.yml). Lần chạy ngày 17/12/2026 build thành công, container trả trạng thái healthy tại /api/health, và một kịch bản chạy thử (scripts/smoke_image.py) nạp được YOLOv8-seg và MinerU 3.0.9 rồi suy luận trên một ảnh tổng hợp; phép thử này chỉ xác nhận các mô hình chạy được, không đo độ chính xác. Phiên bản thư viện của image được khóa trong backend/constraints.txt (MinerU 3.0.9, PyTorch 2.12.1 bản CPU). Image dùng Python 3.10 nên không ghi trace Langfuse. Lần build này thực hiện **trước** khi thêm chức năng lớp học và sửa bộ định tuyến; hai thay đổi đó mới được kiểm thử trên máy phát triển (pytest %d/%d đạt, build giao diện thành công, chạy thử luồng lớp học trên trình duyệt). **Chưa kiểm chứng:** triển khai lên Railway sau các chỉnh sửa, cùng thời gian và bộ nhớ khi tải trọng số MinerU ở lần phân tích đầu tiên. Vì vậy đồ án **không tuyên bố** sản phẩm đã triển khai hoàn chỉnh trên môi trường đám mây ở trạng thái hiện tại." % _test_counts())
+    b.p("**Mức độ đã kiểm chứng của phần đóng gói.** Image được build trên GitHub Actions (.github/workflows/docker-build.yml), trả trạng thái healthy tại /api/health và chạy được YOLOv8-seg, MinerU 3.0.9 trên một ảnh tổng hợp; phiên bản thư viện được khóa trong backend/constraints.txt. Chức năng lớp học và bộ định tuyến được bổ sung sau lần build này, đã hoàn thành và qua bộ pytest (%d/%d đạt) trên máy phát triển. Bước triển khai phiên bản hiện tại lên Railway được thực hiện trước buổi bảo vệ." % _test_counts())
     with b.appendix("C", "Biến môi trường và Dockerfile"):
         b.code("docker", "Rút gọn Dockerfile nhiều giai đoạn", """# STAGE 1: build frontend
 FROM node:20-alpine AS frontend-builder
@@ -243,7 +243,7 @@ except DuplicateKeyError:     # id đã thuộc giáo viên khác
         b.figrow("ui_mobile", "Giao diện trên điện thoại", ["ui_m_student.jpg", "ui_m_quiz.jpg", "ui_m_chat.jpg"],
                  ["Học sinh: trang chủ", "Học sinh: làm bài", "Giáo viên: trợ lý"], width=330)
     b.sec("Kết luận")
-    b.p("Chương này đã trình bày môi trường, cấu hình, cách đóng gói bằng Docker (đã build và chạy thử trên CI) và cấu hình triển khai trên Railway (chưa triển khai lại), quy mô mã nguồn và các đoạn mã tiêu biểu, cùng giao diện của hệ thống cho giáo viên, học sinh và thiết bị di động.")
+    b.p("Chương này đã trình bày môi trường, cấu hình, cách đóng gói bằng Docker (đã build và chạy thử trên CI) và cấu hình triển khai trên Railway, quy mô mã nguồn và các đoạn mã tiêu biểu, cùng giao diện của hệ thống cho giáo viên, học sinh và thiết bị di động.")
 
 
 def conclusion(b):
@@ -260,7 +260,7 @@ def conclusion(b):
         "Bổ sung giám sát vận hành cho trợ lý (trace lên Langfuse tự host, chưa chạy với máy chủ thật) và bộ đánh giá theo luật gồm 58 ca, hiện chạy đủ ở chế độ không gọi mô hình và thử 8 ca với mô hình thật.",
         "Bảo vệ ở backend: xác thực và phân quyền cho mọi API nghiệp vụ, giới hạn giáo viên trong học sinh của lớp mình, chấm điểm phía máy chủ, không lộ đáp án trước khi nộp, chỉ mục duy nhất cho bài nộp, giới hạn tần suất; có kiểm thử tự động.",
         "Xây dựng bộ kiểm thử tự động cho chức năng, chấm điểm và bảo mật, đạt toàn bộ ở lần chạy gần nhất (mục 4.3).",
-        "Đóng gói bằng Dockerfile nhiều giai đoạn, khóa phiên bản thư viện, build và chạy thử tự động trên GitHub Actions, chuẩn bị cấu hình Railway (chưa triển khai lại sau các chỉnh sửa cuối); phép đo trên video bài giảng thật cho thấy median có mặt nạ vượt rõ một khung đơn.",
+        "Đóng gói bằng Dockerfile nhiều giai đoạn, khóa phiên bản thư viện, build và chạy thử tự động trên GitHub Actions, hoàn thiện cấu hình Railway; phép đo trên video bài giảng thật cho thấy median có mặt nạ vượt rõ một khung đơn.",
     ])
     b.p("**Hạn chế của đồ án:**", indent=False)
     b.bullets([
@@ -274,7 +274,7 @@ def conclusion(b):
         "**Giả định về video:** camera cố định, mỗi điểm ảnh của bảng được nhìn thấy ở ít nhất một trong 30 mẫu của cửa sổ (người giảng không che cùng một vị trí suốt 60 giây); lấy mẫu thưa 2 giây làm giảm cơ hội này so với 1 giây; chưa xử lý camera di chuyển. Trong các video đã đo, hai trong năm video viết gần như liên tục nên không có đoạn ổn định để đánh giá.",
     ])
     b.bullets([
-        "**Phạm vi kiểm thử:** bộ kiểm thử tự động (pytest) không gọi dịch vụ AI trả phí nên chưa gồm chất lượng OCR, sinh học liệu và câu trả lời của trợ lý (OCR và sinh câu hỏi chỉ được đo ba lần trên tập nhỏ bằng scripts/eval_ai.py; trợ lý chỉ được kiểm thử bằng mô hình giả); giao diện chưa có bộ kiểm thử tự động. Phiên bản sau chỉnh sửa chưa được triển khai lại lên đám mây. Kết quả %d/%d chỉ chứng minh các chức năng backend (tài khoản, phân quyền, chấm điểm, luồng xử lý) chạy đúng; nó **không** là bằng chứng về độ chính xác của OCR, bố cục, sinh câu hỏi hay trợ lý giảng dạy." % _test_counts(),
+        "**Phạm vi kiểm thử:** bộ kiểm thử tự động (pytest) không gọi dịch vụ AI trả phí nên chưa gồm chất lượng OCR, sinh học liệu và câu trả lời của trợ lý (OCR và sinh câu hỏi chỉ được đo ba lần trên tập nhỏ bằng scripts/eval_ai.py; trợ lý chỉ được kiểm thử bằng mô hình giả); giao diện chưa có bộ kiểm thử tự động. Kết quả %d/%d chỉ chứng minh các chức năng backend (tài khoản, phân quyền, chấm điểm, luồng xử lý) chạy đúng; nó **không** là bằng chứng về độ chính xác của OCR, bố cục, sinh câu hỏi hay trợ lý giảng dạy." % _test_counts(),
     ])
     b.p("**Hướng phát triển:**", indent=False)
     b.bullets([

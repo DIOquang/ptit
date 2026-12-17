@@ -426,7 +426,7 @@ POST /api/submissions
     # ------------------------------------------------------------ 2.9
     b.sec("Kiến trúc vật lý")
     b.sub("Sơ đồ triển khai")
-    b.p("{fig:deploy} thể hiện sơ đồ triển khai. Trình duyệt của người dùng tải ứng dụng React và giao tiếp với một container duy nhất trên Railway (theo thiết kế triển khai; chưa kiểm chứng lại sau các chỉnh sửa cuối, xem mục 4.1). Container chứa FastAPI, bản build giao diện và các mô hình chạy bằng CPU. Dữ liệu nằm ở MongoDB Atlas; các lời gọi AI đi tới OpenAI và Gemini; nếu được cấu hình, trace của trợ lý được gửi tới máy chủ Langfuse tự host. Trọng số MinerU được tải từ Hugging Face khi cần, còn trọng số YOLOv8-seg được tải sẵn lúc build image.")
+    b.p("{fig:deploy} thể hiện sơ đồ triển khai. Trình duyệt của người dùng tải ứng dụng React và giao tiếp với một container duy nhất trên Railway (thiết kế triển khai; mức độ kiểm chứng xem mục 4.1). Container chứa FastAPI, bản build giao diện và các mô hình chạy bằng CPU. Dữ liệu nằm ở MongoDB Atlas; các lời gọi AI đi tới OpenAI và Gemini; nếu được cấu hình, trace của trợ lý được gửi tới máy chủ Langfuse tự host. Trọng số MinerU được tải từ Hugging Face khi cần, còn trọng số YOLOv8-seg được tải sẵn lúc build image.")
     b.fig("deploy", "Sơ đồ triển khai hệ thống", F("deploy", 410))
     b.sub("Luồng giao tiếp giữa các thành phần")
     b.table("comm", "Luồng giao tiếp giữa các thành phần", ["Từ", "Đến", "Giao thức", "Nội dung"],

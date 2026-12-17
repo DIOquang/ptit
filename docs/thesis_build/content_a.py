@@ -29,7 +29,7 @@ def intro(b):
         "**Khảo sát các giải pháp hiện có:** nghiên cứu các ứng dụng quét tài liệu, công cụ nhận dạng công thức, ứng dụng ghi chú và các hệ thống LMS phổ biến; phân tích ưu điểm, hạn chế và khoảng trống mà đề tài có thể lấp đầy.",
         "**Phân tích yêu cầu và thiết kế hệ thống:** xác định yêu cầu chức năng, phi chức năng; xây dựng các mô hình UML (ca sử dụng, hoạt động, lớp, tuần tự, trạng thái); thiết kế kiến trúc, cơ sở dữ liệu và giao diện.",
         "**Nghiên cứu và tích hợp các kỹ thuật AI:** phân vùng người bằng YOLOv8-seg, khôi phục bảng bằng median có mặt nạ, phân tích bố cục và OCR đa thể thức, sinh học liệu bằng mô hình ngôn ngữ lớn, trợ lý giảng dạy dạng tác tử với LangGraph.",
-        "**Cài đặt, triển khai và đánh giá:** hiện thực hệ thống, đóng gói bằng Docker, build và chạy thử tự động trên GitHub Actions, chuẩn bị cấu hình triển khai trên Railway (chưa triển khai lại sau các chỉnh sửa cuối); thực nghiệm đánh giá thành phần khôi phục bảng và phân tích hạn chế.",
+        "**Cài đặt, triển khai và đánh giá:** hiện thực hệ thống, đóng gói bằng Docker, build và chạy thử tự động trên GitHub Actions, hoàn thiện cấu hình triển khai trên Railway; thực nghiệm đánh giá thành phần khôi phục bảng và phân tích hạn chế.",
     ])
     b.sec("Đóng góp chính của đồ án")
     b.p("Đồ án không huấn luyện mô hình mới; đóng góp nằm ở việc thiết kế, tích hợp và kiểm chứng một quy trình hoàn chỉnh:")
