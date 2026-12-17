@@ -1,9 +1,9 @@
 import { useEffect, useState, useRef } from 'react';
+import { MathText } from '../lib/mathText';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { assignmentApi, submissionApi } from '../services/api';
 import type { Assignment, QuizQuestion, QuizAnswer } from '../types';
-import { BlockMath, InlineMath } from 'react-katex';
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from 'motion/react';
 import Confetti from 'react-confetti';
 import {
@@ -12,19 +12,6 @@ import {
   Send, Sparkles, BarChart3, RotateCcw
 } from 'lucide-react';
 
-function MathText({ text, className }: { text: string, className?: string }) {
-  if (!text) return null;
-  const parts = text.split(/(\$\$.*?\$\$|\$.*?\$)/g);
-  return (
-    <span key={text} className={className}>
-      {parts.map((part, index) => {
-        if (part.startsWith('$$') && part.endsWith('$$')) return <BlockMath key={`bm-${index}`}>{part.slice(2, -2)}</BlockMath>;
-        if (part.startsWith('$') && part.endsWith('$')) return <InlineMath key={`im-${index}`}>{part.slice(1, -1)}</InlineMath>;
-        return <span key={`txt-${index}`}>{part}</span>;
-      })}
-    </span>
-  );
-}
 
 export default function AssignmentView() {
   const { id } = useParams<{ id: string }>();
@@ -600,7 +587,7 @@ export default function AssignmentView() {
                           <XCircle size={18} className="text-red-600 shrink-0 mt-0.5" />
                         )}
                         <div>
-                          <span className="font-semibold">{q.question}</span>
+                          <span className="font-semibold"><MathText text={q.question} /></span>
                           {!ans?.isCorrect && (
                             <p className="text-xs text-red-600 mt-1">
                               Correct answer: {q.options.find((o) => o.key === q.correctKey)?.text}

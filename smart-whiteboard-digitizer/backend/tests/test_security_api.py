@@ -53,13 +53,14 @@ def test_anonymous_is_rejected(world, method, url):
 
 @pytest.mark.case('BM02', 'Học sinh gọi API dành cho giáo viên',
                   '403')
-@pytest.mark.parametrize("method,url", [p for p in PROTECTED if "agent/c" not in p[1]])
+@pytest.mark.parametrize("method,url", PROTECTED)
 def test_student_cannot_use_teacher_apis(world, method, url):
     r = world["c"].request(method, url, headers=world["s1"], json={})
     assert r.status_code in (403, 422), (url, r.status_code)
     if r.status_code == 422:  # lỗi dữ liệu vào: gửi dữ liệu hợp lệ phải ra 403
         bodies = {"/api/boards": {"id": "zz"}, "/api/boards/b1/category": {"category": "math"},
-                  "/api/mineru/analyze": {"images": [PNG]}, "/api/generate-pdf": {"contentBlocks": []}}
+                  "/api/mineru/analyze": {"images": [PNG]}, "/api/generate-pdf": {"contentBlocks": []},
+                  "/api/agent/clear": {"session_id": "x"}}
         kwargs = {"files": {"file": ("a.mp4", b"x")}} if "video" in url else {"json": bodies[url]}
         assert world["c"].request(method, url, headers=world["s1"], **kwargs).status_code == 403
 
@@ -156,9 +157,9 @@ def test_migration_and_index_upgrade(mongo_uri, app_client):
     asyncio.run(run())
 
 
-@pytest.mark.case('BM08', 'Công cụ chatbot gọi bởi học sinh, người không sở hữu',
-                  'Không lộ đáp án; không thấy bảng ngoài quyền')
-def test_chatbot_tools_are_scoped_and_hide_answers(world, mongo_uri):
+@pytest.mark.case('BM08', 'Công cụ chatbot gọi bởi học sinh, giáo viên không sở hữu, người chưa đăng nhập',
+                  'Học sinh và người lạ bị từ chối; giáo viên khác không thấy bảng')
+def test_chatbot_tools_are_teacher_only_and_scoped(world, mongo_uri):
     from motor.motor_asyncio import AsyncIOMotorClient
 
     from agent import tools
@@ -166,18 +167,20 @@ def test_chatbot_tools_are_scoped_and_hide_answers(world, mongo_uri):
 
     async def run():
         real = tools._db
-        tools.init_tools_db(AsyncIOMotorClient(mongo_uri)["bv_test"])
+        db = AsyncIOMotorClient(mongo_uri)["bv_test"]
+        tools.init_tools_db(db)
+        owner = (await db["boards"].find_one({"_id": "b1"}))["owner_id"]
         call = lambda t, **kw: t.ainvoke(kw)
         try:
+            set_current_user({"user_id": owner, "role": "teacher"})
+            assert "F = m.a" in await call(tools.get_whiteboard_details, board_id="b1")
             set_current_user({"user_id": "nobody", "role": "teacher"})
-            assert "not found" in await call(tools.get_whiteboard_details, whiteboard_id="b1")
+            assert "Không tìm thấy" in await call(tools.get_whiteboard_details, board_id="b1")
             set_current_user({"user_id": world["s1_id"], "role": "student"})
-            detail = await call(tools.get_whiteboard_details, whiteboard_id="b1")
-            assert "F = m.a" in detail and "Correct Answer" not in detail and "m/a" not in detail
-            quiz = await call(tools.generate_quiz, category="other", num_questions=3)
-            assert "Correct Answer" not in quiz
+            assert "Chỉ giáo viên" in await call(tools.get_whiteboard_details, board_id="b1")
+            assert "Chỉ giáo viên" in await call(tools.find_boards, query="newton")
             set_current_user(None)
-            assert "F = m.a" not in await call(tools.get_whiteboard_details, whiteboard_id="b1")
+            assert "F = m.a" not in await call(tools.get_whiteboard_details, board_id="b1")
         finally:
             tools._db = real
 

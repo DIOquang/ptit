@@ -72,12 +72,12 @@ class DotLines(Flowable):
 
 
 KEYWORDS = ("số hóa bảng trắng; YOLOv8-seg; median có mặt nạ; nhận dạng ký tự quang học; "
-            "hệ thống quản lý học tập; truy xuất tăng cường sinh (RAG); FastAPI; kiểm soát truy cập")
+            "hệ thống quản lý học tập; trợ lý giảng dạy; tác tử gọi công cụ (LangGraph); FastAPI; kiểm soát truy cập")
 
 ABSTRACT = [
     "Nội dung giảng dạy viết trên bảng trắng thường chỉ được lưu lại bằng ảnh chụp rời rạc, khó tìm kiếm và tái sử dụng, nhất là khi người giảng che khuất một phần bảng trong video. Đồ án xây dựng BoardVision, hệ thống web số hóa nội dung bảng và đưa nội dung đó vào một nền tảng quản lý học tập cho giáo viên và học sinh.",
-    "Với video, hệ thống phân vùng người bằng YOLOv8-seg và khôi phục bảng bằng median có mặt nạ trên từng cửa sổ 60 giây (cứ 2 giây lấy một mẫu, 30 mẫu mỗi cửa sổ). Với ảnh, hệ thống phân tích bố cục, nhận dạng chữ viết tay tiếng Việt, công thức và bảng, có bước giáo viên rà soát. Từ nội dung đã số hóa, mô hình ngôn ngữ lớn sinh flashcard, câu hỏi trắc nghiệm, nhận xét và trả lời câu hỏi theo cơ chế RAG. Backend FastAPI và MongoDB kiểm tra vai trò, quyền sở hữu và chấm điểm phía server.",
-    "Mô phỏng (không dùng kết quả phân vùng thật của YOLOv8-seg) cho thấy nội dung viết ở nửa sau cửa sổ chưa xuất hiện cho đến cửa sổ sau và nội dung xóa ở nửa sau vẫn còn trong ảnh. Bộ kiểm thử tự động xác nhận các chức năng quản lý học tập, chấm điểm và phân quyền, không phải độ chính xác của mô hình AI. Trên 5 đoạn của 3 video bài giảng thật, median có mặt nạ cho F1 nét mực cao hơn một khung đơn rõ rệt và lấy mẫu 2 giây gần như ngang lấy mẫu 1 giây; median được giữ vì ít nhạy với lỗi mặt nạ chứ không vì chính xác hơn trung bình có mặt nạ khi mặt nạ tốt. Nhóm chưa build lại Docker và triển khai lại sau các chỉnh sửa cuối. Thử nghiệm trên 20 mục chữ và công thức cho thấy nhận dạng chữ viết tay tiếng Việt còn yếu (1–2/11 dòng chữ khớp hoàn toàn tùy lần chạy), câu hỏi AI sinh từ nội dung đã rà soát lý tưởng đạt 18/45 câu ở bản đầu và 27/30 câu sau khi thêm bước kiểm và siết bám nội dung bảng (đã tinh chỉnh trên chính tập đo); chatbot chưa được đánh giá.",
+    "Với video, hệ thống phân vùng người bằng YOLOv8-seg và khôi phục bảng bằng median có mặt nạ trên từng cửa sổ 60 giây (cứ 2 giây lấy một mẫu, 30 mẫu mỗi cửa sổ). Với ảnh, hệ thống phân tích bố cục, nhận dạng chữ viết tay tiếng Việt, công thức và bảng, có bước giáo viên rà soát. Từ nội dung đã số hóa, mô hình ngôn ngữ lớn sinh flashcard, câu hỏi trắc nghiệm và nhận xét. Giáo viên có thêm trợ lý dạng chatbot, xây dựng bằng LangGraph, để tìm bảng, soạn đề, giao bài (chỉ ghi sau khi giáo viên duyệt), xem thống kê và quản lý học sinh. Backend FastAPI và MongoDB kiểm tra vai trò, quyền sở hữu và chấm điểm phía server.",
+    "Mô phỏng (không dùng kết quả phân vùng thật của YOLOv8-seg) cho thấy nội dung viết ở nửa sau cửa sổ chưa xuất hiện cho đến cửa sổ sau và nội dung xóa ở nửa sau vẫn còn trong ảnh. Bộ kiểm thử tự động xác nhận các chức năng quản lý học tập, chấm điểm và phân quyền, không phải độ chính xác của mô hình AI. Trên 5 đoạn của 3 video bài giảng thật, median có mặt nạ cho F1 nét mực cao hơn một khung đơn rõ rệt và lấy mẫu 2 giây gần như ngang lấy mẫu 1 giây; median được giữ vì ít nhạy với lỗi mặt nạ chứ không vì chính xác hơn trung bình có mặt nạ khi mặt nạ tốt. Nhóm chưa build lại Docker và triển khai lại sau các chỉnh sửa cuối. Thử nghiệm trên 20 mục chữ và công thức cho thấy nhận dạng chữ viết tay tiếng Việt còn yếu (1–2/11 dòng chữ khớp hoàn toàn tùy lần chạy), câu hỏi AI sinh từ nội dung đã rà soát lý tưởng đạt 18/45 câu ở bản đầu và 27/30 câu sau khi thêm bước kiểm và siết bám nội dung bảng (đã tinh chỉnh trên chính tập đo); trợ lý giảng dạy mới được kiểm thử bằng mô hình giả, chưa được đánh giá với mô hình thật.",
 ]
 
 # Phân công theo mảng do nhóm xác nhận; cột thứ hai là tuần (hoặc giai đoạn hoàn thiện).
@@ -90,7 +90,8 @@ ASSIGNMENTS = [
                          (4, "Chuyển dữ liệu từ IndexedDB lên MongoDB Atlas"),
                          (5, "Quy trình trích xuất khung bảng từ video (YOLOv8-seg)"),
                          (5, "Chuyển xuất PDF từ client sang backend (ReportLab) và sửa lỗi hiển thị bảng"),
-                         ("Hoàn thiện", "Bảo mật và kiểm thử tự động phía backend")]),
+                         ("Hoàn thiện", "Bảo mật và kiểm thử tự động phía backend"),
+                         ("Hoàn thiện", "Xây dựng lại chatbot thành trợ lý giảng dạy (LangGraph), trang quản lý học sinh")]),
     ("Bùi Quang Huy", [(1, "Khởi tạo dự án React/TypeScript, cấu hình Git và hooks"),
                        (2, "Thiết kế UI/UX trang Dashboard"),
                        (3, "Giao diện tải ảnh và hiển thị hộp bao vùng nội dung"),
@@ -162,21 +163,35 @@ def front_matter(b, st, prev):
     flows += [PageBreak(), SetHeader(st, "MỤC LỤC", plain=True), Entry(st, "toc", 0, "", "Mục lục"),
               Paragraph("MỤC LỤC", ST["title0"])]
     if prev:
+        # Mục lục chỉ liệt kê chương và mục (bỏ tiểu mục) để gọn.
         for lvl, num, text, lab in prev.toc:
-            flows.append(TocLine(lvl, num, text, lab))
+            if lvl < 2:
+                flows.append(TocLine(lvl, num, text, lab))
     # ---------------- Danh sách hình
     flows += [PageBreak(), SetHeader(st, "DANH SÁCH HÌNH VẼ", plain=True), Entry(st, "toc", 0, "", "Danh sách hình vẽ"),
               Paragraph("DANH SÁCH HÌNH VẼ", ST["title0"])]
     if prev:
+        # Chỉ liệt kê phần chính; hình và bảng ở phụ lục đánh số theo chữ cái (A.1, B.2, ...).
         for num, text, lab in prev.lof:
-            flows.append(TocLine(1, num, text, lab, num_w=36))
+            if num[0].isdigit():
+                flows.append(TocLine(1, num, text, lab, num_w=36))
     # ---------------- Danh sách bảng (đánh lại số trang kiểu Ả Rập từ đây, như mẫu)
     flows += [PageBreak(), SetNumbering(st, "arabic", header="DANH SÁCH BẢNG BIỂU", plain=True),
               Entry(st, "toc", 0, "", "Danh sách bảng biểu"), Paragraph("DANH SÁCH BẢNG BIỂU", ST["title0"])]
     if prev:
+        # Chỉ liệt kê phần chính; hình và bảng ở phụ lục đánh số theo chữ cái (A.1, B.2, ...).
         for num, text, lab in prev.lot:
-            flows.append(TocLine(1, num, text, lab, num_w=36))
+            if num[0].isdigit():
+                flows.append(TocLine(1, num, text, lab, num_w=36))
     b.raw(*flows)
+
+
+APPENDICES = {
+    "A": "Chi tiết thực nghiệm",
+    "B": "Kiểm thử",
+    "C": "Cài đặt và mã nguồn tiêu biểu",
+    "D": "Giao diện hệ thống",
+}
 
 
 def references(b, cite_keys):
@@ -195,6 +210,7 @@ def content(b, st, prev):
     ch4(b)
     conclusion(b)
     references(b, None)
+    b.emit_appendices(APPENDICES)
 
 
 def run(out_path):
@@ -232,5 +248,5 @@ def run(out_path):
 
 
 if __name__ == "__main__":
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "Do_an_tot_nghiep_Smart_Whiteboard_Digitizer_v3.pdf")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "Do_an_tot_nghiep_Smart_Whiteboard_Digitizer_v5.pdf")
     print(run(os.path.abspath(out)))

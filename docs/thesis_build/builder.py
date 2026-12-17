@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import contextlib
 import re
 import evidence
 import os
@@ -63,6 +64,42 @@ class Builder:
         self.ch = 0
         self.sec_n = self.sub_n = self.fig_n = self.tab_n = self.eq_n = self.code_n = 0
         self.unnumbered = False
+        self.appx = {}
+
+    # ------------------------------------------------ phụ lục
+    _COUNTERS = ("sec_n", "sub_n", "fig_n", "tab_n", "eq_n", "code_n")
+
+    @contextlib.contextmanager
+    def appendix(self, key, topic=None):
+        """
+        Nội dung tạo trong khối này được gom vào phụ lục `key` (đánh số A.1, A.2, ...) và in sau
+        tài liệu tham khảo bằng emit_appendices(). `topic` là tiêu đề mục trong phụ lục.
+        """
+        box = self.appx.setdefault(key, {"story": [], "topics": [], "counters": dict.fromkeys(self._COUNTERS, 0)})
+        saved = (self.story, self.ch, self.unnumbered, {n: getattr(self, n) for n in self._COUNTERS})
+        self.story, self.ch, self.unnumbered = box["story"], key, False
+        for name, value in box["counters"].items():
+            setattr(self, name, value)
+        try:
+            if topic and topic not in box["topics"]:
+                box["topics"].append(topic)
+                self.sec(topic)
+            yield
+        finally:
+            box["counters"] = {n: getattr(self, n) for n in self._COUNTERS}
+            self.story, self.ch, self.unnumbered = saved[:3]
+            for name, value in saved[3].items():
+                setattr(self, name, value)
+
+    def emit_appendices(self, titles):
+        assert set(self.appx) <= set(titles), set(self.appx) - set(titles)
+        for key, title in titles.items():
+            if key not in self.appx:
+                continue
+            self._add(PageBreak(), SetHeader(self.state, "Phụ lục %s" % key, plain=True),
+                      Entry(self.state, "toc", 0, "", "Phụ lục %s. %s" % (key, title)),
+                      Paragraph("PHỤ LỤC %s: %s" % (key, fmt(title.upper(), False)), ST["chapter"]))
+            self._add(*self.appx[key]["story"])
 
     # ------------------------------------------------ text helpers
     def rt(self, text, regular=True):
@@ -111,13 +148,13 @@ class Builder:
             return
         self.sec_n += 1
         self.sub_n = 0
-        num = "%d.%d" % (self.ch, self.sec_n)
+        num = "%s.%d" % (self.ch, self.sec_n)
         self._add(Entry(self.state, "toc", 1, num, title),
                   Paragraph("%s&nbsp;&nbsp;&nbsp;&nbsp;%s" % (num, fmt(title, False)), ST["sec"]))
 
     def sub(self, title):
         self.sub_n += 1
-        num = "%d.%d.%d" % (self.ch, self.sec_n, self.sub_n)
+        num = "%s.%d.%d" % (self.ch, self.sec_n, self.sub_n)
         self._add(Entry(self.state, "toc", 2, num, title),
                   Paragraph("%s&nbsp;&nbsp;&nbsp;%s" % (num, fmt(title, False)), ST["sub"]))
 
@@ -155,7 +192,7 @@ class Builder:
 
     def table(self, label, caption, header, rows, widths=None, align=None, fs=None, keep=True):
         self.tab_n += 1
-        num = "%d.%d" % (self.ch, self.tab_n)
+        num = "%s.%d" % (self.ch, self.tab_n)
         self._reg("tab:" + label, num)
         if self.collect:
             return
@@ -194,7 +231,7 @@ class Builder:
     def spec(self, label, caption, rows):
         """Bảng đặc tả use case: cột trái in đậm."""
         self.tab_n += 1
-        num = "%d.%d" % (self.ch, self.tab_n)
+        num = "%s.%d" % (self.ch, self.tab_n)
         self._reg("tab:" + label, num)
         if self.collect:
             return
@@ -217,7 +254,7 @@ class Builder:
 
     def fig(self, label, caption, content, width=None):
         self.fig_n += 1
-        num = "%d.%d" % (self.ch, self.fig_n)
+        num = "%s.%d" % (self.ch, self.fig_n)
         self._reg("fig:" + label, num)
         if self.collect:
             return
@@ -233,7 +270,7 @@ class Builder:
     def figrow(self, label, caption, paths, subcaps, width=None):
         """Nhiều ảnh cạnh nhau (mỗi ảnh có chú thích nhỏ)."""
         self.fig_n += 1
-        num = "%d.%d" % (self.ch, self.fig_n)
+        num = "%s.%d" % (self.ch, self.fig_n)
         self._reg("fig:" + label, num)
         if self.collect:
             return
@@ -257,7 +294,7 @@ class Builder:
 
     def eq(self, label, text):
         self.eq_n += 1
-        num = "%d.%d" % (self.ch, self.eq_n)
+        num = "%s.%d" % (self.ch, self.eq_n)
         self._reg("eq:" + label, num)
         if self.collect:
             return
@@ -265,7 +302,7 @@ class Builder:
 
     def code(self, label, caption, code):
         self.code_n += 1
-        num = "%d.%d" % (self.ch, self.code_n)
+        num = "%s.%d" % (self.ch, self.code_n)
         self._reg("code:" + label, num)
         if self.collect:
             return

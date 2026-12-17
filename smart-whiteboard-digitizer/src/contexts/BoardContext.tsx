@@ -108,6 +108,21 @@ export function BoardProvider({ children }: { children: React.ReactNode }) {
     }
   }, [isAuthenticated, user, hasLoaded, fetchBoards]);
 
+  // Chatbot vừa thêm Quiz/Flashcard vào một bảng ở phía server.
+  useEffect(() => {
+    const refresh = async (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      try {
+        const { quiz_questions, flashcards } = await boardApi.getBoardDetail(id);
+        setBoards(prev => prev.map(b => b.id === id ? { ...b, quiz_questions, flashcards } : b));
+      } catch (err) {
+        console.error('Failed to refresh board study set:', err);
+      }
+    };
+    window.addEventListener('board-study-set-changed', refresh);
+    return () => window.removeEventListener('board-study-set-changed', refresh);
+  }, []);
+
   const addBoard = async (board: DigitizedBoard) => {
     // Thêm vào danh sách ngay để updateBoard (kết quả phân tích) luôn tìm thấy bảng,
     // rồi mới lưu lên server; nếu lưu lỗi thì gỡ bảng ra.

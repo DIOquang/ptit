@@ -4,6 +4,7 @@ import type {
   Assignment,
   LeaderboardEntry,
   StudentInfo,
+  StudentDetail,
   GradedSubmission,
 } from "../types";
 import { authFetch } from "../lib/http";
@@ -301,4 +302,19 @@ export const studentApi = {
     setCache("students", data);
     return data;
   },
+
+  async detail(id: string): Promise<StudentDetail> {
+    const res = await authFetch(`${API_BASE_URL}/students/${encodeURIComponent(id)}`, {
+      headers: getAuthHeaders(),
+    });
+    if (!res.ok) throw new Error("Failed to fetch student");
+    return res.json();
+  },
 };
+
+/** Địa chỉ Langfuse; null khi người dùng không phải quản trị viên hoặc chưa bật observability. */
+export async function getObservabilityUrl(): Promise<string | null> {
+  const response = await authFetch(`${API_BASE_URL}/agent/observability`);
+  if (!response.ok) return null;
+  return (await response.json()).url ?? null;
+}

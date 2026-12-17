@@ -11,6 +11,7 @@ from typing import List, Dict, Any, Optional
 from bson import ObjectId
 from pymongo.errors import DuplicateKeyError
 from auth import get_current_user, require_role
+from student_service import student_detail as load_student_detail
 from grading import grade, normalize_questions
 from security import check_rate
 
@@ -257,5 +258,15 @@ async def list_students(current_user: dict = Depends(require_role("teacher"))):
             "email": doc["email"],
             "full_name": doc["full_name"],
             "avatar_color": doc.get("avatar_color", "#0068FF"),
+            "classroom": doc.get("classroom"),
         })
     return students
+
+
+@router.get("/api/students/{student_id}")
+async def student_detail(student_id: str, current_user: dict = Depends(require_role("teacher"))):
+    """Hồ sơ một học sinh và kết quả các bài do CHÍNH giáo viên này giao."""
+    detail = await load_student_detail(db, current_user["user_id"], student_id)
+    if not detail:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return detail

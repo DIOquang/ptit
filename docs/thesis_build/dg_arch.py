@@ -62,10 +62,10 @@ def arch_layers(c, dw, dh):
          ["AuthContext", "BoardContext", "api.ts\n(cache 5 phút)", "videoProcessor.ts\n(SSE)", "gemini.ts\n(LLM client)"]),
         ("Tầng API & nghiệp vụ (FastAPI)", "Routers · JWT/RBAC · quyền sở hữu · hạn mức", FILL_B,
          ["auth_routes", "lecture_routes\nassignment_routes", "submission_\nroutes", "agent_routes", "main.py\nboards · video · OCR · PDF"]),
-        ("Tầng AI & xử lý (AI Services)", "YOLOv8-seg · MinerU · ReportLab · LangChain", FILL_D,
-         ["video_service\nYOLOv8 + median", "mineru_service\nlayout · OCR", "pdf_generator\nReportLab", "agent/\ntools · prompts", "embeddings\n1536 chiều"]),
+        ("Tầng AI & xử lý (AI Services)", "YOLOv8-seg · MinerU · ReportLab · LangGraph", FILL_D,
+         ["video_service\nYOLOv8 + median", "mineru_service\nlayout · OCR", "pdf_generator\nReportLab", "agent/\nLangGraph · tools", "guardrails\nrubric · stats"]),
         ("Tầng dữ liệu & dịch vụ ngoài", "MongoDB Atlas · OpenAI API · Gemini API", FILL_C,
-         ["MongoDB Atlas\n(Motor)", "Atlas Vector\nSearch", "OpenAI\nGPT-4o", "OpenAI\nEmbeddings", "Gemini\n(OCR dự phòng)"]),
+         ["MongoDB Atlas\n(Motor)", "OpenAI\nGPT-4o", "OpenAI\ngpt-4o-mini", "Gemini\n(OCR dự phòng)"]),
     ]
     lh, gap = 64, 8
     y = dh - 6
@@ -92,11 +92,11 @@ def arch_layers(c, dw, dh):
 @dim("pkg_frontend", 460, 300)
 def pkg_frontend(c, dw, dh):
     txt(c, 12, dh - 12, "smart-whiteboard-digitizer / src", fs=8.4, font=FB, anchor="l")
-    pkg(c, 10, 168, 200, 100, "pages", ["LoginPage · RegisterPage", "TeacherDashboard · StudentDashboard", "CreateLecture · CreateAssignment", "TeacherAssignmentsList", "AssignmentView · LeaderboardPage"], fill=FILL_UC)
-    pkg(c, 250, 168, 200, 100, "components", ["Layout · Navbar · Footer", "ProtectedRoute", "ChatBot · VideoUploader", "HeroHeader · SubjectCategories", "AutoFitBox · Balloons · ui/"], fill=FILL_A)
+    pkg(c, 10, 168, 200, 100, "pages", ["LoginPage · RegisterPage", "TeacherDashboard · StudentDashboard", "CreateLecture · CreateAssignment", "TeacherAssignmentsList · StudentsPage", "AssignmentView · LeaderboardPage"], fill=FILL_UC)
+    pkg(c, 250, 168, 200, 100, "components", ["Layout · Navbar · Footer", "ProtectedRoute", "ChatBot · ChatChart · VideoUploader", "HeroHeader · SubjectCategories", "AutoFitBox · Balloons · ui/"], fill=FILL_A)
     pkg(c, 10, 70, 130, 70, "contexts", ["AuthContext", "BoardContext"], fill=FILL_B)
     pkg(c, 165, 70, 130, 70, "services", ["api.ts (5 nhóm API)"], fill=FILL_B)
-    pkg(c, 320, 70, 130, 70, "lib", ["http.ts (authFetch)", "gemini.ts", "videoProcessor.ts", "utils.ts (cn)"], fill=FILL_D)
+    pkg(c, 320, 70, 130, 70, "lib", ["http.ts · gemini.ts", "videoProcessor.ts", "chatMarkdown · mathText", "utils.ts (cn)"], fill=FILL_D)
     pkg(c, 10, 8, 130, 38, "types.ts", ["Data contracts"], fill=FILL_G)
     pkg(c, 165, 8, 130, 38, "App.tsx", ["Workspace số hóa"], fill=FILL_G)
     pkg(c, 320, 8, 130, 38, "main.tsx", ["Router + Provider"], fill=FILL_G)
@@ -117,9 +117,9 @@ def pkg_backend(c, dw, dh):
     txt(c, 12, dh - 12, "smart-whiteboard-digitizer / backend", fs=8.4, font=FB, anchor="l")
     pkg(c, 10, 170, 135, 100, "main.py", ["FastAPI app + lifespan", "Board CRUD", "/api/video/process", "/api/mineru/analyze", "/api/generate-pdf", "/api/openai/* (proxy)"], fill=FILL_G)
     pkg(c, 165, 170, 135, 100, "routes", ["auth_routes", "lecture_routes", "assignment_routes", "submission_routes", "agent_routes"], fill=FILL_B)
-    pkg(c, 320, 170, 130, 100, "agent", ["config · prompts", "embeddings", "tools (3 công cụ)", "agent (LangChain)"], fill=FILL_D)
+    pkg(c, 320, 170, 130, 100, "agent", ["graph · agent · prompts", "tools · guardrails", "quiz_rubric · stats", "board_compare · sync", "sessions"], fill=FILL_D)
     pkg(c, 10, 66, 135, 70, "services", ["video_service · temporal", "mineru_service", "pdf_generator"], fill=FILL_UC)
-    pkg(c, 165, 66, 135, 70, "bảo mật & nghiệp vụ", ["auth: bcrypt · JWT", "security: quyền, hạn mức", "grading · db_setup"], fill=FILL_A)
+    pkg(c, 165, 66, 135, 70, "bảo mật & nghiệp vụ", ["auth · security", "grading · db_setup", "assignment_service", "student_service"], fill=FILL_A)
     pkg(c, 320, 66, 130, 70, "scripts", ["seed_users.py", "migrate_security.py", "eval_videos · eval_ai"], fill=FILL_G)
     pkg(c, 10, 6, 440, 34, "Hạ tầng", ["MongoDB Atlas (Motor)  ·  OpenAI API  ·  Gemini API  ·  trọng số YOLOv8 / MinerU"], fill=FILL_C)
     dd = (3, 2)
@@ -146,10 +146,10 @@ def deploy(c, dw, dh):
     node3d(c, 330, 20, 120, 76, "MongoDB Atlas", "cloud", fill=FILL_C)
     txt(c, 390, 52, "users · boards · lectures", fs=6.8)
     txt(c, 390, 41, "assignments · submissions · attempts", fs=6.2)
-    txt(c, 390, 30, "Vector Search index", fs=6.8)
+    txt(c, 390, 30, "agent_sessions · agent_drafts", fs=6.2)
     node3d(c, 170, 20, 120, 76, "OpenAI API", "cloud", fill=FILL_D)
-    txt(c, 230, 52, "gpt-4o, gpt-4o-mini", fs=6.8)
-    txt(c, 230, 41, "text-embedding-3-small", fs=6.8)
+    txt(c, 230, 52, "gpt-4o (trợ lý)", fs=6.8)
+    txt(c, 230, 41, "gpt-4o-mini (OCR, học liệu)", fs=6.8)
     node3d(c, 8, 20, 120, 76, "Google Gemini API", "cloud", fill=FILL_A)
     txt(c, 68, 48, "OCR dự phòng", fs=6.8)
     txt(c, 68, 37, "(xoay vòng API key)", fs=6.8)
@@ -168,7 +168,7 @@ def deploy(c, dw, dh):
 
 
 # ================================================================ CSDL
-@dim("erd", 460, 436)
+@dim("erd", 460, 458)
 def erd(c, dw, dh):
     W = 136
     X = [4, 162, 320]
@@ -176,13 +176,15 @@ def erd(c, dw, dh):
     b = {}
     st = "collection"
     hf = C("#DDEEDD")
-    b["users"] = classbox(c, X[0], top, W, "users", ["_id: ObjectId", "email: string (unique)", "password_hash: string", "full_name: string", "role: teacher | student", "avatar_color: string", "created_at: datetime"], stereotype=st, head_fill=hf)
+    b["users"] = classbox(c, X[0], top, W, "users", ["_id: ObjectId", "email: string (unique)", "password_hash: string", "full_name: string", "role: teacher | student", "classroom: string", "avatar_color: string", "created_at: datetime"], stereotype=st, head_fill=hf)
     b["lectures"] = classbox(c, X[1], top, W, "lectures", ["_id: ObjectId", "teacher_id: string (index)", "title: string", "description: string", "board_ids: string[]", "video_url: string", "created_at: datetime"], stereotype=st, head_fill=hf)
-    b["boards"] = classbox(c, X[2], top, W, "boards", ["_id / id: string", "owner_id: string (index)", "timestamp: number (index)", "title, summary, text", "math: string[]", "diagrams: object[]", "contentBlocks: object[]", "status, category", "aspectRatio, layoutText", "originalImage, pdfData", "embedding: float[1536]"], stereotype=st, head_fill=hf)
+    b["boards"] = classbox(c, X[2], top, W, "boards", ["_id / id: string", "owner_id: string (index)", "timestamp: number (index)", "title, summary, text", "math: string[]", "diagrams: object[]", "contentBlocks: object[]", "status, category", "aspectRatio, layoutText", "originalImage, pdfData", "flashcards, quiz_questions"], stereotype=st, head_fill=hf)
     r2 = top - 160
     b["subs"] = classbox(c, X[1], r2, W, "submissions", ["_id: ObjectId", "assignment_id: string", "student_id: string", "answers: object[]", "score: float", "total_questions: int", "time_spent_sec: int", "strengths, improvements", "submitted_at: datetime"], stereotype=st, head_fill=hf)
     b["attempts"] = classbox(c, X[1], r2 - 172, W, "attempts", ["assignment_id: string", "student_id: string", "started_at: datetime"], stereotype=st, head_fill=hf)
     b["assign"] = classbox(c, X[2], r2, W, "assignments", ["_id: ObjectId", "teacher_id (index)", "board_id: string", "title: string", "quiz_questions: object[]", "flashcards: object[]", "assigned_to: string[] (index)", "due_date, created_at"], stereotype=st, head_fill=hf)
+    classbox(c, X[0], r2 - 172, W, "agent_sessions", ["user_id: string", "session_id: string", "title: string", "messages: object[]", "last_intent: string", "updated_at: datetime"], stereotype=st, head_fill=hf)
+    classbox(c, X[2], r2 - 172, W, "agent_drafts", ["teacher_id: string", "board_id: string", "questions: object[]", "status: string", "assignment_id: string"], stereotype=st, head_fill=hf)
     ux, uy, uw, uh = b["users"]
     lx, ly, lw, lh = b["lectures"]
     bx, by, bw, bh = b["boards"]
@@ -251,33 +253,62 @@ def pipe_ocr(c, dw, dh):
     arrow(c, [(fb["cx"], fb["b"]), (fb["cx"], e["cy"]), (e["l"], e["cy"])], head="filled")
     f = flow_box(c, 80, 20, 120, 28, "PDF (ReportLab)", FILL_A)
     g = flow_box(c, 230, 20, 120, 28, "Flashcard / Quiz (LLM)", FILL_A)
-    h = flow_box(c, 380, 20, 120, 28, "MongoDB + embedding", FILL_A)
+    h = flow_box(c, 380, 20, 120, 28, "MongoDB Atlas", FILL_A)
     for t in (f, g, h):
         arrow(c, [(e["cx"], e["b"]), (e["cx"], 40), (t["cx"], 40), (t["cx"], t["t"])], head="filled")
 
 
-@dim("pipe_rag", 460, 262)
-def pipe_rag(c, dw, dh):
-    txt(c, 12, dh - 14, "Giai đoạn 1: lập chỉ mục (khi lưu bảng)", fs=8, font=FB, anchor="l")
-    a = flow_box(c, 62, 206, 92, 40, "Lưu bảng\nPOST /api/boards", FILL_A)
-    b = flow_box(c, 171, 206, 92, 40, "create_embedding_\ntext()", FILL_UC)
-    cc = flow_box(c, 280, 206, 92, 40, "text-embedding-\n3-small (1536)", FILL_D)
-    d = flow_box(c, 392, 206, 108, 40, "boards.embedding\n+ vector_index", FILL_C)
-    for p, q in [(a, b), (b, cc), (cc, d)]:
+@dim("pipe_agent", 460, 300)
+def pipe_agent(c, dw, dh):
+    top = flow_box(c, 80, 270, 110, 34, "Tin nhắn\ncủa giáo viên", FILL_A)
+    gin = flow_box(c, 230, 270, 110, 34, "guard_in\nkiểm tra đầu vào", FILL_C)
+    rt = flow_box(c, 380, 270, 110, 34, "route\nđịnh tuyến", FILL_UC)
+    arrow(c, [(top["r"], top["cy"]), (gin["l"], gin["cy"])], head="filled")
+    arrow(c, [(gin["r"], gin["cy"]), (rt["l"], rt["cy"])], head="filled")
+    ref = flow_box(c, 80, 205, 110, 34, "refuse\nchào / từ chối", FILL_G)
+    arrow(c, [(gin["cx"], gin["b"]), (gin["cx"], ref["cy"]), (ref["r"], ref["cy"])], head="filled", dash=(3, 2), label="bị chặn", lfs=6.2, seg=1, ldy=3)
+    c.saveState()
+    c.setFillColor(FILL_SYS)
+    c.setLineWidth(0.8)
+    c.rect(8, 98, 444, 74, stroke=1, fill=1)
+    c.restoreState()
+    txt(c, 14, 161, "Tác tử con (chỉ chạy một kỹ năng mỗi lượt)", fs=7.2, font=FB, anchor="l")
+    names = ["library", "compose_\nquiz", "create_\nassignment", "students", "class_\nstats", "compare_\nboards", "quiz_\nadvisor"]
+    for i, n in enumerate(names):
+        flow_box(c, 41 + i * 63, 130, 58, 34, n, FILL_B, fs=6.8)
+    txt(c, 230, 102.5, "mỗi tác tử: GPT-4o + công cụ riêng  ⇄  MongoDB", fs=6.4, font=FI)
+    arrow(c, [(rt["cx"], rt["b"]), (rt["cx"], 172)], head="filled", label="kỹ năng", lfs=6.2, ldx=20, ldy=0)
+    go = flow_box(c, 230, 62, 120, 34, "guard_out\nkiểm tra đầu ra", FILL_C)
+    arrow(c, [(230, 98), (go["cx"], go["t"])], head="filled")
+    save = flow_box(c, 394, 62, 112, 34, "offer_save\nhỏi lưu đề (interrupt)", FILL_A, fs=6.8)
+    arrow(c, [(go["r"], go["cy"]), (save["l"], save["cy"])], head="filled", label="vừa soạn đề", lfs=6.0, ldy=3)
+    end = flow_box(c, 230, 14, 120, 24, "Trả lời giáo viên", FILL_A)
+    arrow(c, [(go["cx"], go["b"]), (end["cx"], end["t"])], head="filled")
+    arrow(c, [(save["cx"], save["b"]), (save["cx"], end["cy"]), (end["r"], end["cy"])], head="filled")
+    arrow(c, [(ref["l"], ref["cy"]), (4, ref["cy"]), (4, end["cy"]), (end["l"], end["cy"])], head="filled")
+    arrow(c, [(go["l"], go["cy"]), (60, go["cy"]), (60, 98)], head="filled", dash=(3, 2), label="số lạ: trả lời lại", lfs=6.2, seg=0, ldy=3)
+
+
+@dim("pipe_obs", 460, 250)
+def pipe_obs(c, dw, dh):
+    txt(c, 8, 238, "Vận hành (mỗi lượt chat)", fs=7.4, font=FB, anchor="l")
+    a = flow_box(c, 62, 208, 100, 36, "Lượt chat\ncủa giáo viên", FILL_A)
+    g = flow_box(c, 200, 208, 112, 36, "Đồ thị LangGraph\n+ callback", FILL_UC)
+    lf = flow_box(c, 376, 208, 150, 44, "Langfuse tự host\ntrace: node, LLM, công cụ\ntoken, chi phí, độ trễ", FILL_B)
+    arrow(c, [(a["r"], a["cy"]), (g["l"], g["cy"])], head="filled")
+    arrow(c, [(g["r"], g["cy"]), (lf["l"], lf["cy"])], head="filled", label="trace, điểm", lfs=6.2, ldy=4)
+    adm = flow_box(c, 376, 146, 150, 30, "Quản trị viên xem\ntrên trình duyệt", FILL_A, fs=6.8)
+    arrow(c, [(lf["cx"], lf["b"]), (adm["cx"], adm["t"])], head="filled")
+
+    txt(c, 8, 112, "Đánh giá (chạy theo yêu cầu)", fs=7.4, font=FB, anchor="l")
+    ds = flow_box(c, 62, 80, 100, 40, "dataset.jsonl\n58 ca", FILL_D)
+    run = flow_box(c, 200, 80, 112, 40, "evals/run.py\nMongoDB tạm,\ndữ liệu mẫu", FILL_UC, fs=6.8)
+    sc = flow_box(c, 330, 80, 100, 40, "scorers.py\nchấm theo luật", FILL_C)
+    out = flow_box(c, 424, 30, 66, 34, "Tệp JSON\nmã thoát", FILL_B, fs=6.8)
+    for p, q in [(ds, run), (run, sc)]:
         arrow(c, [(p["r"], p["cy"]), (q["l"], q["cy"])], head="filled")
-    txt(c, 62, 176, "asyncio.create_task (nền)", fs=6.4, font=FI)
-    txt(c, 12, 150, "Giai đoạn 2: truy vấn (khi học sinh hỏi)", fs=8, font=FB, anchor="l")
-    e = flow_box(c, 62, 100, 92, 40, "Câu hỏi\ncủa học sinh", FILL_A)
-    f = flow_box(c, 171, 100, 92, 40, "Embedding\ncâu hỏi", FILL_D)
-    g = flow_box(c, 280, 100, 92, 40, "$vectorSearch\n+ lọc theo quyền", FILL_C)
-    h = flow_box(c, 392, 100, 108, 40, "Top 3 bảng\n(tiêu đề, tóm tắt, điểm)", FILL_C)
-    for p, q in [(e, f), (f, g), (g, h)]:
-        arrow(c, [(p["r"], p["cy"]), (q["l"], q["cy"])], head="filled")
-    i = flow_box(c, 392, 36, 108, 40, "Agent GPT-4o\n(công cụ + ngữ cảnh)", FILL_B)
-    j = flow_box(c, 171, 36, 150, 40, "Câu trả lời + nguồn bài giảng\n(Markdown, KaTeX)", FILL_A)
-    arrow(c, [(h["cx"], h["b"]), (i["cx"], i["t"])], head="filled")
-    arrow(c, [(i["l"], i["cy"]), (j["r"], j["cy"])], head="filled")
-    arrow(c, [(d["cx"], d["b"]), (d["cx"], 150), (g["cx"], 150), (g["cx"], g["t"])], head="filled", dash=(3, 2), label="tra cứu", lfs=6.2, seg=1, ldy=3)
+    arrow(c, [(sc["cx"], sc["b"]), (sc["cx"], out["cy"]), (out["l"], out["cy"])], head="filled")
+    arrow(c, [(run["cx"], run["t"]), (g["cx"], g["b"])], head="filled", dash=(3, 2), label="gọi cùng đồ thị", lfs=6.2, ldx=34, ldy=0)
 
 
 # ================================================================ biểu đồ thực nghiệm

@@ -35,6 +35,10 @@ EVID = {
     "t_func": ["results/func_tests.json", "tests/test_functional.py", "tests/test_security_api.py"],
     "t_grade": ["results/func_tests.json", "tests/test_grading.py"],
     "t_security": ["results/func_tests.json", "tests/test_security_api.py"],
+    "t_agent": ["tests/test_agent_graph.py", "tests/test_agent_pure.py", "tests/fakes.py"],
+    "t_obs_scores": ["tests/test_observability.py"],
+    "t_eval_metrics": ["tests/test_evals.py"],
+    "t_eval_off": ["results/agent_evals_offline.json", "tests/test_evals.py"],
     "t_untested": [],
 }
 

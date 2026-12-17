@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Sparkles, Search, History, Settings, User, LogOut, BookOpen, ClipboardList, LayoutDashboard, FileText, GraduationCap, Trophy, Plus } from "lucide-react";
+import { Sparkles, Search, History, Settings, User, LogOut, BookOpen, ClipboardList, LayoutDashboard, FileText, GraduationCap, Trophy, Plus, Users, Activity } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "../contexts/AuthContext";
 import { useBoards } from "../contexts/BoardContext";
+import { getObservabilityUrl } from "../services/api";
 
 interface NavbarProps {
   /** Only needed when rendered inside App.tsx (boards page) */
@@ -20,6 +21,17 @@ export function Navbar({ searchQuery, setSearchQuery, onHomeClick, activeMenu, s
   const { setActiveBoardId } = useBoards();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const [observabilityUrl, setObservabilityUrl] = useState<string | null>(null);
+  useEffect(() => {
+    setObservabilityUrl(null);
+    if (user?.role !== 'teacher') return;
+    let active = true;
+    getObservabilityUrl()
+      .then((url) => { if (active) setObservabilityUrl(url); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [user?.id, user?.role]);
 
   const handleLogout = () => {
     logout();
@@ -38,6 +50,7 @@ export function Navbar({ searchQuery, setSearchQuery, onHomeClick, activeMenu, s
         { key: 'dashboard', label: 'Home', path: '/teacher', icon: LayoutDashboard },
         { key: 'lectures', label: 'Assigned Lessons', path: '/teacher/assignments/list', icon: ClipboardList },
         { key: 'assignments', label: 'Assign', path: '/teacher/assignments/new', icon: Plus },
+        { key: 'students', label: 'Students', path: '/teacher/students', icon: Users },
       ];
     }
 
@@ -144,6 +157,18 @@ export function Navbar({ searchQuery, setSearchQuery, onHomeClick, activeMenu, s
             {/* User Profile */}
             {isAuthenticated && user ? (
               <div className="flex items-center gap-2">
+                {observabilityUrl && (
+                  <a
+                    href={observabilityUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Trace chatbot trên Langfuse"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold text-[#4B5563] hover:text-[#0068FF] hover:bg-blue-50"
+                  >
+                    <Activity size={14} /> <span className="hidden lg:inline">Observability</span>
+                  </a>
+                )}
+
                 {/* Role badge */}
                 <span className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                   user.role === 'teacher'

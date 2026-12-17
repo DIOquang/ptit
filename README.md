@@ -1,7 +1,7 @@
 # Smart Whiteboard Digitizer
 
 ## 📖 Mô tả (Description)
-Smart Whiteboard Digitizer là một hệ thống AI tiên tiến giúp số hóa tự động nội dung trên bảng trắng từ các video bài giảng và chuyển đổi chúng thành tài liệu học tập (PDF, Flashcard, Quiz) một cách chuyên nghiệp. Hệ thống còn tích hợp một nền tảng Learning Management System (LMS) thông minh với Chatbot AI hỗ trợ giải đáp thắc mắc cho học sinh dựa trên nội dung bài giảng.
+Smart Whiteboard Digitizer là một hệ thống AI tiên tiến giúp số hóa tự động nội dung trên bảng trắng từ các video bài giảng và chuyển đổi chúng thành tài liệu học tập (PDF, Flashcard, Quiz) một cách chuyên nghiệp. Hệ thống còn tích hợp một nền tảng Learning Management System (LMS) thông minh với Trợ lý AI dành cho giáo viên (soạn đề, tạo bài tập, thống kê kết quả).
 
 ## 🎯 Mục tiêu (Goals)
 - **Tự động hóa số hóa:** Giúp giáo viên dễ dàng chuyển đổi video quay bảng trắng thành tài liệu văn bản rõ nét mà không bị che khuất bởi người giảng.
@@ -12,7 +12,7 @@ Smart Whiteboard Digitizer là một hệ thống AI tiên tiến giúp số hó
 
 ## 🏗️ Kiến trúc Hệ thống Tổng thể (System Architecture)
 
-Hệ thống được thiết kế theo kiến trúc Client-Server, gồm 4 module chính: **Video Processing**, **Document Digitization**, **LMS Platform** và **AI Chatbot**, tất cả được kết nối thông qua **FastAPI Backend** và lưu trữ dữ liệu trên **MongoDB Atlas** (hỗ trợ Vector Search).
+Hệ thống được thiết kế theo kiến trúc Client-Server, gồm 4 module chính: **Video Processing**, **Document Digitization**, **LMS Platform** và **AI Chatbot**, tất cả được kết nối thông qua **FastAPI Backend** và lưu trữ dữ liệu trên **MongoDB**.
 
 <p align="center">
   <img src="docs/images/flow_system_overview.png" alt="Kiến trúc Hệ thống Tổng thể" width="800"/>
@@ -63,8 +63,6 @@ Pipeline phân tích ảnh bảng trắng, bóc tách nội dung viết tay thà
 5. **Human-in-the-loop Review** — Người dùng xem lại, chỉnh sửa nội dung, thay đổi label (text/image/formula), sắp xếp lại bố cục trước khi xuất bản.
 6. **Xuất PDF** — Tạo file PDF chất lượng cao với đầy đủ nội dung đã được chỉnh sửa.
 
-> 🧠 *Khi dữ liệu được lưu, Backend tự động chạy Background Task tạo Vector Embedding (`text-embedding-3-small`) từ tiêu đề và nội dung, lưu vào MongoDB để hỗ trợ AI Chatbot tìm kiếm ngữ nghĩa.*
-
 ---
 
 ### 🔹 Luồng 3: Hệ thống Quản lý Học tập (LMS) & Đánh giá AI
@@ -92,25 +90,27 @@ Nền tảng học tập thông minh dành cho học sinh, tích hợp chấm đ
 
 ---
 
-### 🔹 Luồng 4: Chatbot AI Hỏi đáp Ngữ nghĩa (Semantic Search Chatbot)
+### 🔹 Luồng 4: Trợ lý Giảng dạy cho Giáo viên (LangGraph)
 
-Chatbot thông minh cho phép học sinh hỏi đáp kiến thức dựa trên nội dung bảng giảng đã được số hóa:
+Chatbot chỉ dành cho **giáo viên**, giúp quản lý lớp thay vì trả lời học sinh. Học sinh không thấy chatbot và gọi API sẽ nhận 403.
 
-<p align="center">
-  <img src="docs/images/flow_ai_chatbot.png" alt="Luồng AI Chatbot Semantic Search" width="800"/>
-</p>
+**Chức năng:**
+- **Tìm bảng giảng** của mình theo từ khóa (có/không dấu).
+- **Soạn đề trắc nghiệm** từ một bảng; đề được tự kiểm tra (đủ 4 phương án, không "tất cả các đáp án trên", không trùng câu) và tự sinh lại tối đa 2 lần nếu lỗi.
+- **Tạo bài tập** và giao cho học sinh; luôn dừng lại cho giáo viên xác nhận trước khi ghi vào hệ thống.
+- **Thống kê kết quả**: điểm trung bình/trung vị, phân bố điểm, tỷ lệ đúng từng câu, ai chưa nộp, báo cáo từng học sinh. Mọi con số do code tính.
+- **So sánh hai bảng giảng**: từ khóa và công thức chung/riêng, gợi ý thứ tự dạy.
+- **Tư vấn ra câu hỏi hay** và chấm chất lượng đề hiện có theo rubric.
+- **Nhiều phiên trò chuyện:** tạo mới, mở lại, xóa; lịch sử lưu ở MongoDB (`agent_sessions`), riêng cho từng giáo viên.
 
-**Chi tiết các bước:**
-1. **Học sinh đặt câu hỏi** — Nhập câu hỏi vào giao diện Chat AI (nằm ở góc phải màn hình LMS).
-2. **LangChain Agent (ReAct)** — Agent AI phân tích ý định câu hỏi và xác định xem có cần truy vấn dữ liệu bài giảng hay không.
-3. **Vector Search Tool** — Nếu cần, Agent kích hoạt công cụ tìm kiếm ngữ nghĩa.
-4. **Text Embedding** — Câu hỏi được chuyển đổi thành vector bằng mô hình `text-embedding-3-small`.
-5. **MongoDB Atlas Vector Search** — Thực hiện tìm kiếm Cosine Similarity, so sánh vector câu hỏi với các vector embedding của bảng giảng đã lưu trữ.
-6. **Truy xuất ngữ cảnh** — Lấy ra top nội dung bảng trắng có độ tương đồng cao nhất làm ngữ cảnh (Context).
-7. **GPT-4o tổng hợp** — Kết hợp câu hỏi + ngữ cảnh bài giảng để tạo câu trả lời toàn diện, chính xác.
-8. **Hiển thị câu trả lời** — Trả kết quả về giao diện chat, hỗ trợ Streaming để hiển thị từng phần.
+**Kiến trúc:** `guard_in → route → skill → guard_out`, cài đặt bằng LangGraph (`backend/agent/graph.py`).
+1. **guard_in** — chặn prompt injection, tin nhắn rỗng hoặc quá dài.
+2. **route** — chọn skill bằng từ khóa; mơ hồ thì nhờ LLM phân loại.
+3. **Skill** — mỗi skill là một agent con chỉ có prompt và tool của riêng nó (`compose_quiz`, `create_assignment`, `class_stats`, `compare_boards`, `quiz_advisor`, `library`).
+4. **Tool** — kiểm tra tham số bằng Pydantic và kiểm tra quyền sở hữu bằng code; tool ghi dùng `interrupt()` để chờ giáo viên duyệt.
+5. **guard_out** — số liệu trong câu trả lời phải có trong kết quả tool (sai thì sinh lại 1 lần), không để lộ system prompt.
 
-> 🌐 *Chatbot tự động phát hiện ngôn ngữ trên bảng và trả lời bằng cùng ngôn ngữ đó (Tiếng Việt / English).*
+> ℹ️ Chatbot không dùng embedding hay Vector Search. Lịch sử hội thoại lưu ở collection `agent_sessions`, bản nháp đề/bài tập ở `agent_drafts`; chỉ thao tác đang chờ xác nhận là mất khi khởi động lại server.
 
 ---
 
@@ -119,9 +119,8 @@ Chatbot thông minh cho phép học sinh hỏi đáp kiến thức dựa trên n
 - **Backend:** FastAPI (Python), Motor (Async MongoDB).
 - **AI & Machine Learning:** 
   - Mô hình Vision: YOLOv8-seg (Person Masking), MinerU (Layout & OCR).
-  - LLM & Agents: OpenAI GPT-4o, LangChain (Tool Calling Agent).
-  - Vector Embeddings: text-embedding-3-small.
-- **Cơ sở dữ liệu:** MongoDB / MongoDB Atlas (Vector Search).
+  - LLM & Agents: OpenAI GPT-4o, LangGraph + LangChain.
+- **Cơ sở dữ liệu:** MongoDB.
 
 ## ⚙️ Cài đặt (Installation)
 

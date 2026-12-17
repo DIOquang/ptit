@@ -56,6 +56,23 @@ function extractJsonObject(rawText: string): string {
 }
 
 
+// Yêu cầu chung cho mọi lời gọi sinh câu hỏi: công thức viết sẵn theo KaTeX.
+const LATEX_RULE =
+  'Write every formula, variable with index or exponent, and chemical formula as KaTeX-compatible LaTeX wrapped in $...$ ' +
+  '(e.g. $I = \\frac{q}{t}$, $R_1$, $H_2SO_4$). Keep ordinary words outside the $ signs. ' +
+  'Inside JSON strings every LaTeX backslash must be doubled ("$\\\\frac{q}{t}$"). ' +
+  'The source may contain bare or OCR-damaged LaTeX: rewrite it cleanly, and skip formulas you cannot read.';
+
+/** Model đôi khi quên nhân đôi "\": JSON sẽ đọc "\frac" thành ký tự điều khiển. */
+export function escapeLatexBackslashes(json: string): string {
+  return json.replace(/\\\\|\\(?=[a-zA-Z])/g, (match, offset: number) => {
+    if (match.length === 2) return match;
+    const next = json.slice(offset + 1, offset + 7);
+    const isJsonEscape = /^n(?!u|abla|eq|ot)/.test(next) || /^u[0-9a-fA-F]{4}/.test(next);
+    return isJsonEscape ? match : '\\\\';
+  });
+}
+
 function normalizeFlashcards(raw: Array<Partial<Flashcard>>): Flashcard[] {
   const now = Date.now();
   return raw
@@ -358,6 +375,7 @@ MANDATORY RULES:
 4. Output MUST be valid JSON only.
 5. Use both text and formulas (if available).
 6. Use ONLY what is explicitly written in the content. Never add definitions, formulas, values or explanations from your own knowledge, even if they are true. A title or heading alone is not a fact: if the content has only titles and no facts, return fewer cards or an empty list.
+7. ${LATEX_RULE}
 
 OCR CONTENT (handwritten Vietnamese):
 ${sourceText}
@@ -435,7 +453,7 @@ Return valid JSON with this schema:
 
   const content = payload.choices?.[0]?.message?.content || "{}";
   const jsonText = extractJsonObject(content);
-  const parsed = JSON.parse(jsonText) as { cards?: Array<Partial<Flashcard>> };
+  const parsed = JSON.parse(escapeLatexBackslashes(jsonText)) as { cards?: Array<Partial<Flashcard>> };
   return normalizeFlashcards(parsed.cards ?? []);
 }
 
@@ -546,6 +564,7 @@ HARD RULES (a question that breaks any rule is useless):
 8. Do not write negative questions ("which is NOT correct", "không đúng", "không phải"); ask for the one correct fact instead.
 9. Every option must be clean, readable text or LaTeX; no garbled symbols.
 10. Create up to ${count} different questions that cover different parts of the board.
+11. ${LATEX_RULE}
 
 BOARD CONTENT:
 ${sourceBlock}
@@ -597,7 +616,7 @@ async function postQuizJson<T>(
     if (!response.ok) throw new Error(`Quiz request failed (${response.status})`);
     const payload = await response.json();
     const content = payload.choices?.[0]?.message?.content || "{}";
-    return JSON.parse(extractJsonObject(content)) as T;
+    return JSON.parse(escapeLatexBackslashes(extractJsonObject(content))) as T;
   } finally {
     clearTimeout(timeoutId);
   }

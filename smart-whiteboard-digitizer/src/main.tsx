@@ -14,6 +14,7 @@ import CreateLecture from './pages/CreateLecture';
 import CreateAssignment from './pages/CreateAssignment';
 import AssignmentView from './pages/AssignmentView';
 import LeaderboardPage from './pages/LeaderboardPage';
+import StudentsPage from './pages/StudentsPage';
 import './index.css';
 import 'katex/dist/katex.min.css';
 
@@ -53,6 +54,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute requiredRole="teacher">
               <TeacherAssignmentsList />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/teacher/students"
+          element={
+            <ProtectedRoute requiredRole="teacher">
+              <StudentsPage />
             </ProtectedRoute>
           }
         />

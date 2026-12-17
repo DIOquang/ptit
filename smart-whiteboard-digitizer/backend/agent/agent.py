@@ -1,204 +1,139 @@
 """
-Agent Core
-===========
-Builds the LangChain Agent with tool calling (ReAct) architecture
-and manages per-session conversation memory.
+API công khai của chatbot giáo viên.
 
-Usage:
-    from agent.agent import chat_with_agent
+    result = await chat_with_agent("Thống kê bài tập tuần này", "user:session")
+    result = await chat_with_agent("", "user:session", resume={"action": "approve"})
 
-    response = await chat_with_agent("Tìm bài về giao thoa sóng", "session-123")
+`result` = {"response": str, "pending": dict | None}. `pending` khác None khi graph
+đang dừng chờ giáo viên xác nhận (ví dụ tạo bài tập); gửi lại `resume` để tiếp tục.
 """
-
 import logging
-from typing import Dict, Optional
+import time
+from typing import Optional
 
-from langchain_openai import ChatOpenAI
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain.agents import AgentExecutor, create_tool_calling_agent
+from langchain_core.messages import AIMessage, HumanMessage
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
 
-from agent.config import OPENAI_API_KEY, AGENT_MODEL, MAX_HISTORY_MESSAGES
-from agent.prompts import SYSTEM_PROMPT
-from agent.tools import ALL_TOOLS
+from agent import observability
+from agent.context import get_current_user_ctx, start_charts, start_events
+from agent.graph import SKILLS, build_graph, _text
 
 logger = logging.getLogger(__name__)
 
-
-# ── Session Memory Manager ──────────────────────────────────────────────────
-
-
 MAX_SESSIONS = 500
+PENDING_REPLIES = {
+    "confirm_assignment": "Mình đã chuẩn bị xong bản nháp. Vui lòng xem lại và xác nhận để tạo bài tập.",
+    "confirm_save_quiz": ("Đề đã soạn xong. Bạn xem bên dưới rồi bấm lưu vào Quiz/Flashcard của bảng, "
+                          "hoặc nhắn góp ý để mình sửa. Lưu vào bảng không giao bài cho học sinh."),
+}
+EXPIRED_REPLY = ("Yêu cầu xác nhận này đã hết hạn nên mình không thực hiện gì. "
+                 "Bạn hãy yêu cầu tạo lại bài tập.")
+
+# Checkpointer trong RAM: giữ ngữ cảnh và điểm dừng chờ xác nhận trong một tiến trình.
+# Lịch sử hội thoại được lưu bền ở MongoDB (agent/sessions.py) và nạp lại vào graph khi cần;
+# chỉ điểm dừng chờ xác nhận là mất khi khởi động lại.
+# (langgraph-checkpoint-mongodb cần pymongo>=4.18, repo đang ghim <4.9.)
+_checkpointer = InMemorySaver()
+_graph = None
+_sessions: dict[str, None] = {}
 
 
-class SessionManager:
+def get_graph():
+    global _graph
+    if _graph is None:
+        _graph = build_graph(_checkpointer)
+    return _graph
+
+
+def reset_graph() -> None:
+    """Dựng lại graph và xóa mọi phiên (dùng trong test)."""
+    global _graph, _checkpointer
+    from agent.graph import reset_agents
+
+    reset_agents()
+    _graph = None
+    _checkpointer = InMemorySaver()
+    _sessions.clear()
+
+
+def _remember(session_id: str) -> None:
+    _sessions.pop(session_id, None)
+    _sessions[session_id] = None
+    while len(_sessions) > MAX_SESSIONS:
+        oldest = next(iter(_sessions))
+        del _sessions[oldest]
+        _checkpointer.delete_thread(oldest)
+
+
+async def has_pending(session_id: str) -> bool:
+    """Phiên còn đang dừng chờ giáo viên xác nhận hay không."""
+    state = await get_graph().aget_state({"configurable": {"thread_id": session_id}})
+    return any(task.interrupts for task in state.tasks)
+
+
+async def chat_with_agent(user_message: str, session_id: str, resume: Optional[dict] = None,
+                          history: Optional[list] = None, last_intent: str = "",
+                          callbacks: Optional[list] = None) -> dict:
     """
-    Manages per-session conversation history in memory.
-
-    Each session is identified by a session_id string. History is stored
-    as a list of LangChain message objects and trimmed to MAX_HISTORY_MESSAGES
-    to prevent context overflow.
-
-    Note: This is an in-memory store. History is lost on server restart.
-    For production, consider using MongoDB-backed persistence.
+    `history` là tin nhắn đã lưu, chỉ dùng khi graph chưa có ngữ cảnh của phiên.
+    `callbacks` là callback LangChain gắn thêm cho lượt này (evals dùng để thu tool và token).
     """
+    config = {"configurable": {"thread_id": session_id}}
+    graph = get_graph()
+    _remember(session_id)
+    logger.info("[Session: %s] %s", session_id, "resume" if resume is not None else "message")
 
-    def __init__(self):
-        self._sessions: Dict[str, list] = {}
-
-    def get_history(self, session_id: str) -> list:
-        """Get chat history for a session, creating it if it doesn't exist."""
-        if session_id not in self._sessions:
-            self._sessions[session_id] = []
-        return self._sessions[session_id]
-
-    def add_messages(
-        self, session_id: str, user_message: str, ai_response: str
-    ) -> None:
-        """Add a user-AI message pair to the session history."""
-        history = self.get_history(session_id)
-        if len(self._sessions) > MAX_SESSIONS:
-            self._sessions.pop(next(iter(self._sessions)))  # bỏ phiên cũ nhất
-        history.append(HumanMessage(content=user_message))
-        history.append(AIMessage(content=ai_response))
-
-        # Trim history to prevent context window overflow
-        if len(history) > MAX_HISTORY_MESSAGES:
-            # Keep only the last MAX_HISTORY_MESSAGES messages
-            self._sessions[session_id] = history[-MAX_HISTORY_MESSAGES:]
-            logger.debug(
-                f"Trimmed session {session_id} history to "
-                f"{MAX_HISTORY_MESSAGES} messages"
+    if resume is not None:
+        if not await has_pending(session_id):
+            return {"response": EXPIRED_REPLY, "pending": None, "charts": [], "expired": True, "last_intent": ""}
+        payload = Command(resume=resume)
+    else:
+        messages = []
+        payload = {"messages": messages}
+        if history and not (await graph.aget_state(config)).values.get("messages"):
+            messages.extend(
+                (HumanMessage if m["role"] == "user" else AIMessage)(content=m["content"]) for m in history
             )
+            if last_intent:
+                payload["last_intent"] = last_intent
+        messages.append(HumanMessage(content=user_message))
+    charts = start_charts()
+    events = start_events()
+    user = get_current_user_ctx() or {}
+    trace = observability.start_turn(session_id, user.get("user_id", ""), resumed=resume is not None)
+    run_config = {**config, "run_name": observability.TRACE_NAME,
+                  "callbacks": [*(callbacks or []), *(trace.callbacks if trace else [])],
+                  "metadata": trace.metadata if trace else {}}
+    started = time.monotonic()
+    result = await graph.ainvoke(payload, run_config)
+    if trace:
+        trace.finish({
+            "intent": result.get("intent"),
+            "route_by": result.get("route_by") if resume is None else None,
+            "guardrail": ",".join(sorted(set(events))) or "none",
+            "retries": result.get("retries", 0),
+            "confirm_decision": resume.get("action", "") if resume is not None else None,
+            "latency_ms": round((time.monotonic() - started) * 1000),
+        })
 
-    def clear_session(self, session_id: str) -> None:
-        """Clear the history for a specific session."""
-        if session_id in self._sessions:
-            del self._sessions[session_id]
-            logger.info(f"Cleared session: {session_id}")
-
-    @property
-    def active_sessions(self) -> int:
-        """Return the number of active sessions."""
-        return len(self._sessions)
-
-
-# ── Singleton instances ─────────────────────────────────────────────────────
-
-_session_manager = SessionManager()
-_agent_executor: Optional[AgentExecutor] = None
-
-
-def _create_agent() -> AgentExecutor:
-    """
-    Create the LangChain Agent with tool calling architecture.
-
-    Returns:
-        An AgentExecutor configured with GPT-4o, the three whiteboard tools,
-        and a system prompt for the Smart Learning Assistant persona.
-    """
-    # Initialize the LLM
-    llm = ChatOpenAI(
-        model=AGENT_MODEL,
-        temperature=0.3,  # Slightly creative but mostly factual
-        openai_api_key=OPENAI_API_KEY,
-        streaming=False,
-    )
-
-    # Create the prompt template with system message and chat history
-    prompt = ChatPromptTemplate.from_messages(
-        [
-            SystemMessage(content=SYSTEM_PROMPT),
-            MessagesPlaceholder(variable_name="chat_history"),
-            ("human", "{input}"),
-            MessagesPlaceholder(variable_name="agent_scratchpad"),
-        ]
-    )
-
-    # Create the tool-calling agent
-    agent = create_tool_calling_agent(llm, ALL_TOOLS, prompt)
-
-    # Wrap in an executor with error handling
-    agent_executor = AgentExecutor(
-        agent=agent,
-        tools=ALL_TOOLS,
-        verbose=False,
-        handle_parsing_errors=True,
-        max_iterations=5,  # Prevent infinite loops
-        return_intermediate_steps=False,
-    )
-
-    logger.info(
-        f"✅ Agent created with model={AGENT_MODEL}, "
-        f"tools={[t.name for t in ALL_TOOLS]}"
-    )
-    return agent_executor
-
-
-def get_agent() -> AgentExecutor:
-    """Get or create the singleton AgentExecutor instance."""
-    global _agent_executor
-    if _agent_executor is None:
-        _agent_executor = _create_agent()
-    return _agent_executor
-
-
-# ── Public API ──────────────────────────────────────────────────────────────
-
-
-async def chat_with_agent(user_message: str, session_id: str) -> str:
-    """
-    Process a user message through the AI agent and return the response.
-
-    This function:
-    1. Retrieves or creates the session's chat history
-    2. Invokes the agent with the message and history
-    3. Stores the conversation turn in memory
-    4. Returns the agent's text response
-
-    Args:
-        user_message: The user's input message.
-        session_id: A unique identifier for the conversation session.
-
-    Returns:
-        The agent's response as a string.
-
-    Raises:
-        Exception: If the agent invocation fails.
-    """
-    agent = get_agent()
-    history = _session_manager.get_history(session_id)
-
-    logger.info(f"[Session: {session_id}] message received (history: {len(history)} messages)")
-
-    try:
-        # Invoke the agent with message and chat history
-        result = await agent.ainvoke(
-            {
-                "input": user_message,
-                "chat_history": history,
-            }
-        )
-
-        ai_response = result.get("output", "I'm sorry, I cannot process this request at the moment.")
-
-        # Store the conversation turn
-        _session_manager.add_messages(session_id, user_message, ai_response)
-
-        logger.info(f"[Session: {session_id}] Agent responded")
-
-        return ai_response
-
-    except Exception as e:
-        logger.error(f"[Session: {session_id}] Agent invocation failed: {e}")
-        raise
+    done = {"charts": charts, "expired": False, "last_intent": result.get("last_intent", "")}
+    interrupts = result.get("__interrupt__")
+    if interrupts:
+        return {
+            "response": PENDING_REPLIES[interrupts[0].value["type"]],
+            "pending": interrupts[0].value,
+            **done,
+        }
+    last = next((m for m in reversed(result["messages"]) if isinstance(m, AIMessage)), None)
+    return {"response": _text(last) if last else "", "pending": None, **done}
 
 
 def clear_session(session_id: str) -> None:
-    """Clear the conversation history for a specific session."""
-    _session_manager.clear_session(session_id)
+    _sessions.pop(session_id, None)
+    _checkpointer.delete_thread(session_id)
+    logger.info("Cleared session: %s", session_id)
 
 
 def get_active_sessions_count() -> int:
-    """Return the number of active conversation sessions."""
-    return _session_manager.active_sessions
+    return len(_sessions)

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BoardName } from '../components/BoardName';
 import { Link, useNavigate } from 'react-router-dom';
 import { boardApi, lectureApi } from '../services/api';
 import type { DigitizedBoard } from '../types';
@@ -154,7 +155,7 @@ export default function CreateLecture() {
                         />
                       </div>
                       <div className="p-2.5">
-                        <h4 className="text-xs font-semibold text-[#111827] line-clamp-1">{board.title}</h4>
+                        <h4 className="text-xs font-semibold text-[#111827]"><BoardName title={board.title} id={board.id} /></h4>
                       </div>
                       {isSelected && (
                         <div className="absolute top-2 right-2 w-6 h-6 bg-[#0068FF] rounded-full flex items-center justify-center text-white">

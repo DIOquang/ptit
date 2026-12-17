@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
+import { MathText } from './lib/mathText';
+import { BoardName } from './components/BoardName';
 import { get, set, del } from 'idb-keyval';
 import Confetti from "react-confetti";
 import { motion, AnimatePresence, animate, useMotionValue, useTransform } from "motion/react";
-import { BlockMath, InlineMath } from "react-katex";
 import 'katex/dist/katex.min.css';
 import {
   Plus, History, LayoutDashboard, Search, Settings, LogOut, ChevronRight,
@@ -63,19 +64,6 @@ async function saveQuizToStorage(boardId: string, questions: QuizQuestion[]) {
   await set(`${QUIZ_STORAGE_KEY}.${boardId}`, JSON.stringify(questions));
 }
 
-function MathText({ text, className }: { text: string; className?: string }) {
-  if (!text) return null;
-  const parts = text.split(/(\$\$.*?\$\$|\$.*?\$)/g);
-  return (
-    <span key={text} className={className}>
-      {parts.map((part, index) => {
-        if (part.startsWith('$$') && part.endsWith('$$')) return <BlockMath key={`bm-${index}`}>{part.slice(2, -2)}</BlockMath>;
-        if (part.startsWith('$') && part.endsWith('$')) return <InlineMath key={`im-${index}`}>{part.slice(1, -1)}</InlineMath>;
-        return <span key={`txt-${index}`}>{part}</span>;
-      })}
-    </span>
-  );
-}
 
 export default function App({ beforeBoards, afterBoards }: { beforeBoards?: React.ReactNode; afterBoards?: React.ReactNode }) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -478,7 +466,7 @@ export default function App({ beforeBoards, afterBoards }: { beforeBoards?: Reac
   
   const filteredBoards = boards.filter(b => 
     (!selectedCategory || b.category === selectedCategory) &&
-    (b.title.toLowerCase().includes(searchQuery.toLowerCase()) || b.summary.toLowerCase().includes(searchQuery.toLowerCase()))
+    (b.title.toLowerCase().includes(searchQuery.toLowerCase()) || b.id.toLowerCase().includes(searchQuery.toLowerCase().replace(/^#/, '')) || b.summary.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   const openZoomViewer = () => { setZoomScale(1); setIsZoomViewerOpen(true); };
@@ -554,12 +542,12 @@ export default function App({ beforeBoards, afterBoards }: { beforeBoards?: Reac
                         </div>
                       </div>
                       <CardHeader className="p-4">
-                        <div className="flex items-center gap-2 mb-1">
-                          <CardTitle className="text-base font-bold line-clamp-1">{board.title}</CardTitle>
+                        <div className="flex items-start gap-2 mb-1 min-w-0">
+                          <CardTitle className="text-base font-bold min-w-0 flex-1"><BoardName title={board.title} id={board.id} /></CardTitle>
                           {subject && (
                             <Badge 
                               variant="outline" 
-                              className={cn("px-2 py-0 h-5 text-[9px] font-bold uppercase tracking-wider border-none", subject.color)}
+                              className={cn("shrink-0 px-2 py-0 h-5 text-[9px] font-bold uppercase tracking-wider border-none", subject.color)}
                             >
                               {subject.name}
                             </Badge>
@@ -586,7 +574,7 @@ export default function App({ beforeBoards, afterBoards }: { beforeBoards?: Reac
               <div className="flex items-center gap-2 text-sm text-[#6B7280]">
                 <span className="hover:text-blue-600 cursor-pointer" onClick={() => setActiveBoardId(null)}>Boards</span>
                 <ChevronRight size={14} />
-                <span className="font-medium text-[#1A1A1A]">{activeBoard.title}</span>
+                <span className="font-medium text-[#1A1A1A] min-w-0"><BoardName title={activeBoard.title} id={activeBoard.id} /></span>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -599,7 +587,7 @@ export default function App({ beforeBoards, afterBoards }: { beforeBoards?: Reac
                       )}
                     </div>
                     <CardHeader className="p-6">
-                      <CardTitle className="text-xl font-bold">{activeBoard.title}</CardTitle>
+                      <CardTitle className="text-xl font-bold min-w-0"><BoardName title={activeBoard.title} id={activeBoard.id} /></CardTitle>
                       <CardDescription className="mt-2">{activeBoard.summary}</CardDescription>
                       <div className="mt-6 flex gap-2">
                         <Button className="flex-1 bg-blue-600 hover:bg-blue-700 rounded-xl" onClick={handleDownloadPdf} disabled={isGeneratingPdf}><Download size={16} className="mr-2" />PDF</Button>

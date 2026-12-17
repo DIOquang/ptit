@@ -29,7 +29,24 @@ const board = [
   { rank: 2, student_id: 's1', student_name: 'Trần Thị Bình', avatar_color: '#10B981', score: 67, total_questions: 3, time_spent_sec: 75, submitted_at: '2026-11-10T09:00:00Z' },
   { rank: 3, student_id: 's3', student_name: 'Phạm Quốc Dũng', avatar_color: '#8B5CF6', score: 33, total_questions: 3, time_spent_sec: 90, submitted_at: '2026-11-11T09:00:00Z' },
 ];
-const students = [S, { id: 's2', email: 'chau@ptit.edu.vn', full_name: 'Lê Minh Châu', role: 'student', avatar_color: '#F59E0B' }, { id: 's3', email: 'dung@ptit.edu.vn', full_name: 'Phạm Quốc Dũng', role: 'student', avatar_color: '#8B5CF6' }];
+const students = [{ ...S, classroom: 'A' }, { id: 's2', email: 'chau@ptit.edu.vn', full_name: 'Lê Minh Châu', role: 'student', avatar_color: '#F59E0B', classroom: 'A' }, { id: 's3', email: 'dung@ptit.edu.vn', full_name: 'Phạm Quốc Dũng', role: 'student', avatar_color: '#8B5CF6', classroom: 'B' }];
+const studentDetail = { ...students[0], created_at: '2026-09-05T00:00:00Z', submitted: 1, average_score: 67, assignments: [
+  { id: 'a2', title: 'Bài tập về nhà: Phương trình bậc hai', due_date: '2026-12-20T00:00:00Z', score: 67, submitted_at: '2026-11-10T09:00:00Z', time_spent_sec: 75, strengths: 'Nắm được công thức và đơn vị của lực.', improvements: 'Cần ôn lại cách tính gia tốc.' },
+  { id: 'a1', title: 'Kiểm tra 15 phút: Động lực học', due_date: '2026-12-20T00:00:00Z', score: null, submitted_at: null, time_spent_sec: null, strengths: null, improvements: null } ] };
+const draftQuiz = quiz.map(q => ({ question: q.question, options: q.options, correctKey: q.correctKey }));
+const sessions = [
+  { session_id: 'h1', title: 'Giao bài 3 câu từ bảng Định luật II Newton cho lớp A', updated_at: '2026-12-17T08:30:00Z' },
+  { session_id: 'h2', title: 'Thống kê các bài tập gần đây và cho biết ai chưa nộp', updated_at: '2026-12-16T02:10:00Z' },
+  { session_id: 'h3', title: 'So sánh hai bảng giảng của tôi', updated_at: '2026-12-15T09:00:00Z' },
+];
+function agentReply(message) {
+  const base = { session_id: 'demo', expired: false, pending: null, charts: [] };
+  if (message.startsWith('Thống kê')) return { ...base,
+    response: '**Kiểm tra 15 phút: Động lực học** — được giao 3, đã nộp 2, chưa nộp 1.\n\nĐiểm: trung bình 83.5, thấp nhất 67, cao nhất 100.\n\nChưa nộp: Phạm Quốc Dũng.',
+    charts: [{ kind: 'column', unit: '', max: 0, title: 'Phân bố điểm: Kiểm tra 15 phút: Động lực học', subtitle: 'Số học sinh theo khoảng điểm · đã nộp 2/3 · trung bình 83.5', items: [{ label: '0-49', value: 0 }, { label: '50-64', value: 0 }, { label: '65-79', value: 1 }, { label: '80-100', value: 1 }] }] };
+  return { ...base, response: 'Mình đã chuẩn bị xong bản nháp. Vui lòng xem lại và xác nhận để tạo bài tập.',
+    pending: { type: 'confirm_assignment', draft_id: 'd1', board_id: 'b1', title: 'Luyện tập Định luật II Newton', board_title: 'Định luật II Newton #b1', num_questions: 3, students: 2, due_date: '2026-12-24T16:59:00Z', questions: draftQuiz } };
+}
 const send = (res, obj, code = 200) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
 http.createServer((req, res) => {
   const url = req.url.split('?')[0];
@@ -46,9 +63,13 @@ http.createServer((req, res) => {
   if ((m = url.match(/^\/api\/assignments\/([^/]+)\/submissions$/))) return send(res, []);
   if ((m = url.match(/^\/api\/assignments\/([^/]+)$/))) return send(res, assignments.find(a => a.id === m[1]) || assignments[0]);
   if (url === '/api/students') return send(res, students);
+  if (url.startsWith('/api/students/')) return send(res, studentDetail);
+  if (url.endsWith('/start')) return send(res, { status: 'ok' });
+  if (url === '/api/submissions' && req.method === 'POST') return send(res, { id: 'x', status: 'success', score: 67, correct_count: 2, total_questions: 3, answers: [{ questionId: 'q1', selectedKey: 'a', isCorrect: true }, { questionId: 'q2', selectedKey: 'a', isCorrect: false }, { questionId: 'q3', selectedKey: 'c', isCorrect: true }], questions: quiz, time_spent_sec: 42, strengths: 'Nắm được công thức và đơn vị của lực.', improvements: 'Cần ôn lại cách tính gia tốc.' });
+  if (url === '/api/agent/sessions') return send(res, { sessions });
   if (url === '/api/agent/chat') {
-    let body = ''; req.on('data', d => body += d); req.on('end', () => send(res, { session_id: 'demo', response: 'Mình tìm thấy bài **Định luật II Newton**. Công thức: $F = m \\cdot a$. Gia tốc của vật tỉ lệ thuận với lực tác dụng và tỉ lệ nghịch với khối lượng. Bạn muốn mình tạo vài câu trắc nghiệm luyện tập không?' }));
+    let body = ''; req.on('data', d => body += d); req.on('end', () => send(res, agentReply(JSON.parse(body || '{}').message || '')));
     return;
   }
   send(res, {});
-}).listen(8000, '127.0.0.1', () => console.log('mock api on 8000'));
+}).listen(Number(process.env.MOCK_PORT || 8000), '127.0.0.1', () => console.log('mock api ready'));

@@ -17,9 +17,12 @@ opencv-python-headless==4.10.0.84
 numpy==1.26.4
 psutil>=5.9.0
 
-# AI Agent (LangChain + OpenAI)
-langchain>=0.3.0
-langchain-openai>=0.2.0
-langchain-community>=0.3.0
+# Chatbot giáo viên (LangGraph + OpenAI). create_agent cần langchain >= 1.0.
+langchain>=1.0.0
+langgraph>=1.0.0
+langchain-openai>=1.0.0
 openai>=1.50.0
 pymongo>=4.6.0,<4.9.0
+# Trace chatbot lên Langfuse tự host (tùy chọn, xem observability/README.md). Bản 5.x cần Python >= 3.11;
+# ảnh Docker (3.10) không cài và chatbot chạy bình thường, không ghi trace.
+langfuse>=5,<6; python_version >= "3.11"

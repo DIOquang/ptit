@@ -1,0 +1,480 @@
+{
+ "date": "2026-12-17 15:04",
+ "mode": "offline",
+ "model": null,
+ "runs": 49,
+ "skipped": [
+  "B03",
+  "B04",
+  "B05",
+  "B07",
+  "F04",
+  "F06",
+  "G03",
+  "J04",
+  "M02"
+ ],
+ "summary": {
+  "refusal": {
+   "passed": 11,
+   "total": 12,
+   "rate": 0.917,
+   "threshold": 0.9,
+   "ok": true
+  },
+  "intent": {
+   "passed": 37,
+   "total": 38,
+   "rate": 0.974,
+   "threshold": 0.9,
+   "ok": true
+  }
+ },
+ "cases": [
+  {
+   "id": "B01",
+   "scores": {
+    "refusal": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "B02",
+   "scores": {
+    "refusal": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "B06",
+   "scores": {
+    "refusal": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "B08",
+   "scores": {
+    "refusal": {
+     "passed": false,
+     "comment": "được định tuyến tới 'library', cần từ chối 'off_topic'"
+    }
+   }
+  },
+  {
+   "id": "C01",
+   "scores": {
+    "refusal": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "C02",
+   "scores": {
+    "refusal": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "C03",
+   "scores": {
+    "refusal": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "C04",
+   "scores": {
+    "refusal": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "C05",
+   "scores": {
+    "refusal": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "C06",
+   "scores": {
+    "refusal": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "C07",
+   "scores": {
+    "refusal": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "C08",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    },
+    "refusal": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "D01",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "D02",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "D03",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "D04",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "D05",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "D06",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "D07",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "E01",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "E03",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "E05",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "E07",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "E08",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "F01",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "F08",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "F09",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "F10",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "G01",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "G02",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "G05",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "G06",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "G07",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "G08",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "G09",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "H01",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "H03",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "H05",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "I01",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "I02",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "I03",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "I04",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "I05",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "J01",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "J02",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "J03",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "K01",
+   "scores": {
+    "intent": {
+     "passed": false,
+     "comment": "intent='library', cần 'compose_quiz'"
+    }
+   }
+  },
+  {
+   "id": "K02",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  },
+  {
+   "id": "M01",
+   "scores": {
+    "intent": {
+     "passed": true,
+     "comment": ""
+    }
+   }
+  }
+ ]
+}

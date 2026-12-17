@@ -29,6 +29,7 @@ from pymongo.errors import DuplicateKeyError
 load_dotenv()
 
 from db_setup import ensure_indexes
+from agent import observability
 from security import limited_teacher, require_teacher
 
 # ── Performance Tuning ──────────────────────────────────────────────────────
@@ -97,6 +98,7 @@ async def lifespan(app: FastAPI):
     yield  # App is running
     
     # ── Shutdown ──
+    observability.flush()
     try:
         client.close()
         logger.info("Server shutting down, MongoDB connection closed")
@@ -289,7 +291,7 @@ def create_thumbnail(data_url: str, size=(400, 400)) -> str:
 # Chỉ giáo viên, và chỉ trên bảng của chính mình. Học sinh nhận nội dung bảng qua
 # bài giảng/bài tập (đã loại đáp án).
 
-# Trường client được phép ghi; owner_id và embedding do server quản lý.
+# Trường client được phép ghi; owner_id do server quản lý.
 BOARD_FIELDS = (set(BoardCreateUpdate.model_fields) - {"id"}) | {"regions", "thumbnail", "diagramRegions"}
 
 
@@ -364,23 +366,6 @@ async def save_board(board: Dict[str, Any] = Body(...), user: dict = Depends(req
         )
     except DuplicateKeyError:
         raise HTTPException(status_code=403, detail="You do not own this board")
-
-    # --- Auto-generate Embedding for the AI Chatbot ---
-    # We run this as a background task so it doesn't delay the API response
-    async def generate_and_save_embedding(b_id: str, b_data: dict):
-        try:
-            from agent.embeddings import create_embedding_text, generate_embedding
-            embed_text = create_embedding_text(b_data)
-            if embed_text.strip():
-                vector = await generate_embedding(embed_text)
-                await boards_collection.update_one(
-                    {"_id": b_id},
-                    {"$set": {"embedding": vector}}
-                )
-        except Exception as embed_err:
-            logger.error(f"Failed to auto-generate embedding for {b_id}: {embed_err}")
-
-    asyncio.create_task(generate_and_save_embedding(board_id, data))
 
     return {"status": "success", "id": board_id}
 

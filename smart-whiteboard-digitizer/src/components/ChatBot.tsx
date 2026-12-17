@@ -1,193 +1,195 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   MessageCircle, X, Send, Bot, User, Sparkles, Trash2,
-  Loader2, ChevronDown, BookOpen, FlaskConical, HelpCircle,
-  Minimize2
+  Loader2, ChevronDown, FileQuestion, BarChart3, GitCompare, Lightbulb,
+  Maximize2, Minimize2, Minus, Check, ClipboardList, Plus, History, Users
 } from 'lucide-react';
 import { authFetch } from '../lib/http';
+import { renderInline, renderMarkdown } from '../lib/chatMarkdown';
+import { ChatChart, ChartSpec } from './ChatChart';
+import { ChatTable, TableSpec } from './ChatTable';
 
 // ── Types ──────────────────────────────────────────────────────────────────
+
+// Thao tác ghi dữ liệu đang chờ giáo viên xác nhận (do server gửi về).
+interface PendingAssignment {
+  type: 'confirm_assignment' | 'confirm_save_quiz';
+  draft_id: string;
+  board_id?: string;
+  title: string;
+  board_title: string;
+  num_questions: number;
+  students?: number;
+  due_date?: string | null;
+  questions: { question: string; options: { key: string; text: string }[]; correctKey: string }[];
+}
 
 interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
+  pending?: PendingAssignment;
+  resolved?: Resolution;
+  charts?: (ChartSpec | TableSpec)[];
 }
+
+type Resolution = 'approved' | 'rejected' | 'expired';
+
+interface SessionSummary {
+  session_id: string;
+  title: string;
+  updated_at: string;
+}
+
+const RESOLUTION_LABELS: Record<Resolution, string> = {
+  approved: 'Đã duyệt',
+  rejected: 'Đã hủy',
+  expired: 'Đã hết hạn',
+};
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 const API_BASE_URL = '/api';
 
-async function sendMessage(message: string, sessionId: string) {
+async function sendMessage(message: string, sessionId: string, resume?: { action: 'approve' | 'reject' }) {
   const res = await authFetch(`${API_BASE_URL}/agent/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, session_id: sessionId }),
+    body: JSON.stringify({ message, session_id: sessionId, resume }),
   });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Connection error' }));
-    throw new Error(err.detail || 'Error sending message');
+    const err = await res.json().catch(() => ({ detail: 'Lỗi kết nối' }));
+    throw new Error(typeof err.detail === 'string' ? err.detail : 'Không gửi được tin nhắn');
   }
-  return res.json() as Promise<{ response: string; session_id: string }>;
+  return res.json() as Promise<{ response: string; session_id: string; pending: PendingAssignment | null; expired: boolean; charts?: (ChartSpec | TableSpec)[] }>;
 }
 
-async function clearSession(sessionId: string) {
-  await authFetch(`${API_BASE_URL}/agent/clear`, {
+async function fetchSessions() {
+  const res = await authFetch(`${API_BASE_URL}/agent/sessions`);
+  if (!res.ok) throw new Error('Không tải được lịch sử');
+  return (await res.json() as { sessions: SessionSummary[] }).sessions;
+}
+
+async function fetchSessionMessages(sessionId: string): Promise<Message[]> {
+  const res = await authFetch(`${API_BASE_URL}/agent/sessions/${encodeURIComponent(sessionId)}`);
+  if (!res.ok) throw new Error('Không mở được cuộc trò chuyện');
+  const data = await res.json() as {
+    messages: (Omit<Message, 'timestamp'> & { at: string })[];
+  };
+  return data.messages.map(({ at, ...m }) => ({ ...m, timestamp: new Date(at) }));
+}
+
+async function deleteSession(sessionId: string) {
+  const res = await authFetch(`${API_BASE_URL}/agent/clear`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ session_id: sessionId }),
   });
+  if (!res.ok) throw new Error('Không xóa được cuộc trò chuyện');
 }
 
 function generateSessionId() {
   return `chat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-// Simple markdown-like rendering (bold, italic, code, math, lists)
-function renderMarkdown(text: string) {
-  // Split into lines for list processing
-  const lines = text.split('\n');
-  const elements: (string | React.ReactElement)[] = [];
-  let key = 0;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-
-    // Heading-like bold lines (## or **)
-    if (line.startsWith('## ')) {
-      elements.push(
-        <h3 key={key++} className="font-bold text-[15px] text-[#111827] mt-3 mb-1">
-          {processInline(line.slice(3))}
-        </h3>
-      );
-      continue;
-    }
-
-    // Numbered list items
-    const numberedMatch = line.match(/^(\d+)\.\s+(.+)/);
-    if (numberedMatch) {
-      elements.push(
-        <div key={key++} className="flex gap-2 ml-1 my-0.5">
-          <span className="text-[#0068FF] font-bold text-xs mt-0.5 shrink-0">{numberedMatch[1]}.</span>
-          <span className="text-[13px]">{processInline(numberedMatch[2])}</span>
-        </div>
-      );
-      continue;
-    }
-
-    // Bullet items
-    if (line.match(/^\s*[-•]\s+/)) {
-      const content = line.replace(/^\s*[-•]\s+/, '');
-      elements.push(
-        <div key={key++} className="flex gap-2 ml-1 my-0.5">
-          <span className="text-[#0068FF] mt-1 shrink-0">•</span>
-          <span className="text-[13px]">{processInline(content)}</span>
-        </div>
-      );
-      continue;
-    }
-
-    // Empty line = spacing
-    if (line.trim() === '') {
-      elements.push(<div key={key++} className="h-1.5" />);
-      continue;
-    }
-
-    // Regular paragraph
-    elements.push(
-      <p key={key++} className="text-[13px] leading-relaxed">
-        {processInline(line)}
-      </p>
-    );
-  }
-
-  return elements;
-}
-
-function processInline(text: string) {
-  const parts: (string | React.ReactElement)[] = [];
-  let remaining = text;
-  let key = 0;
-
-  while (remaining.length > 0) {
-    // Block LaTeX $$...$$
-    const blockMath = remaining.match(/\$\$(.+?)\$\$/);
-    // Inline LaTeX $...$
-    const inlineMath = remaining.match(/\$(.+?)\$/);
-    // Bold **...**
-    const bold = remaining.match(/\*\*(.+?)\*\*/);
-    // Inline code `...`
-    const code = remaining.match(/`([^`]+)`/);
-    // Italic *...*
-    const italic = remaining.match(/(?<!\*)\*(?!\*)(.+?)\*(?!\*)/);
-
-    // Find earliest match
-    type Match = { type: string; match: RegExpMatchArray; index: number };
-    const matches: Match[] = [];
-    if (blockMath?.index !== undefined) matches.push({ type: 'blockMath', match: blockMath, index: blockMath.index });
-    if (bold?.index !== undefined) matches.push({ type: 'bold', match: bold, index: bold.index });
-    if (code?.index !== undefined) matches.push({ type: 'code', match: code, index: code.index });
-    if (inlineMath?.index !== undefined && !blockMath) matches.push({ type: 'inlineMath', match: inlineMath, index: inlineMath.index });
-    if (italic?.index !== undefined) matches.push({ type: 'italic', match: italic, index: italic.index });
-
-    if (matches.length === 0) {
-      parts.push(remaining);
-      break;
-    }
-
-    // Sort by earliest
-    matches.sort((a, b) => a.index - b.index);
-    const earliest = matches[0];
-
-    // Text before the match
-    if (earliest.index > 0) {
-      parts.push(remaining.slice(0, earliest.index));
-    }
-
-    switch (earliest.type) {
-      case 'blockMath':
-      case 'inlineMath':
-        parts.push(
-          <code key={key++} className="inline-block bg-blue-50 text-[#0068FF] px-1.5 py-0.5 rounded text-xs font-mono border border-blue-100">
-            {earliest.match[1]}
-          </code>
-        );
-        break;
-      case 'bold':
-        parts.push(
-          <strong key={key++} className="font-semibold text-[#111827]">
-            {earliest.match[1]}
-          </strong>
-        );
-        break;
-      case 'code':
-        parts.push(
-          <code key={key++} className="bg-[#F3F4F6] text-[#D946EF] px-1.5 py-0.5 rounded text-xs font-mono">
-            {earliest.match[1]}
-          </code>
-        );
-        break;
-      case 'italic':
-        parts.push(
-          <em key={key++} className="italic text-[#6B7280]">{earliest.match[1]}</em>
-        );
-        break;
-    }
-
-    remaining = remaining.slice(earliest.index + earliest.match[0].length);
-  }
-
-  return <>{parts}</>;
-}
+// Ghi nhớ cỡ khung chat giáo viên đã chọn.
+const LARGE_KEY = 'chatbot_large';
 
 // ── Quick suggestion chips ─────────────────────────────────────────────────
 
 const SUGGESTIONS = [
-  { icon: BookOpen, label: 'Find lesson', message: 'Find a physics lesson' },
-  { icon: FlaskConical, label: 'Create quiz', message: 'Give me 5 multiple choice questions about physics' },
-  { icon: HelpCircle, label: 'Explain', message: 'Explain the wave interference formula' },
+  { icon: FileQuestion, label: 'Soạn đề trắc nghiệm', message: 'Soạn 5 câu trắc nghiệm từ một bảng giảng của tôi' },
+  { icon: BarChart3, label: 'Thống kê kết quả', message: 'Thống kê các bài tập gần đây và cho biết ai chưa nộp' },
+  { icon: GitCompare, label: 'So sánh hai bảng', message: 'So sánh hai bảng giảng của tôi' },
+  { icon: Users, label: 'Quản lý học sinh', message: 'Tôi đang quản lý bao nhiêu học sinh, mỗi lớp bao nhiêu em?' },
+  { icon: Lightbulb, label: 'Tư vấn ra câu hỏi hay', message: 'Tư vấn cách ra câu trắc nghiệm hay và góp ý đề của tôi' },
 ];
+
+// ── Thẻ xác nhận tạo bài tập ───────────────────────────────────────────────
+
+function ConfirmCard({
+  pending, resolved, disabled, onDecide,
+}: {
+  pending: PendingAssignment;
+  resolved?: Resolution;
+  disabled: boolean;
+  onDecide: (action: 'approve' | 'reject') => void;
+}) {
+  // Đề đang chờ duyệt thì mở sẵn để giáo viên đọc ngay trong đoạn chat.
+  const [showQuestions, setShowQuestions] = useState(!resolved);
+  const saveOnly = pending.type === 'confirm_save_quiz';
+  return (
+    <div className="mt-3 rounded-xl border border-[#0068FF]/20 bg-white p-3 text-[12px] text-[#374151]">
+      <div className="flex items-center gap-2 font-semibold text-[#111827]">
+        <ClipboardList size={14} className="text-[#0068FF]" />
+        {saveOnly ? 'Lưu đề vào bảng' : 'Xác nhận tạo bài tập'}
+      </div>
+      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+        <dt className="text-[#6B7280]">Tiêu đề</dt><dd className="font-medium">{pending.title}</dd>
+        <dt className="text-[#6B7280]">Từ bảng</dt><dd>{pending.board_title}</dd>
+        <dt className="text-[#6B7280]">Số câu</dt><dd>{pending.num_questions}</dd>
+        {!saveOnly && (
+          <>
+            <dt className="text-[#6B7280]">Giao cho</dt><dd>{pending.students} học sinh</dd>
+            <dt className="text-[#6B7280]">Hạn nộp</dt>
+            <dd>{pending.due_date ? new Date(pending.due_date).toLocaleString('vi-VN') : 'Không đặt'}</dd>
+          </>
+        )}
+      </dl>
+      <button
+        type="button"
+        onClick={() => setShowQuestions(v => !v)}
+        className="mt-2 text-[#0068FF] hover:underline"
+      >
+        {showQuestions ? 'Ẩn đề' : 'Xem đề và đáp án'}
+      </button>
+      {showQuestions && (
+        <ol className="mt-2 space-y-2 list-decimal pl-4">
+          {pending.questions.map((q, i) => (
+            <li key={i}>
+              <div>{renderInline(q.question)}</div>
+              {q.options.map(o => (
+                <div key={o.key} className={o.key === q.correctKey ? 'font-semibold text-green-700' : 'text-[#6B7280]'}>
+                  {o.key}. {renderInline(o.text)}{o.key === q.correctKey && ' ✓'}
+                </div>
+              ))}
+            </li>
+          ))}
+        </ol>
+      )}
+      {!resolved && (
+        <p className="mt-3 text-[11px] text-[#6B7280]">
+          {saveOnly ? 'Chỉ lưu vào Quiz và Flashcard của bảng, không giao cho học sinh.' : 'Duyệt sẽ giao bài và lưu đề vào Quiz, Flashcard của bảng này.'}
+        </p>
+      )}
+      {resolved ? (
+        <div className={`mt-3 font-medium ${resolved === 'approved' ? 'text-green-700' : 'text-[#6B7280]'}`}>
+          {saveOnly && resolved === 'approved' ? 'Đã lưu' : RESOLUTION_LABELS[resolved]}
+        </div>
+      ) : (
+        <div className="mt-3 flex gap-2">
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => onDecide('approve')}
+            className="flex items-center gap-1 rounded-lg bg-[#0068FF] px-3 py-1.5 font-medium text-white hover:bg-[#0055DD] disabled:opacity-50"
+          >
+            <Check size={13} /> {saveOnly ? 'Lưu vào bảng' : 'Duyệt và tạo'}
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => onDecide('reject')}
+            className="rounded-lg border border-[#E5E7EB] px-3 py-1.5 font-medium text-[#374151] hover:bg-[#F3F4F6] disabled:opacity-50"
+          >
+            Hủy
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 // ── ChatBot Component ──────────────────────────────────────────────────────
 
@@ -198,6 +200,10 @@ export default function ChatBot() {
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId, setSessionId] = useState(() => generateSessionId());
   const [showScrollDown, setShowScrollDown] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [isLarge, setIsLarge] = useState(() => localStorage.getItem(LARGE_KEY) === '1');
+  const [sessions, setSessions] = useState<SessionSummary[]>([]);
+  const [historyError, setHistoryError] = useState('');
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -218,6 +224,11 @@ export default function ChatBot() {
   }, [isOpen]);
 
   // Track scroll position for "scroll to bottom" button
+  const toggleSize = () => {
+    localStorage.setItem(LARGE_KEY, isLarge ? '0' : '1');
+    setIsLarge(!isLarge);
+  };
+
   const handleScroll = useCallback(() => {
     if (!scrollAreaRef.current) return;
     const { scrollTop, scrollHeight, clientHeight } = scrollAreaRef.current;
@@ -239,7 +250,10 @@ export default function ChatBot() {
       timestamp: new Date(),
     };
 
-    setMessages(prev => [...prev, userMsg]);
+    setMessages(prev => [
+      ...prev.map(m => (m.pending && !m.resolved ? { ...m, resolved: 'expired' as const } : m)),
+      userMsg,
+    ]);
     setInput('');
     setIsLoading(true);
 
@@ -257,13 +271,15 @@ export default function ChatBot() {
         role: 'assistant',
         content: data.response,
         timestamp: new Date(),
+        pending: data.pending ?? undefined,
+        charts: data.charts,
       };
       setMessages(prev => [...prev, assistantMsg]);
     } catch (err: any) {
       const errorMsg: Message = {
         id: `msg-${Date.now()}-err`,
         role: 'assistant',
-        content: `⚠️ ${err.message || 'An error occurred. Please try again.'}`,
+        content: `⚠️ ${err.message || 'Đã có lỗi, vui lòng thử lại.'}`,
         timestamp: new Date(),
       };
       setMessages(prev => [...prev, errorMsg]);
@@ -272,12 +288,89 @@ export default function ChatBot() {
     }
   };
 
-  const handleClearChat = async () => {
+  // Giáo viên duyệt hoặc hủy thao tác đang chờ; server tiếp tục graph và trả kết quả.
+  const handleDecision = async (msgId: string, action: 'approve' | 'reject') => {
+    if (isLoading) return;
+    setIsLoading(true);
     try {
-      await clearSession(sessionId);
-    } catch { /* ignore */ }
+      const data = await sendMessage('', sessionId, { action });
+      const resolution: Resolution = data.expired ? 'expired' : action === 'approve' ? 'approved' : 'rejected';
+      const boardId = messages.find(m => m.id === msgId)?.pending?.board_id;
+      if (resolution === 'approved' && boardId) {
+        // Để trang bảng nạp Quiz/Flashcard mới, tránh lưu đè bằng dữ liệu cũ.
+        window.dispatchEvent(new CustomEvent('board-study-set-changed', { detail: boardId }));
+      }
+      setMessages(prev => [
+        ...prev.map(m => (m.id === msgId ? { ...m, resolved: resolution } : m)),
+        {
+          id: `msg-${Date.now()}-ai`,
+          role: 'assistant' as const,
+          content: data.response,
+          timestamp: new Date(),
+          pending: data.pending ?? undefined,
+        },
+      ]);
+    } catch (err: any) {
+      setMessages(prev => [...prev, {
+        id: `msg-${Date.now()}-err`,
+        role: 'assistant' as const,
+        content: `⚠️ ${err.message || 'Đã có lỗi, vui lòng thử lại.'}`,
+        timestamp: new Date(),
+      }]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Phiên chỉ được lưu khi có tin nhắn đầu tiên, nên tạo mới không sinh phiên rỗng.
+  const handleNewChat = () => {
     setMessages([]);
     setSessionId(generateSessionId());
+    setShowHistory(false);
+    setHistoryError('');
+  };
+
+  const handleToggleHistory = async () => {
+    if (showHistory) {
+      setShowHistory(false);
+      return;
+    }
+    setShowHistory(true);
+    setHistoryError('');
+    try {
+      setSessions(await fetchSessions());
+    } catch (err: any) {
+      setHistoryError(err.message);
+    }
+  };
+
+  const handleOpenSession = async (id: string) => {
+    setIsLoading(true);
+    setHistoryError('');
+    try {
+      setMessages(await fetchSessionMessages(id));
+      setSessionId(id);
+      setShowHistory(false);
+    } catch (err: any) {
+      setHistoryError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDeleteSession = async (id: string) => {
+    if (!window.confirm('Xóa vĩnh viễn cuộc trò chuyện này?')) return;
+    setHistoryError('');
+    try {
+      await deleteSession(id);
+      setSessions(prev => prev.filter(s => s.session_id !== id));
+      if (id === sessionId) {
+        setMessages([]);
+        setSessionId(generateSessionId());
+      }
+    } catch (err: any) {
+      setHistoryError(err.message);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -323,7 +416,7 @@ export default function ChatBot() {
       <div
         className={`
           fixed bottom-24 right-6 z-[9998]
-          w-[400px] max-w-[calc(100vw-2rem)]
+          ${isLarge ? 'w-[900px]' : 'w-[400px]'} max-w-[calc(100vw-3rem)]
           flex flex-col
           bg-white/95 backdrop-blur-xl
           border border-[#E5E7EB] rounded-3xl
@@ -335,7 +428,7 @@ export default function ChatBot() {
           }
         `}
         style={{
-          height: 'min(580px, calc(100vh - 140px))',
+          height: isLarge ? 'calc(100vh - 120px)' : 'min(580px, calc(100vh - 140px))',
           boxShadow: '0 25px 60px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.03)',
         }}
       >
@@ -347,51 +440,101 @@ export default function ChatBot() {
             </div>
             <div>
               <h3 className="text-sm font-bold text-[#111827] flex items-center gap-1.5">
-                Learning Assistant
+                Trợ lý giảng dạy
                 <Sparkles size={12} className="text-amber-400" />
               </h3>
               <p className="text-[10px] text-[#6B7280] font-medium">
-                Powered by AI • Search, Explain, Review
+                Soạn đề • Tạo bài tập • Thống kê
               </p>
             </div>
           </div>
           <div className="flex items-center gap-1">
-            {messages.length > 0 && (
-              <button
-                onClick={handleClearChat}
-                className="p-2 text-[#9CA3AF] hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors"
-                title="Clear conversation"
-              >
-                <Trash2 size={15} />
-              </button>
-            )}
+            <button
+              onClick={handleNewChat}
+              disabled={isLoading}
+              className="p-2 text-[#9CA3AF] hover:text-[#0068FF] hover:bg-[#0068FF]/5 rounded-xl transition-colors disabled:opacity-40"
+              title="Cuộc trò chuyện mới"
+            >
+              <Plus size={16} />
+            </button>
+            <button
+              onClick={handleToggleHistory}
+              disabled={isLoading}
+              className={`p-2 rounded-xl transition-colors disabled:opacity-40 ${showHistory ? 'text-[#0068FF] bg-[#0068FF]/10' : 'text-[#9CA3AF] hover:text-[#0068FF] hover:bg-[#0068FF]/5'}`}
+              title="Lịch sử trò chuyện"
+            >
+              <History size={15} />
+            </button>
+            <button
+              onClick={toggleSize}
+              className="hidden sm:block p-2 text-[#9CA3AF] hover:text-[#0068FF] hover:bg-[#0068FF]/5 rounded-xl transition-colors"
+              title={isLarge ? 'Thu về khung nhỏ' : 'Phóng to khung chat'}
+              aria-pressed={isLarge}
+            >
+              {isLarge ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+            </button>
             <button
               onClick={() => setIsOpen(false)}
               className="p-2 text-[#9CA3AF] hover:text-[#111827] hover:bg-[#F3F4F6] rounded-xl transition-colors"
-              title="Minimize"
+              title="Đóng khung chat"
             >
-              <Minimize2 size={15} />
+              <Minus size={15} />
             </button>
           </div>
         </div>
+
+        {/* ── Lịch sử các phiên ───────────────────────────────────────── */}
+        {showHistory && (
+          <div className="flex-1 overflow-y-auto px-3 py-3 space-y-1 custom-scrollbar">
+            {historyError && <p className="px-2 text-[12px] text-red-600">{historyError}</p>}
+            {sessions.length === 0 && !historyError && (
+              <p className="px-2 py-6 text-center text-[12px] text-[#9CA3AF]">Chưa có cuộc trò chuyện nào được lưu.</p>
+            )}
+            {sessions.map(s => (
+              <div
+                key={s.session_id}
+                className={`flex items-center gap-1 rounded-xl border ${s.session_id === sessionId ? 'border-[#0068FF]/30 bg-[#0068FF]/5' : 'border-transparent hover:bg-[#F3F4F6]'}`}
+              >
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => handleOpenSession(s.session_id)}
+                  className="flex-1 min-w-0 px-3 py-2 text-left"
+                >
+                  <div className="truncate text-[13px] font-medium text-[#111827]">{s.title}</div>
+                  <div className="text-[10px] text-[#9CA3AF]">{new Date(s.updated_at).toLocaleString('vi-VN')}</div>
+                </button>
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => handleDeleteSession(s.session_id)}
+                  className="mr-1 p-2 text-[#9CA3AF] hover:text-red-500 hover:bg-red-50 rounded-lg"
+                  title="Xóa cuộc trò chuyện"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* ── Messages ────────────────────────────────────────────────── */}
         <div
           ref={scrollAreaRef}
           onScroll={handleScroll}
-          className="flex-1 overflow-y-auto px-4 py-3 space-y-3 custom-scrollbar"
+          className={`flex-1 overflow-y-auto px-4 py-3 space-y-3 custom-scrollbar ${showHistory ? 'hidden' : ''}`}
         >
           {/* Welcome State */}
           {messages.length === 0 && !isLoading && (
-            <div className="flex flex-col items-center justify-center h-full text-center px-4 py-6">
+            <div className="flex flex-col items-center justify-center min-h-full text-center px-4 py-6">
               <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-3xl flex items-center justify-center mb-4 shadow-sm">
                 <Bot size={28} className="text-[#0068FF]" />
               </div>
               <h4 className="text-base font-bold text-[#111827] mb-1">
-                Hello! 👋
+                Xin chào! 👋
               </h4>
-              <p className="text-[13px] text-[#6B7280] mb-5 max-w-[280px] leading-relaxed">
-                I am your AI learning assistant. I can help you find lessons, explain formulas, and create quizzes.
+              <p className="text-[13px] text-[#6B7280] mb-5 max-w-[300px] leading-relaxed">
+                Mình giúp bạn soạn đề, tạo bài tập, xem thống kê lớp, so sánh bảng giảng và góp ý cách ra câu hỏi.
               </p>
 
               {/* Quick suggestion chips */}
@@ -433,7 +576,7 @@ export default function ChatBot() {
               {/* Bubble */}
               <div
                 className={`
-                  max-w-[82%] px-4 py-3 text-[13px] leading-relaxed
+                  max-w-[82%] ${msg.charts?.length ? 'flex-1' : ''} px-4 py-3 text-[13px] leading-relaxed
                   ${msg.role === 'user'
                     ? 'bg-gradient-to-br from-[#0068FF] to-[#0055DD] text-white rounded-2xl rounded-br-md shadow-md shadow-blue-100/40'
                     : 'bg-[#F3F4F6] text-[#374151] rounded-2xl rounded-bl-md border border-[#E5E7EB]/50'
@@ -444,8 +587,19 @@ export default function ChatBot() {
                   ? renderMarkdown(msg.content)
                   : <span className="whitespace-pre-wrap">{msg.content}</span>
                 }
+                {msg.charts?.map(c => c.kind === 'table'
+                  ? <ChatTable key={c.title} table={c} />
+                  : <ChatChart key={c.title} chart={c} />)}
+                {msg.pending && (
+                  <ConfirmCard
+                    pending={msg.pending}
+                    resolved={msg.resolved}
+                    disabled={isLoading}
+                    onDecide={(action) => handleDecision(msg.id, action)}
+                  />
+                )}
                 <div className={`text-[10px] mt-2 ${msg.role === 'user' ? 'text-white/50' : 'text-[#9CA3AF]'}`}>
-                  {msg.timestamp.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                  {msg.timestamp.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
                 </div>
               </div>
 
@@ -478,7 +632,7 @@ export default function ChatBot() {
         </div>
 
         {/* Scroll to bottom button */}
-        {showScrollDown && (
+        {showScrollDown && !showHistory && (
           <button
             onClick={scrollToBottom}
             className="absolute bottom-[72px] left-1/2 -translate-x-1/2 w-8 h-8 bg-white border border-[#E5E7EB] rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all text-[#6B7280] hover:text-[#0068FF] z-10"
@@ -488,14 +642,14 @@ export default function ChatBot() {
         )}
 
         {/* ── Input Area ──────────────────────────────────────────────── */}
-        <div className="shrink-0 px-3 py-3 border-t border-[#F3F4F6] bg-white/80 backdrop-blur-sm rounded-b-3xl">
+        <div className={`shrink-0 px-3 py-3 border-t border-[#F3F4F6] bg-white/80 backdrop-blur-sm rounded-b-3xl ${showHistory ? 'hidden' : ''}`}>
           <div className="flex items-end gap-2 bg-[#F3F4F6] rounded-2xl px-3 py-1.5 border border-transparent focus-within:border-[#0068FF]/30 focus-within:bg-white focus-within:shadow-sm transition-all">
             <textarea
               ref={inputRef}
               value={input}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about lessons, formulas, quiz..."
+              placeholder="Nhờ soạn đề, tạo bài tập, xem thống kê..."
               rows={1}
               className="flex-1 bg-transparent text-[13px] text-[#111827] placeholder-[#9CA3AF] resize-none outline-none py-2 max-h-[120px] leading-relaxed"
               style={{ height: '44px' }}
@@ -520,7 +674,7 @@ export default function ChatBot() {
             </button>
           </div>
           <p className="text-[10px] text-[#9CA3AF] text-center mt-1.5 font-medium">
-            AI can make mistakes. Check important info.
+            AI có thể sai. Hãy kiểm tra thông tin quan trọng.
           </p>
         </div>
       </div>

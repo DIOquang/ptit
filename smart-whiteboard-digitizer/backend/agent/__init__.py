@@ -1,13 +1,15 @@
 """
-AI Knowledge Management & Tutoring Agent
-=========================================
-This package contains the LangChain-powered agent that acts as a Smart Learning
-Assistant for the Whiteboard Digitization App.
+Chatbot giáo viên (LangGraph)
+==============================
+Trợ lý giúp giáo viên quản lý lớp: tìm bảng giảng, soạn đề trắc nghiệm, tạo bài tập
+(có xác nhận), thống kê kết quả, so sánh hai bảng và tư vấn cách ra câu hỏi.
 
 Modules:
-- config: Environment variables and constants
-- embeddings: Vector embedding utilities (OpenAI text-embedding-3-small)
-- tools: LangChain tools (search_whiteboards, get_whiteboard_details, generate_quiz)
-- prompts: System prompt for the agent
-- agent: Core agent logic with ReAct architecture and conversation memory
+- config: biến môi trường và hằng số
+- graph: orchestrator LangGraph (guard_in → route → skill → guard_out)
+- tools: công cụ (đọc / nháp / ghi có xác nhận)
+- guardrails: chặn đầu vào, kiểm tra tham số, kiểm tra đầu ra
+- quiz_rubric, board_compare, stats: hàm thuần tính toán (không cần LLM)
+- prompts: prompt nền và prompt từng skill
+- agent: API công khai chat_with_agent + quản lý phiên
 """

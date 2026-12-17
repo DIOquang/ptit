@@ -30,3 +30,6 @@ backend/models/
 .env.local
 .env.development
 .env.production
+
+# Langfuse chạy riêng bằng docker compose, không thuộc ảnh ứng dụng
+observability

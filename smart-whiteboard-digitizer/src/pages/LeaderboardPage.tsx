@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { submissionApi, assignmentApi } from '../services/api';
@@ -35,6 +35,14 @@ export default function LeaderboardPage() {
       .catch(console.error)
       .finally(() => setIsLoading(false));
   }, [id]);
+
+  // Chỉ giáo viên mở được hồ sơ học sinh.
+  const profileProps = (studentId: string) => user?.role !== 'teacher' ? {} : {
+    role: 'link', tabIndex: 0, title: 'View student details',
+    onClick: () => navigate(`/teacher/students?student=${studentId}`),
+    onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter') navigate(`/teacher/students?student=${studentId}`); },
+  };
+  const linkClass = user?.role === 'teacher' ? 'cursor-pointer hover:text-[#0068FF] hover:underline' : '';
 
   const goBack = () => {
     if (user?.role === 'teacher') navigate('/teacher/assignments/list');
@@ -88,7 +96,7 @@ export default function LeaderboardPage() {
                         <Medal size={18} className="text-gray-500" />
                         <span className="text-lg font-bold text-gray-700">{leaderboard[1].score}%</span>
                       </div>
-                      <p className="text-xs font-semibold text-[#6B7280] mt-1 text-center truncate w-24">
+                      <p className={`text-xs font-semibold text-[#6B7280] mt-1 text-center truncate w-24 ${linkClass}`} {...profileProps(leaderboard[1].student_id)}>
                         {leaderboard[1].student_name}
                       </p>
                     </div>
@@ -106,7 +114,7 @@ export default function LeaderboardPage() {
                         <Trophy size={22} />
                         <span className="text-2xl font-bold">{leaderboard[0].score}%</span>
                       </div>
-                      <p className="text-xs font-bold text-[#111827] mt-1 text-center truncate w-28">
+                      <p className={`text-xs font-bold text-[#111827] mt-1 text-center truncate w-28 ${linkClass}`} {...profileProps(leaderboard[0].student_id)}>
                         {leaderboard[0].student_name}
                       </p>
                     </div>
@@ -123,7 +131,7 @@ export default function LeaderboardPage() {
                         <Medal size={18} className="text-amber-700" />
                         <span className="text-lg font-bold text-amber-800">{leaderboard[2].score}%</span>
                       </div>
-                      <p className="text-xs font-semibold text-[#6B7280] mt-1 text-center truncate w-24">
+                      <p className={`text-xs font-semibold text-[#6B7280] mt-1 text-center truncate w-24 ${linkClass}`} {...profileProps(leaderboard[2].student_id)}>
                         {leaderboard[2].student_name}
                       </p>
                     </div>
@@ -168,7 +176,7 @@ export default function LeaderboardPage() {
                           >
                             {entry.student_name[0]?.toUpperCase()}
                           </div>
-                          <span className="text-sm text-[#111827] truncate">
+                          <span className={`text-sm text-[#111827] truncate ${linkClass}`} {...profileProps(entry.student_id)}>
                             {entry.student_name}
                             {isCurrentUser && (
                               <span className="text-[#0068FF] text-xs ml-1">(You)</span>

@@ -198,4 +198,21 @@ export interface StudentInfo {
   email: string;
   full_name: string;
   avatar_color: string;
+  classroom?: string | null;
+}
+
+export interface StudentDetail extends StudentInfo {
+  created_at?: string;
+  submitted: number;
+  average_score: number | null;
+  assignments: {
+    id: string;
+    title: string;
+    due_date?: string | null;
+    score: number | null;
+    submitted_at: string | null;
+    time_spent_sec: number | null;
+    strengths: string | null;
+    improvements: string | null;
+  }[];
 }

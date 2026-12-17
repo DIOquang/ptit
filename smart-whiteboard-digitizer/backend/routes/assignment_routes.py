@@ -7,8 +7,9 @@ from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
 from bson import ObjectId
 from auth import get_current_user, require_role
-from grading import public_questions, validate_questions, normalize_questions
-from security import require_owned_boards, sanitize_board_for_student
+from grading import public_questions, normalize_questions
+from security import sanitize_board_for_student
+from assignment_service import create_assignment_doc, ServiceError
 
 router = APIRouter(prefix="/api/assignments", tags=["assignments"])
 
@@ -34,36 +35,24 @@ async def create_assignment(
     assignment: AssignmentCreate,
     current_user: dict = Depends(require_role("teacher")),
 ):
-    await require_owned_boards(db, current_user["user_id"], [assignment.board_id])
-
     try:
-        questions = validate_questions(assignment.quiz_questions)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    student_ids = set(assignment.assigned_to)
-    if not all(ObjectId.is_valid(s) for s in student_ids) or await db["users"].count_documents(
-        {"_id": {"$in": [ObjectId(s) for s in student_ids]}, "role": "student"}
-    ) != len(student_ids):
-        raise HTTPException(status_code=400, detail="assigned_to must contain student IDs only")
-
-    try:
-        doc = {
-            "teacher_id": current_user["user_id"],
-            "board_id": assignment.board_id,
-            "title": assignment.title,
-            "quiz_questions": questions,
-            "flashcards": assignment.flashcards,
-            "assigned_to": list(student_ids),
-            "due_date": assignment.due_date,
-            "created_at": datetime.now(timezone.utc).isoformat(),
-        }
-        result = await db["assignments"].insert_one(doc)
-        return {"id": str(result.inserted_id), "status": "success"}
+        assignment_id = await create_assignment_doc(
+            db,
+            current_user["user_id"],
+            title=assignment.title,
+            board_id=assignment.board_id,
+            quiz_questions=assignment.quiz_questions,
+            flashcards=assignment.flashcards,
+            assigned_to=assignment.assigned_to,
+            due_date=assignment.due_date,
+        )
+    except ServiceError as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
     except Exception as e:
         import logging
         logging.error(f"Error creating assignment: {str(e)}")
         raise HTTPException(status_code=500, detail="Database error")
+    return {"id": assignment_id, "status": "success"}
 
 
 @router.get("")

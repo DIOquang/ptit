@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useBoards } from '../contexts/BoardContext';
@@ -69,10 +69,18 @@ export default function TeacherAssignmentsList() {
           {[
             { icon: ImageIcon, label: 'Lessons (Boards)', value: boards.length, color: 'bg-blue-50 text-[#0068FF]' },
             { icon: ClipboardList, label: 'Assigned Exercises', value: assignments.length, color: 'bg-purple-50 text-purple-600' },
-            { icon: Users, label: 'Students', value: totalStudents, color: 'bg-emerald-50 text-emerald-600' },
+            { icon: Users, label: 'Students', value: totalStudents, color: 'bg-emerald-50 text-emerald-600', to: '/teacher/students' },
             { icon: Trophy, label: 'Submissions', value: totalSubmissions, color: 'bg-amber-50 text-amber-600' },
           ].map((stat) => (
-            <div key={stat.label} className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-sm hover:shadow-md transition-shadow">
+            <div
+              key={stat.label}
+              {...('to' in stat && stat.to ? {
+                role: 'link', tabIndex: 0, title: 'View students',
+                onClick: () => navigate(stat.to!),
+                onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter') navigate(stat.to!); },
+              } : {})}
+              className={`bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-sm hover:shadow-md transition-shadow ${'to' in stat ? 'cursor-pointer hover:border-emerald-400' : ''}`}
+            >
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${stat.color}`}>
                 <stat.icon size={20} />
               </div>
@@ -175,7 +183,7 @@ export default function TeacherAssignmentsList() {
                     <div>
                       <h4 className="font-bold text-[#111827]">{a.title}</h4>
                       <p className="text-xs text-[#6B7280]">
-                        Lesson: <span className="font-medium text-[#374151]">{a.board_title || 'N/A'}</span> · {a.quiz_questions?.length || 0} questions
+                        Lesson: <span className="font-medium text-[#374151]">{a.board_title || 'N/A'} #{a.board_id}</span> · {a.quiz_questions?.length || 0} questions
                       </p>
                     </div>
                   </div>

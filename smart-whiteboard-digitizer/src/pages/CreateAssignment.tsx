@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { MathText } from '../lib/mathText';
+import { BoardName } from '../components/BoardName';
 import { useNavigate } from 'react-router-dom';
 import { assignmentApi, studentApi } from '../services/api';
 import { generateFlashcards, generateQuiz } from '../lib/gemini';
@@ -265,7 +267,7 @@ export default function CreateAssignment() {
                       <img src={b.thumbnail || b.originalImage} alt={b.title} className="w-full h-full object-cover" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-sm text-[#111827] truncate">{b.title}</h4>
+                      <h4 className="font-semibold text-sm text-[#111827]"><BoardName title={b.title} id={b.id} /></h4>
                       <p className="text-[10px] text-[#6B7280]">{new Date(b.timestamp).toLocaleDateString()}</p>
                     </div>
                   </button>
@@ -346,7 +348,7 @@ export default function CreateAssignment() {
                         <span className="w-6 h-6 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[10px] font-bold text-[#6B7280] shrink-0">
                           {i + 1}
                         </span>
-                        <p className="text-sm text-[#374151] font-medium leading-relaxed">{q.question}</p>
+                        <p className="text-sm text-[#374151] font-medium leading-relaxed min-w-0"><MathText text={q.question} /></p>
                       </div>
                     </div>
                   ))}
@@ -489,7 +491,7 @@ export default function CreateAssignment() {
             </div>
             <div>
               <span className="text-xs uppercase font-bold tracking-wider text-[#9CA3AF]">Lesson</span>
-              <p className="font-semibold text-[#111827] mt-1">{selectedBoard?.title}</p>
+              <p className="font-semibold text-[#111827] mt-1"><BoardName title={selectedBoard?.title} id={selectedBoard?.id} /></p>
             </div>
             <div>
               <span className="text-xs uppercase font-bold tracking-wider text-[#9CA3AF]">Questions</span>
