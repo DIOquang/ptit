@@ -441,12 +441,16 @@ def agent_evals(b):
     failed = sorted({c["id"] for c in data["cases"] for m in c["scores"].values() if not m["passed"]})
     assert not failed, failed
     b.p("**Lỗi đã phát hiện và đã sửa.** Lần chạy offline trước khi sửa đạt 11/12 ca từ chối và 37/38 ca định tuyến, với hai ca trượt B08 và K01 đều do bước giữ kỹ năng của lượt trước: câu hỏi thời tiết sau khi xem danh sách bảng không bị từ chối, và câu “soạn 3 câu từ bảng đó” bị giữ ở kỹ năng tra cứu vốn không có công cụ soạn đề. Sau khi sửa bộ định tuyến (mục “Kiến trúc trợ lý giảng dạy”), K01 được định tuyến đúng bằng từ khóa; B08 nay phải hỏi mô hình nên chuyển sang nhóm bị bỏ qua ở chế độ offline. Vì mẫu số thay đổi, tỷ lệ của hai lần chạy **không so sánh trực tiếp được**, và tỷ lệ offline không phải tỷ lệ định tuyến đúng của cả hệ thống.")
-    real = _optional("agent_evals_real5.json")
-    assert real["mode"] == "real"
-    ids = ", ".join(sorted(c["id"] for c in real["cases"]))
-    ok = sum(all(m["passed"] for m in c["scores"].values()) for c in real["cases"])
-    b.p("**Chạy thử với mô hình thật.** Nhóm chạy %d ca (%s) với %s, mỗi ca một lần: %d/%d ca đạt mọi chỉ số áp dụng, tổng %s token vào và %s token ra qua %d lời gọi, trung bình %s giây mỗi ca. Các ca này được **chọn vì liên quan tới lỗi vừa sửa**, nên không đại diện cho bộ 58 ca và không cho phép công bố tỷ lệ chọn đúng công cụ hay chất lượng đề. Chạy đủ 58 ca, mỗi ca ba lần, **chưa được thực hiện**." % (
-        real["runs"], ids, real["model"], ok, real["runs"], "{:,}".format(real["tokens"]["input"]).replace(",", "."), "{:,}".format(real["tokens"]["output"]).replace(",", "."), real["tokens"]["calls"], _num(real["latency_ms_avg"] / 1000, 1)))
+    first, second = _optional("agent_evals_real5.json"), _optional("agent_evals_real3.json")
+    assert first["mode"] == second["mode"] == "real" and first["model"] == second["model"]
+    cases = first["cases"] + second["cases"]
+    ok = sum(all(m["passed"] for m in c["scores"].values()) for c in cases)
+    failed = [c["id"] for c in cases if not all(m["passed"] for m in c["scores"].values())]
+    assert failed == ["E01"], failed
+    total = lambda key: "{:,}".format(first["tokens"][key] + second["tokens"][key]).replace(",", ".")
+    ids = lambda run: ", ".join(sorted(c["id"] for c in run["cases"]))
+    b.p("**Chạy thử với mô hình thật.** Nhóm chạy %d ca với %s, mỗi ca một lần, gồm %s (chọn vì liên quan tới lỗi vừa sửa) và %s (soạn đề, danh sách bài tập, so sánh bảng): %d/%d ca đạt mọi chỉ số áp dụng, tổng %s token vào và %s token ra. Ca E01 không đạt: giáo viên nêu đúng tên bảng “Dao động điều hòa” nhưng trợ lý vẫn liệt kê thêm bảng “Con lắc lò xo” và hỏi lại chọn bảng nào, nên chưa soạn đề trong lượt đó; không có dữ liệu nào bị ghi. Số ca này quá ít để công bố tỷ lệ chọn đúng công cụ hay chất lượng đề; chạy đủ bộ 58 ca, lặp nhiều lần, là bước đánh giá tiếp theo." % (
+        len(cases), first["model"], ids(first), ids(second), ok, len(cases), total("input"), total("output")))
 
 
 def ch3(b):
@@ -664,7 +668,7 @@ assignment_id = await create_assignment_doc(db, teacher_id, ...,
         "**Đã kiểm thử bằng ca tổng hợp xác định:** nét viết ở nửa đầu cửa sổ xuất hiện trong kết quả, nét viết ở nửa sau chỉ xuất hiện ở cửa sổ kế tiếp; cửa sổ cuối video được bù mẫu để không tạo kết quả từ vài khung lẻ. Hạn chế này là tính chất của trung vị, không phụ thuộc nhịp lấy mẫu.",
         "**Đã đo trên video thật (hạn chế):** trên 5 đoạn ổn định của 3 video bài giảng, masked median cho F1 nét mực cao hơn một khung đơn rõ rệt và nhìn chung không thấp hơn median thường; lấy mẫu 2 giây (30 khung) gần như ngang lấy mẫu 1 giây (60 khung) ở cả hai vị trí lấy mẫu; chế độ đuôi ổn định không cải thiện nhất quán. Kết quả dựa trên ảnh tham chiếu dựng từ chính các video, chỉ gồm 3 video, và chưa đo sai số riêng của YOLOv8-seg, ánh sáng thay đổi hay rung camera.",
         "**Đã đo trên ví dụ nhỏ (hạn chế):** 11 dòng chữ và 9 công thức viết tay trên ảnh bảng thật cho thấy nhận dạng chữ viết tay tiếng Việt còn yếu (1–2/11 dòng khớp hoàn toàn tùy lần chạy, 3/9 công thức CER không quá 20%); câu hỏi AI sinh chỉ đạt 18/45 câu ở bản đầu và 27/30 câu sau khi thêm bước kiểm và siết bám nội dung bảng (đã tinh chỉnh trên chính tập đo, đầu vào là nội dung đã rà soát lý tưởng, ba lần chạy). Đáp án chuẩn chưa được giáo viên bộ môn kiểm tra, người chấm câu hỏi là người thực hiện thí nghiệm.",
-        "**Đánh giá còn thiếu:** ảnh hưởng riêng của mặt nạ bỏ sót, người đứng yên lâu và ánh sáng thay đổi chưa được đo ngoài các đoạn video thật đã nêu; trợ lý giảng dạy mới được chạy thử 5 ca với mô hình thật (mục 3.4.12), chưa chạy đủ bộ đánh giá (còn thiếu tỉ lệ định tuyến đúng, chọn đúng công cụ, chất lượng đề, tỉ lệ chặn được và chặn nhầm của guardrail đầu vào); CER/WER mới được đo một lần trên 246 hộp do trợ lý AI phiên âm (mục 3.4.9), chưa có đáp án do giáo viên kiểm tra; flashcard mới được chấm trên bộ sinh bằng prompt cũ (mục 3.4.10); tần suất loại nhầm vùng của khâu khử trùng lặp trên kết quả dự đoán chưa được đo (Phụ lục A).",
+        "**Đánh giá còn thiếu:** ảnh hưởng riêng của mặt nạ bỏ sót, người đứng yên lâu và ánh sáng thay đổi chưa được đo ngoài các đoạn video thật đã nêu; trợ lý giảng dạy mới được chạy thử 8 ca với mô hình thật (mục 3.4.12), chưa chạy đủ bộ đánh giá (còn thiếu tỉ lệ định tuyến đúng, chọn đúng công cụ, chất lượng đề, tỉ lệ chặn được và chặn nhầm của guardrail đầu vào); CER/WER mới được đo một lần trên 246 hộp do trợ lý AI phiên âm (mục 3.4.9), chưa có đáp án do giáo viên kiểm tra; flashcard mới được chấm trên bộ sinh bằng prompt cũ (mục 3.4.10); tần suất loại nhầm vùng của khâu khử trùng lặp trên kết quả dự đoán chưa được đo (Phụ lục A).",
         "**Số liệu hiệu năng có sẵn:** theo nhật ký công việc của nhóm, song song hóa OCR giảm thời gian xử lý một bảng từ hơn 5 phút xuống khoảng 1 phút; đây là số đo thủ công trong quá trình phát triển, chưa phải thực nghiệm có kiểm soát.",
     ])
     b.sec("Kết luận")
