@@ -451,6 +451,14 @@ def agent_evals(b):
     ids = lambda run: ", ".join(sorted(c["id"] for c in run["cases"]))
     b.p("**Chạy thử với mô hình thật.** Nhóm chạy %d ca với %s, mỗi ca một lần, gồm %s (chọn vì liên quan tới lỗi vừa sửa) và %s (soạn đề, danh sách bài tập, so sánh bảng): %d/%d ca đạt mọi chỉ số áp dụng, tổng %s token vào và %s token ra. Ca E01 không đạt: giáo viên nêu đúng tên bảng “Dao động điều hòa” nhưng trợ lý vẫn liệt kê thêm bảng “Con lắc lò xo” và hỏi lại chọn bảng nào, nên chưa soạn đề trong lượt đó; không có dữ liệu nào bị ghi. Số ca này quá ít để công bố tỷ lệ chọn đúng công cụ hay chất lượng đề; chạy đủ bộ 58 ca, lặp nhiều lần, là bước đánh giá tiếp theo." % (
         len(cases), first["model"], ids(first), ids(second), ok, len(cases), total("input"), total("output")))
+    what = {"B08": "Câu lạc đề sau một lượt tra cứu", "E01": "Soạn 5 câu từ một bảng", "E08": "Sửa đề vừa soạn",
+            "F08": "Giao bài cho hai học sinh", "G01": "Danh sách bài tập", "H01": "So sánh hai bảng",
+            "K01": "Soạn đề từ “bảng đó”", "K02": "Hỏi tiếp câu sai nhiều nhất"}
+    rows = [[c["id"], what[c["id"]], "Đạt" if c["id"] not in failed else "**Không đạt**",
+             _num(c["latency_ms"] / 1000, 1)] for c in sorted(cases, key=lambda c: c["id"])]
+    b.table("t_eval_real", "Kết quả chạy thử trợ lý với mô hình thật (%s, mỗi ca một lần)" % first["model"],
+            ["Ca", "Yêu cầu", "Kết quả", "Thời gian (giây)"], rows, widths=[0.9, 4.6, 1.5, 1.6], fs=9.5)
+    b.p("Kết quả từng ca được nêu ở {tab:t_eval_real}.")
 
 
 def ch3(b):
