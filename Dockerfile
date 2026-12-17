@@ -30,7 +30,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Upgrade pip to latest version and install CPU-only PyTorch and hf_transfer
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir hf_transfer && \
-    pip install --no-cache-dir torch torchvision --extra-index-url https://download.pytorch.org/whl/cpu
+    pip install --no-cache-dir torch==2.12.1 torchvision==0.27.1 --index-url https://download.pytorch.org/whl/cpu
 
 # Copy backend requirements and install dependencies
 COPY smart-whiteboard-digitizer/backend/requirements.txt ./backend/requirements.txt

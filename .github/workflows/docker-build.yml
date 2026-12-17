@@ -1,0 +1,65 @@
+name: docker-build
+
+on:
+  push:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - smart-whiteboard-digitizer/**
+      - .github/workflows/docker-build.yml
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost
+
+      - name: Build image
+        run: |
+          set -o pipefail
+          docker build -t app . 2>&1 | tee build.log
+
+      - name: Health check
+        run: |
+          set -o pipefail
+          docker run -d --name web --network host \
+            -e JWT_SECRET="$(openssl rand -hex 32)" \
+            -e MONGODB_URI=mongodb://localhost:27017 app
+          for _ in $(seq 60); do
+            curl -fs http://localhost:8000/api/health | tee health.json && exit 0
+            sleep 5
+          done
+          docker logs web 2>&1 | tee build.log
+          exit 1
+
+      - name: Model smoke test
+        run: |
+          set -o pipefail
+          docker run --rm app python backend/scripts/smoke_image.py 2>&1 | tee build.log
+
+      # Chú thích đọc được qua API công khai, không cần đăng nhập.
+      - name: Report result
+        if: success()
+        run: |
+          escape() { sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'; }
+          docker image inspect app --format '{{.Size}}' | awk '{printf "::notice title=image-size::%.2f GB\n", $1/1e9}'
+          echo "::notice title=health::$(cat health.json)"
+          echo "::notice title=smoke::$(grep ' OK' build.log | escape)"
+          docker run --rm app pip freeze > freeze.txt
+          split -l 90 freeze.txt part-
+          for f in part-*; do echo "::notice title=freeze-$f::$(escape < "$f")"; done
+
+      - name: Report failure
+        if: failure()
+        run: |
+          echo "::error title=log-tail::$(tail -n 60 build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
