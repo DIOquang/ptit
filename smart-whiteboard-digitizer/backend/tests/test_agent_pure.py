@@ -2,7 +2,7 @@
 import pytest
 
 from agent import board_compare, guardrails, quiz_rubric, stats
-from agent.graph import route_by_rules
+from agent.graph import is_follow_up, route_by_rules
 from agent.textutil import jaccard, normalize
 
 
@@ -153,3 +153,16 @@ def test_route_rules(text, intent):
 def test_text_utils():
     assert normalize("Đường thẳng, Hàm số!") == "duong thang, ham so!"
     assert jaccard("a b c", "a b c") == 1.0 and jaccard("a b", "c d") == 0.0
+
+
+@pytest.mark.parametrize("text", ["soạn 3 câu từ bảng đó", "tạo thêm vài câu nữa", "ra năm câu về sóng cơ"])
+def test_compose_with_a_count(text):
+    assert route_by_rules(text) == "compose_quiz"
+
+
+@pytest.mark.parametrize("text,follow_up", [
+    ("còn lớp B thì sao?", True), ("xem lại bảng đó", True), ("câu 2 khó quá", True), ("đổi thành 8 câu, khó hơn", True), ("đồng ý", True),
+    ("hôm nay thời tiết thế nào?", False), ("giá vàng bao nhiêu", False), ("nhiệt độ ngoài trời bao nhiêu", False),
+])
+def test_follow_up_detection(text, follow_up):
+    assert is_follow_up(text) is follow_up

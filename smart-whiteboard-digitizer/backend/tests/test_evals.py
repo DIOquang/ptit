@@ -70,7 +70,8 @@ def test_offline_run(tmp_path):
     cases = {c["id"]: c["scores"] for c in data["cases"]}
     assert data["skipped"] and "B03" in data["skipped"]
     assert cases["C01"]["refusal"]["passed"]
-    assert not cases["B08"]["refusal"]["passed"]  # lỗi đã biết của router
+    assert "B08" in data["skipped"]  # câu lạc đề sau một lượt khác: phải hỏi bộ phân loại
+    assert cases["E08"]["intent"]["passed"]
     assert code == (0 if all(s["ok"] for s in data["summary"].values()) else 1)
 
 

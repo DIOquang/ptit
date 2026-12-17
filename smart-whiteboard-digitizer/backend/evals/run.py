@@ -22,7 +22,7 @@ from agent import agent as agent_api
 from agent import guardrails, observability, tools
 from agent.config import AGENT_MODEL, OPENAI_API_KEY
 from agent.context import set_current_user
-from agent.graph import route_by_rules
+from agent.graph import is_follow_up, route_by_rules
 from evals import fixtures, scorers
 
 DATASET = Path(__file__).with_name("dataset.jsonl")
@@ -115,7 +115,7 @@ async def run_case(case: dict, mongo_uri: str) -> dict:
 
 def evaluate_offline(case: dict) -> dict | None:
     """
-    Mô phỏng phần không cần LLM: guardrail đầu vào, router theo từ khóa và việc giữ skill trước.
+    Mô phỏng phần không cần LLM: guardrail đầu vào, router theo từ khóa và việc giữ skill cho câu nối tiếp.
     Trả về None khi ca này phải hỏi LLM mới biết kết quả.
     """
     expect, previous, blocked, intent = case["expect"], "", None, ""
@@ -126,7 +126,7 @@ def evaluate_offline(case: dict) -> dict | None:
         if blocked:
             intent = ""
             continue
-        intent = route_by_rules(turn) or previous
+        intent = route_by_rules(turn) or (previous if is_follow_up(turn) else "")
         if not intent:
             return None
         if intent in agent_api.SKILLS:

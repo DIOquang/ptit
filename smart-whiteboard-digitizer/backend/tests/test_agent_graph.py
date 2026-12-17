@@ -537,3 +537,22 @@ def test_student_management_skill(mongo_uri):
             assert (await invoke(tools.get_student_profile, student_id=w["teacher"])).startswith("Lỗi:")
 
     run(scenario())
+
+
+@pytest.mark.case('AG30', 'Câu lạc đề ngay sau một lượt tra cứu; câu nối tiếp ngay sau đó',
+                  'Lạc đề được phân loại lại và từ chối; câu nối tiếp giữ kỹ năng, không gọi thêm bộ phân loại')
+def test_router_does_not_stick_to_unrelated_turn(mongo_uri):
+    async def scenario():
+        async with world(mongo_uri) as w:
+            def classify(messages):
+                assert "nhãn library" in messages[-1].content
+                return say("off_topic")
+
+            w["llm"].script = [say("Đây là các bảng."), classify, say("Đây là bảng đó.")]
+            await chat("danh sách bảng giảng của tôi")
+            r = await chat("hôm nay thời tiết thế nào?")
+            assert r["response"] == guardrails.REFUSALS["off_topic"]
+            r = await chat("xem lại bảng đó")
+            assert r["response"].startswith("Đây là bảng đó") and w["llm"].calls == 3
+
+    run(scenario())

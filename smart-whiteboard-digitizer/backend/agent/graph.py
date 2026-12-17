@@ -67,6 +67,13 @@ _RULES = (
     ("library", ("tim bang", "bang nao", "danh sach bang", "bang giang", "bai giang", "xem bang", "noi dung bang")),
 )
 _GREETING = re.compile(r"^(xin chao|chao|hello|hi|hey)\b|ban (la ai|lam duoc gi|giup duoc gi)|giup gi")
+# "soạn 3 câu", "tạo thêm vài câu": số lượng chen giữa nên so chuỗi cố định ở trên không bắt được.
+_COMPOSE = re.compile(r"\b(soan|tao|sinh|ra)( them)?( (\d+|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|vai|may))? cau\b")
+# Dấu hiệu câu nối tiếp lượt trước. Danh từ đứng trước "đó/này/..." để "hôm nay" không khớp.
+_FOLLOW_UP = re.compile(
+    r"\b(bang|bai|de|cau|lop|em|ban|hoc sinh) (do|nay|ay|kia|tren)\b"
+    r"|\bvua (roi|tao|soan|xem)\b|\bthi sao\b|^(con|the con|them|tiep|doi|sua|bo|thay)\b|\bcau (so )?\d"
+    r"|^(co|khong|ok|dong y|duoc|duoc roi|tiep tuc)$")
 _LABELS = SKILLS + ("chitchat", "off_topic")
 
 
@@ -76,20 +83,26 @@ def route_by_rules(text: str) -> Optional[str]:
         # "học sinh lớp A chưa nộp" là câu hỏi về bài tập, không phải quản lý học sinh.
         if intent == "students" and "nop" in norm:
             continue
-        if any(k in norm for k in keywords):
+        if any(k in norm for k in keywords) or (intent == "compose_quiz" and _COMPOSE.search(norm)):
             return intent
     if _GREETING.search(norm):
         return "chitchat"
     return None
 
 
-async def classify_with_llm(text: str) -> str:
+def is_follow_up(text: str) -> bool:
+    return bool(_FOLLOW_UP.search(normalize(text).strip(" .?!")))
+
+
+async def classify_with_llm(text: str, previous: str = "") -> str:
+    context = (f"Lượt trước giáo viên đang dùng nhãn {previous}; chỉ chọn lại nhãn đó nếu yêu cầu mới "
+               "nối tiếp cùng công việc. " if previous else "")
     prompt = (
         "Phân loại yêu cầu của giáo viên vào đúng MỘT nhãn: "
         + ", ".join(_LABELS)
         + ". library=tìm/xem bảng giảng; compose_quiz=soạn đề; create_assignment=giao bài; "
         "class_stats=thống kê kết quả bài tập; students=quản lý, đếm, xem thông tin học sinh; compare_boards=so sánh hai bảng; quiz_advisor=tư vấn cách ra câu hỏi; "
-        "off_topic=không liên quan dạy học. Chỉ trả về nhãn.\n\nYêu cầu: " + text[:1000]
+        "off_topic=không liên quan dạy học. Chỉ trả về nhãn. " + context + "\n\nYêu cầu: " + text[:1000]
     )
     try:
         reply = await get_llm().ainvoke(prompt)
@@ -97,7 +110,7 @@ async def classify_with_llm(text: str) -> str:
         return label if label in _LABELS else "off_topic"
     except Exception:
         logger.exception("intent classification failed")
-        return "off_topic"
+        return previous or "off_topic"
 
 
 # ── Tiện ích ────────────────────────────────────────────────────────────────
@@ -156,10 +169,11 @@ async def guard_in(state: AgentState) -> dict:
 async def route(state: AgentState) -> dict:
     text = _text(state["messages"][-1])
     intent, route_by = route_by_rules(text), "rule"
+    previous = state.get("last_intent") or ""
+    if not intent and previous and is_follow_up(text):
+        intent, route_by = previous, "sticky"
     if not intent:
-        intent, route_by = state.get("last_intent"), "sticky"
-    if not intent:
-        intent, route_by = await classify_with_llm(text), "llm"
+        intent, route_by = await classify_with_llm(text, previous), "llm"
     return {"intent": intent, "route_by": route_by}
 
 

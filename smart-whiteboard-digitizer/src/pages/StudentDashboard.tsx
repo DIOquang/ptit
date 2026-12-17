@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { assignmentApi } from '../services/api';
 import type { Assignment } from '../types';
 import {
-  ClipboardList, Trophy, Calendar, ArrowRight,
+  ClipboardList, Calendar, ArrowRight,
   CheckCircle2, Clock, BookOpen, BarChart3, GraduationCap, Sparkles
 } from 'lucide-react';
 import JoinClass from '../components/JoinClass';
@@ -71,12 +71,6 @@ export default function StudentDashboard() {
                 Welcome, {user?.full_name} 👋
               </h2>
               <p className="text-[#6B7280] font-medium">You have <span className="text-[#0068FF]">{pending.length} assignments</span> waiting to be completed</p>
-            </div>
-            <div className="flex items-center gap-2 bg-blue-50 px-4 py-2 rounded-2xl border border-blue-100">
-              <Trophy className="text-[#0068FF]" size={20} />
-              <div className="text-sm">
-                <span className="text-[#6B7280]">Your Rank:</span> <span className="font-bold text-[#0068FF]">Top 5%</span>
-              </div>
             </div>
           </div>
 
