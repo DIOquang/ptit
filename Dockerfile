@@ -33,8 +33,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir torch==2.12.1 torchvision==0.27.1 --index-url https://download.pytorch.org/whl/cpu
 
 # Copy backend requirements and install dependencies
-COPY smart-whiteboard-digitizer/backend/requirements.txt ./backend/requirements.txt
-RUN pip install --no-cache-dir -r backend/requirements.txt
+COPY smart-whiteboard-digitizer/backend/requirements.txt smart-whiteboard-digitizer/backend/constraints.txt ./backend/
+RUN pip install --no-cache-dir -r backend/requirements.txt -c backend/constraints.txt
 
 # Copy backend code
 COPY smart-whiteboard-digitizer/backend/ ./backend/
