@@ -1,0 +1,27 @@
+{
+ "images": 138,
+ "boxes": 1876,
+ "pairs_removed_iou_gt_08": 0,
+ "pairs_nested_kept": 315,
+ "nested_by_class_pair": {
+  "Graph/Text": 175,
+  "Graph/Math": 132,
+  "Math/Math": 1,
+  "Graph/Graph": 2,
+  "Math/Text": 5
+ },
+ "max_nested_iou": 0.52,
+ "nested_iou_gt_05": [
+  {
+   "file": "033.txt",
+   "pair": [
+    "Text",
+    "Math"
+   ],
+   "iou": 0.52,
+   "cover_of_smaller": 1.0,
+   "area_ratio": 0.52
+  }
+ ],
+ "removed_examples": []
+}

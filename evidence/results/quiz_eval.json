@@ -1,0 +1,3108 @@
+{
+ "reviewer": "Claude (chưa có người chấm độc lập)",
+ "round1": {
+  "data": {
+   "mode": "new",
+   "runs": [
+    [
+     {
+      "board": "Video 1",
+      "cards": [
+       {
+        "question": "Dòng điện không đổi là gì?",
+        "answer": "Dòng điện không đổi là dòng điện có cường độ không thay đổi theo thời gian."
+       },
+       {
+        "question": "Công thức tính điện lượng?",
+        "answer": "q = n.e, trong đó n là số electron và e = 1,6.10^{-19}C."
+       },
+       {
+        "question": "Công thức tính cường độ dòng điện?",
+        "answer": "I = \\frac{q}{t}"
+       },
+       {
+        "question": "Công thức Ohm cho đoạn mạch chỉ có R?",
+        "answer": "I = \\frac{U}{R}"
+       },
+       {
+        "question": "Công thức tính điện trở R1?",
+        "answer": "R_{1} = \\frac{U_{1}}{I_{1}}"
+       }
+      ],
+      "questions": [
+       {
+        "question": "Công thức nào sau đây đúng để tính cường độ dòng điện I khi biết điện lượng q và thời gian t?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = q \\times t"
+         },
+         {
+          "key": "b",
+          "text": "I = \\frac{q}{t}"
+         },
+         {
+          "key": "c",
+          "text": "I = q + t"
+         },
+         {
+          "key": "d",
+          "text": "I = \\frac{t}{q}"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Điện lượng q được tính theo công thức nào dưới đây?",
+        "options": [
+         {
+          "key": "a",
+          "text": "q = U.R"
+         },
+         {
+          "key": "b",
+          "text": "q = I.t"
+         },
+         {
+          "key": "c",
+          "text": "q = n.e"
+         },
+         {
+          "key": "d",
+          "text": "q = \\frac{U}{R}"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Giá trị của điện tích nguyên tố e là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "9,11.10^{-31} C"
+         },
+         {
+          "key": "b",
+          "text": "3,14.10^{-19} C"
+         },
+         {
+          "key": "c",
+          "text": "1,6.10^{-19} C"
+         },
+         {
+          "key": "d",
+          "text": "1,6.10^{19} C"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Theo định luật Ôm, công thức nào đúng cho đoạn mạch chỉ có điện trở R?",
+        "options": [
+         {
+          "key": "a",
+          "text": "U = I + R"
+         },
+         {
+          "key": "b",
+          "text": "I = U \\times R"
+         },
+         {
+          "key": "c",
+          "text": "R = I \\times U"
+         },
+         {
+          "key": "d",
+          "text": "I = \\frac{U}{R}"
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Công thức tính điện trở R_{1} của một đoạn mạch là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "R_{1} = U_{1} + I_{1}"
+         },
+         {
+          "key": "b",
+          "text": "R_{1} = \\frac{U_{1}}{I_{1}}"
+         },
+         {
+          "key": "c",
+          "text": "R_{1} = I_{1} \\div U_{1}"
+         },
+         {
+          "key": "d",
+          "text": "R_{1} = U_{1} \\times I_{1}"
+         }
+        ],
+        "correctKey": "b"
+       }
+      ],
+      "meta": {
+       "candidates": 9,
+       "kept": 8,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Formula I = q/t is directly stated on the board and only one correct option matches."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Formula q = n.e is directly stated and uniquely correct among options."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Value e=1.6x10^-19 C is explicitly given and only one correct option."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Ohm's law I=U/R is stated and uniquely correct among options."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Formula R1=U1/I1 is given and only one correct option."
+        },
+        {
+         "id": "q6",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Definition of constant current is not stated or derivable from the board."
+        },
+        {
+         "id": "q7",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Formula q=n.e is given and uniquely correct."
+        },
+        {
+         "id": "q8",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "I=q*t is not correct per board; only option a is incorrect as asked."
+        },
+        {
+         "id": "q9",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "To calculate R1=U1/I1, U1 and I1 are needed, uniquely correct option."
+        }
+       ]
+      }
+     },
+     {
+      "board": "Video 4",
+      "cards": [
+       {
+        "question": "Chuyên đề về gì?",
+        "answer": "CÁC ĐẶC TRƯNG CỦA DÒNG ĐIỆN XOAY CHIỀU"
+       },
+       {
+        "question": "Giá trị hiệu dụng là gì?",
+        "answer": "Giá trị hiệu dụng là giá trị trung bình của dòng điện xoay chiều."
+       },
+       {
+        "question": "Công suất điện năng là gì?",
+        "answer": "Công suất điện năng là năng lượng tiêu thụ trong một đơn vị thời gian."
+       },
+       {
+        "question": "Dòng điện xoay chiều có đặc điểm gì?",
+        "answer": "Dòng điện xoay chiều thay đổi theo thời gian và có thể có giá trị hiệu dụng."
+       },
+       {
+        "question": "Công thức tính công suất điện năng?",
+        "answer": "Công suất = Điện áp x Dòng điện x Hệ số công suất."
+       }
+      ],
+      "questions": [
+       {
+        "question": "Công thức tính công suất điện năng trong dòng điện xoay chiều là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "Công suất = Điện áp x Dòng điện x Hệ số công suất."
+         },
+         {
+          "key": "b",
+          "text": "Công suất = Điện áp + Dòng điện."
+         },
+         {
+          "key": "c",
+          "text": "Công suất = Dòng điện / Điện áp."
+         },
+         {
+          "key": "d",
+          "text": "Công suất = Điện áp x Dòng điện."
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Công thức nào sau đây không đúng khi tính công suất điện năng trong dòng điện xoay chiều?",
+        "options": [
+         {
+          "key": "a",
+          "text": "Công suất = Điện áp x Dòng điện x Hệ số công suất."
+         },
+         {
+          "key": "b",
+          "text": "Công suất = Điện áp + Dòng điện."
+         },
+         {
+          "key": "c",
+          "text": "Công suất = Điện áp nhân dòng điện nhân hệ số công suất."
+         },
+         {
+          "key": "d",
+          "text": "Công suất được tính dựa trên điện áp, dòng điện và hệ số công suất."
+         }
+        ],
+        "correctKey": "b"
+       }
+      ],
+      "meta": {
+       "candidates": 9,
+       "kept": 2,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Board content does not define the effective value of AC current or its relation to average value."
+        },
+        {
+         "id": "q2",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Board content mentions power and electrical energy but does not define power as energy consumed per unit time."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content includes power formula involving voltage, current, and power factor, matching option a only."
+        },
+        {
+         "id": "q4",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Board content does not explicitly state characteristics of AC current as changing over time with effective value."
+        },
+        {
+         "id": "q5",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Board content mentions power factor but does not explain its role in adjusting actual power consumed."
+        },
+        {
+         "id": "q6",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Board content does not compare effective value with maximum or average values explicitly."
+        },
+        {
+         "id": "q7",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Board content does not specify units of power or define power as energy per unit time."
+        },
+        {
+         "id": "q8",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Board content mentions effective value but does not characterize AC current by it explicitly."
+        },
+        {
+         "id": "q9",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content supports that power formula includes multiplication and power factor; addition formula is incorrect."
+        }
+       ]
+      }
+     },
+     {
+      "board": "Video 5",
+      "cards": [
+       {
+        "question": "Điện áp cho mạch là bao nhiêu?",
+        "answer": "ε = 3V"
+       },
+       {
+        "question": "Điện trở r là bao nhiêu?",
+        "answer": "r = 0,5 Ω"
+       },
+       {
+        "question": "Nhiệt lượng tỏa ra sau 30 phút là bao nhiêu?",
+        "answer": "Q_{N} = 24300(J) = 24,3(KJ)"
+       },
+       {
+        "question": "Công thức tính điện năng tiêu thụ trên R2?",
+        "answer": "I = \frac{\text{U}_{12}}{R_{12}} = \frac{9}{10} = 0,9(A)"
+       },
+       {
+        "question": "Điện trở tương đương R_N là bao nhiêu?",
+        "answer": "R_{N} = 6(\text{Ω})"
+       }
+      ],
+      "questions": [
+       {
+        "question": "Điện trở trong mạch r có giá trị là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "0,5 Ω"
+         },
+         {
+          "key": "b",
+          "text": "6 Ω"
+         },
+         {
+          "key": "c",
+          "text": "15 Ω"
+         },
+         {
+          "key": "d",
+          "text": "10 Ω"
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Điện trở tương đương R_N được tính bằng công thức nào dưới đây?",
+        "options": [
+         {
+          "key": "a",
+          "text": "R_N = R_{12} / R_{34}"
+         },
+         {
+          "key": "b",
+          "text": "R_N = R_{12} - R_{34}"
+         },
+         {
+          "key": "c",
+          "text": "R_N = (R_{12} × R_{34}) / (R_{12} + R_{34})"
+         },
+         {
+          "key": "d",
+          "text": "R_N = R_1 + R_2 + R_3 + R_4"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Giá trị của điện trở tương đương R_N là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "15 Ω"
+         },
+         {
+          "key": "b",
+          "text": "0,5 Ω"
+         },
+         {
+          "key": "c",
+          "text": "6 Ω"
+         },
+         {
+          "key": "d",
+          "text": "10 Ω"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Dòng điện I trong mạch được tính theo công thức nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = R_N / (ε + r)"
+         },
+         {
+          "key": "b",
+          "text": "I = ε / (R_N + r)"
+         },
+         {
+          "key": "c",
+          "text": "I = ε × (R_N + r)"
+         },
+         {
+          "key": "d",
+          "text": "I = (R_N + r) / ε"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Giá trị dòng điện I trong mạch là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "12 A"
+         },
+         {
+          "key": "b",
+          "text": "1,5 A"
+         },
+         {
+          "key": "c",
+          "text": "3 A"
+         },
+         {
+          "key": "d",
+          "text": "0,9 A"
+         }
+        ],
+        "correctKey": "b"
+       }
+      ],
+      "meta": {
+       "candidates": 9,
+       "kept": 8,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": false,
+         "reason": "Board states ε=3V but also uses ε=12V in formulas, so the question is ambiguous and key 'a' is not correct."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board states r=0.5Ω and option 'a' matches."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board gives formula R_N = (R_12 × R_34)/(R_12 + R_34) matching option 'a'."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board calculates R_N=6Ω matching option 'a'."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board formula I=ε/(R_N + r) matches option 'a'."
+        },
+        {
+         "id": "q6",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board calculates I=1.5A matching option 'a'."
+        },
+        {
+         "id": "q7",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board calculates Q_N=24300J matching option 'a'."
+        },
+        {
+         "id": "q8",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board formula I_12=U_12/R_12 matches option 'a'."
+        },
+        {
+         "id": "q9",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board calculates I_12=0.9A matching option 'a'."
+        }
+       ]
+      }
+     }
+    ],
+    [
+     {
+      "board": "Video 1",
+      "cards": [
+       {
+        "question": "Dòng điện không đổi là gì?",
+        "answer": "Dòng điện không đổi là dòng điện có cường độ không thay đổi theo thời gian."
+       },
+       {
+        "question": "Công thức tính điện lượng?",
+        "answer": "q = n.e, trong đó n là số electron và e = 1,6.10^{-19}C."
+       },
+       {
+        "question": "Công thức tính cường độ dòng điện?",
+        "answer": "I = \\frac{q}{t}, trong đó q là điện lượng và t là thời gian."
+       },
+       {
+        "question": "Công thức Ohm cho đoạn mạch chỉ có R?",
+        "answer": "I = \\frac{U}{R}, trong đó U là hiệu điện thế và R là điện trở."
+       },
+       {
+        "question": "Công thức tính điện trở R1?",
+        "answer": "R_{1} = \\frac{U_{1}}{I_{1}}, trong đó U_{1} là hiệu điện thế và I_{1} là cường độ dòng điện."
+       }
+      ],
+      "questions": [
+       {
+        "question": "Công thức tính điện lượng q theo số electron n và điện tích electron e là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "q = \u0003n/e"
+         },
+         {
+          "key": "b",
+          "text": "q = n.e"
+         },
+         {
+          "key": "c",
+          "text": "q = n + e"
+         },
+         {
+          "key": "d",
+          "text": "q = e/n"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Giá trị điện tích của một electron e là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "1,6.10^{-19}C"
+         },
+         {
+          "key": "b",
+          "text": "1,6.10^{9}C"
+         },
+         {
+          "key": "c",
+          "text": "1,6.10^{-9}C"
+         },
+         {
+          "key": "d",
+          "text": "1,6.10^{19}C"
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Công thức tính cường độ dòng điện I theo điện lượng q và thời gian t là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = q.t"
+         },
+         {
+          "key": "b",
+          "text": "I = \\frac{q}{t}"
+         },
+         {
+          "key": "c",
+          "text": "I = q + t"
+         },
+         {
+          "key": "d",
+          "text": "I = \\frac{t}{q}"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Theo định luật Ôm, công thức tính cường độ dòng điện I trong đoạn mạch chỉ có điện trở R là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = U + R"
+         },
+         {
+          "key": "b",
+          "text": "I = \\frac{U}{R}"
+         },
+         {
+          "key": "c",
+          "text": "I = U.R"
+         },
+         {
+          "key": "d",
+          "text": "I = \\frac{R}{U}"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Công thức tính điện trở R_1 theo hiệu điện thế U_1 và cường độ dòng điện I_1 là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "R_1 = \\frac{U_1}{I_1}"
+         },
+         {
+          "key": "b",
+          "text": "R_1 = U_1.I_1"
+         },
+         {
+          "key": "c",
+          "text": "R_1 = U_1 + I_1"
+         },
+         {
+          "key": "d",
+          "text": "R_1 = \\frac{I_1}{U_1}"
+         }
+        ],
+        "correctKey": "a"
+       }
+      ],
+      "meta": {
+       "candidates": 9,
+       "kept": 7,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "The board does not define 'dòng điện không đổi' explicitly."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board states q = n.e exactly."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board states e = 1,6.10^{-19}C."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board states I = q/t."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board states I = U/R for a circuit with only R."
+        },
+        {
+         "id": "q6",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board states R_1 = U_1/I_1."
+        },
+        {
+         "id": "q7",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Using q = n.e from the board, n = q/e = 2."
+        },
+        {
+         "id": "q8",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "The board does not state q = I.t or any formula relating q, I, and t except I = q/t."
+        },
+        {
+         "id": "q9",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Using I = U/R with U=12V and R=4Ω gives I=3A."
+        }
+       ]
+      }
+     },
+     {
+      "board": "Video 4",
+      "cards": [
+       {
+        "question": "Chuyên đề về gì?",
+        "answer": "CÁC ĐẶC TRƯNG CỦA DÒNG ĐIỆN XOAY CHIỀU"
+       },
+       {
+        "question": "Giá trị hiệu dụng là gì?",
+        "answer": "Giá trị hiệu dụng là giá trị trung bình của dòng điện xoay chiều."
+       },
+       {
+        "question": "Công suất trong dòng điện xoay chiều được tính như thế nào?",
+        "answer": "Công suất = Điện áp hiệu dụng x Dòng điện hiệu dụng x Hệ số công suất."
+       },
+       {
+        "question": "Điện năng tiêu thụ được tính bằng công thức nào?",
+        "answer": "Điện năng = Công suất x Thời gian."
+       },
+       {
+        "question": "Hệ số công suất là gì?",
+        "answer": "Hệ số công suất là tỷ lệ giữa công suất thực và công suất biểu kiến."
+       }
+      ],
+      "questions": [
+       {
+        "question": "Công suất trong dòng điện xoay chiều được tính theo công thức nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "Công suất = Hệ số công suất / (Điện áp hiệu dụng x Dòng điện hiệu dụng)."
+         },
+         {
+          "key": "b",
+          "text": "Công suất = Điện áp cực đại x Dòng điện cực đại."
+         },
+         {
+          "key": "c",
+          "text": "Công suất = Điện áp hiệu dụng + Dòng điện hiệu dụng."
+         },
+         {
+          "key": "d",
+          "text": "Công suất = Điện áp hiệu dụng x Dòng điện hiệu dụng x Hệ số công suất."
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Điện năng tiêu thụ được tính bằng công thức nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "Điện năng = Hệ số công suất x Thời gian."
+         },
+         {
+          "key": "b",
+          "text": "Điện năng = Công suất x Thời gian."
+         },
+         {
+          "key": "c",
+          "text": "Điện năng = Điện áp hiệu dụng x Dòng điện hiệu dụng."
+         },
+         {
+          "key": "d",
+          "text": "Điện năng = Công suất / Thời gian."
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Hệ số công suất được định nghĩa là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "Tỷ lệ giữa thời gian và công suất."
+         },
+         {
+          "key": "b",
+          "text": "Tỷ lệ giữa công suất biểu kiến và công suất thực."
+         },
+         {
+          "key": "c",
+          "text": "Tỷ lệ giữa công suất thực và công suất biểu kiến."
+         },
+         {
+          "key": "d",
+          "text": "Tỷ lệ giữa điện áp hiệu dụng và dòng điện hiệu dụng."
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Trong công thức tính công suất, các đại lượng nào được nhân với hệ số công suất?",
+        "options": [
+         {
+          "key": "a",
+          "text": "Điện áp hiệu dụng và thời gian."
+         },
+         {
+          "key": "b",
+          "text": "Điện áp cực đại và dòng điện cực đại."
+         },
+         {
+          "key": "c",
+          "text": "Dòng điện hiệu dụng và thời gian."
+         },
+         {
+          "key": "d",
+          "text": "Điện áp hiệu dụng và dòng điện hiệu dụng."
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Điện năng tiêu thụ trong mạch điện xoay chiều phụ thuộc vào yếu tố nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "Công suất và thời gian sử dụng."
+         },
+         {
+          "key": "b",
+          "text": "Hệ số công suất và điện áp cực đại."
+         },
+         {
+          "key": "c",
+          "text": "Dòng điện hiệu dụng và điện áp cực đại."
+         },
+         {
+          "key": "d",
+          "text": "Điện áp cực đại và dòng điện cực đại."
+         }
+        ],
+        "correctKey": "a"
+       }
+      ],
+      "meta": {
+       "candidates": 9,
+       "kept": 7,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Board content does not define the effective value of AC current."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content includes the formula for power as voltage effective x current effective x power factor."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content states electrical energy equals power multiplied by time."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content defines power factor as ratio of real power to apparent power."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content shows power formula multiplying voltage effective, current effective, and power factor."
+        },
+        {
+         "id": "q6",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Board content does not define what effective value is not."
+        },
+        {
+         "id": "q7",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content indicates electrical energy depends on power and time."
+        },
+        {
+         "id": "q8",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content gives real power formula as voltage effective x current effective x power factor."
+        },
+        {
+         "id": "q9",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content defines power factor as ratio of real power to apparent power."
+        }
+       ]
+      }
+     },
+     {
+      "board": "Video 5",
+      "cards": [
+       {
+        "question": "Điện áp ε trong mạch là bao nhiêu?",
+        "answer": "ε = 3V"
+       },
+       {
+        "question": "Điện trở r của mạch là bao nhiêu?",
+        "answer": "r = 0,5 Ω"
+       },
+       {
+        "question": "Nhiệt lượng tỏa ra sau 30 phút là bao nhiêu?",
+        "answer": "Q_{N} = 24300 J = 24,3 KJ"
+       },
+       {
+        "question": "Công thức tính điện năng tiêu thụ trên R2?",
+        "answer": "P = R_{N}I^{2}t"
+       },
+       {
+        "question": "Giá trị của I trong mạch là bao nhiêu?",
+        "answer": "I = 1,5 A"
+       }
+      ],
+      "questions": [
+       {
+        "question": "Điện áp ε trong mạch điện được cho là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "12V"
+         },
+         {
+          "key": "b",
+          "text": "0,5Ω"
+         },
+         {
+          "key": "c",
+          "text": "6Ω"
+         },
+         {
+          "key": "d",
+          "text": "3V"
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Điện trở trong mạch r có giá trị là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "15 Ω"
+         },
+         {
+          "key": "b",
+          "text": "6 Ω"
+         },
+         {
+          "key": "c",
+          "text": "10 Ω"
+         },
+         {
+          "key": "d",
+          "text": "0,5 Ω"
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Giá trị của dòng điện I trong mạch được tính theo công thức nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = R_{N} \\times r = 6 \\times 0,5 = 3 (A)"
+         },
+         {
+          "key": "b",
+          "text": "I = \\frac{\\mathcal{E}_{b}}{R_{N}+r_{b}} = \\frac{12}{6+2} = 1,5 (A)"
+         },
+         {
+          "key": "c",
+          "text": "I = \\frac{R_{12}}{R_{34}} = \\frac{10}{15} = 0,67 (A)"
+         },
+         {
+          "key": "d",
+          "text": "I = \\frac{\\mathcal{E}}{r} = \\frac{3}{0,5} = 6 (A)"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Nhiệt lượng tỏa ra ở mạch ngoài sau 30 phút là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "30000 J = 30 KJ"
+         },
+         {
+          "key": "b",
+          "text": "15000 J = 15 KJ"
+         },
+         {
+          "key": "c",
+          "text": "18000 J = 18 KJ"
+         },
+         {
+          "key": "d",
+          "text": "24300 J = 24,3 KJ"
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Điện trở tương đương R_{N} được tính theo công thức nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "R_{N} = R_{12} - R_{34} = 10 - 15 = -5 (\\Omega)"
+         },
+         {
+          "key": "b",
+          "text": "R_{N} = R_{12} \\times R_{34} = 10 \\times 15 = 150 (\\Omega)"
+         },
+         {
+          "key": "c",
+          "text": "R_{N} = \\frac{R_{12} \\times R_{34}}{R_{12} + R_{34}} = \\frac{10 \\times 15}{10 + 15} = 6 (\\Omega)"
+         },
+         {
+          "key": "d",
+          "text": "R_{N} = R_{12} + R_{34} = 10 + 15 = 25 (\\Omega)"
+         }
+        ],
+        "correctKey": "c"
+       }
+      ],
+      "meta": {
+       "candidates": 8,
+       "kept": 8,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board states ε = 3V explicitly."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board states r = 0,5 Ω explicitly."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board shows formula I = E_b/(R_N + r_b) = 12/(6+2) = 1.5 A."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board calculates Q_N = 24300 J = 24.3 KJ after 30 minutes."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board gives R_N = (R_12 * R_34)/(R_12 + R_34) = 6 Ω."
+        },
+        {
+         "id": "q6",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board shows I_12 = U_12 / R_12 = 9/10 = 0.9 A."
+        },
+        {
+         "id": "q7",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board states time for heat calculation is 30 minutes."
+        },
+        {
+         "id": "q8",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board states electrical energy consumption on R2 is calculated over 10 minutes."
+        }
+       ]
+      }
+     }
+    ],
+    [
+     {
+      "board": "Video 1",
+      "cards": [
+       {
+        "question": "Dòng điện không đổi là gì?",
+        "answer": "Dòng điện không đổi là dòng điện có cường độ không thay đổi theo thời gian."
+       },
+       {
+        "question": "Công thức tính điện lượng?",
+        "answer": "q = n.e, trong đó n là số electron, e = 1,6.10^{-19}C."
+       },
+       {
+        "question": "Công thức tính cường độ dòng điện?",
+        "answer": "I = \\frac{q}{t}"
+       },
+       {
+        "question": "Công thức Ohm cho đoạn mạch chỉ có R?",
+        "answer": "I = \\frac{U}{R}"
+       },
+       {
+        "question": "Công thức tính điện trở R1?",
+        "answer": "R_{1} = \\frac{U_{1}}{I_{1}}"
+       }
+      ],
+      "questions": [
+       {
+        "question": "Cường độ dòng điện I được xác định bằng công thức nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = R/U"
+         },
+         {
+          "key": "b",
+          "text": "I = n.e"
+         },
+         {
+          "key": "c",
+          "text": "I = \u00021q/t"
+         },
+         {
+          "key": "d",
+          "text": "I = U.R"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Trong đoạn mạch chỉ có điện trở R, công thức tính cường độ dòng điện I là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = q.t"
+         },
+         {
+          "key": "b",
+          "text": "I = n.e"
+         },
+         {
+          "key": "c",
+          "text": "I = R/U"
+         },
+         {
+          "key": "d",
+          "text": "I = U/R"
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Điện trở R_{1} được tính theo công thức nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "R_{1} = I_{1}/U_{1}"
+         },
+         {
+          "key": "b",
+          "text": "R_{1} = n.e"
+         },
+         {
+          "key": "c",
+          "text": "R_{1} = q/t"
+         },
+         {
+          "key": "d",
+          "text": "R_{1} = U_{1}/I_{1}"
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Giá trị của điện tích electron e là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "e = 1,6.10^{-19}C"
+         },
+         {
+          "key": "b",
+          "text": "e = 1,6.10^{19}C"
+         },
+         {
+          "key": "c",
+          "text": "e = 1,6.10^{-9}C"
+         },
+         {
+          "key": "d",
+          "text": "e = 1,6.10^{-6}C"
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Công thức nào dưới đây không đúng để tính cường độ dòng điện?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = U/R"
+         },
+         {
+          "key": "b",
+          "text": "I = n.e"
+         },
+         {
+          "key": "c",
+          "text": "I = U \u00021 R"
+         },
+         {
+          "key": "d",
+          "text": "I = q/t"
+         }
+        ],
+        "correctKey": "b"
+       }
+      ],
+      "meta": {
+       "candidates": 8,
+       "kept": 7,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Formula I = q/t is directly stated on the board and only one correct formula matches."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Formula I = U/R is directly stated for a circuit with only R and only one correct formula matches."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Formula R1 = U1/I1 is directly stated and only one correct formula matches."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Value e = 1.6 x 10^-19 C is directly stated and only one correct value matches."
+        },
+        {
+         "id": "q5",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Definition of constant current is not stated or derivable from the board content."
+        },
+        {
+         "id": "q6",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "I = n.e is not a correct formula for current according to the board; others are correct."
+        },
+        {
+         "id": "q7",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Formula R1 = U1/I1 is directly stated and only one correct formula matches."
+        },
+        {
+         "id": "q8",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Formula q = n.e is directly stated and only one correct formula matches."
+        }
+       ]
+      }
+     },
+     {
+      "board": "Video 4",
+      "cards": [
+       {
+        "question": "Chuyên đề về gì?",
+        "answer": "CÁC ĐẶC TRƯNG CỦA DÒNG ĐIỆN XOAY CHIỀU"
+       },
+       {
+        "question": "Giá trị hiệu dụng là gì?",
+        "answer": "Giá trị hiệu dụng là giá trị trung bình của dòng điện xoay chiều."
+       },
+       {
+        "question": "Công suất trong dòng điện xoay chiều được tính như thế nào?",
+        "answer": "Công suất = Điện áp hiệu dụng x Dòng điện hiệu dụng x Cos φ"
+       },
+       {
+        "question": "Điện năng tiêu thụ phụ thuộc vào yếu tố nào?",
+        "answer": "Điện năng tiêu thụ phụ thuộc vào công suất và thời gian sử dụng."
+       },
+       {
+        "question": "Công suất điện năng là gì?",
+        "answer": "Công suất điện năng là lượng điện tiêu thụ trong một đơn vị thời gian."
+       }
+      ],
+      "questions": [
+       {
+        "question": "Công thức tính công suất trong dòng điện xoay chiều là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "Công suất = Điện áp hiệu dụng x Dòng điện hiệu dụng x Sin φ"
+         },
+         {
+          "key": "b",
+          "text": "Công suất = Điện áp cực đại x Dòng điện cực đại"
+         },
+         {
+          "key": "c",
+          "text": "Công suất = Điện áp hiệu dụng x Dòng điện hiệu dụng x Cos φ"
+         },
+         {
+          "key": "d",
+          "text": "Công suất = Điện áp hiệu dụng + Dòng điện hiệu dụng"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Điện năng tiêu thụ phụ thuộc vào những yếu tố nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "Giá trị hiệu dụng và pha của dòng điện"
+         },
+         {
+          "key": "b",
+          "text": "Điện áp và dòng điện hiệu dụng"
+         },
+         {
+          "key": "c",
+          "text": "Công suất và điện áp cực đại"
+         },
+         {
+          "key": "d",
+          "text": "Công suất và thời gian sử dụng"
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Công suất điện năng được hiểu là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "Lượng điện tiêu thụ trong một đơn vị thời gian"
+         },
+         {
+          "key": "b",
+          "text": "Điện áp nhân với dòng điện cực đại"
+         },
+         {
+          "key": "c",
+          "text": "Giá trị trung bình của dòng điện xoay chiều"
+         },
+         {
+          "key": "d",
+          "text": "Lượng điện tích trong một đơn vị thời gian"
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Trong công thức công suất = U x I x Cos φ, Cos φ biểu thị cho đại lượng nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "Góc pha giữa điện áp và dòng điện"
+         },
+         {
+          "key": "b",
+          "text": "Giá trị cực đại của điện áp"
+         },
+         {
+          "key": "c",
+          "text": "Hệ số công suất"
+         },
+         {
+          "key": "d",
+          "text": "Giá trị hiệu dụng của dòng điện"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Giá trị hiệu dụng của dòng điện xoay chiều không phải là:",
+        "options": [
+         {
+          "key": "a",
+          "text": "Giá trị cực đại của dòng điện xoay chiều"
+         },
+         {
+          "key": "b",
+          "text": "Giá trị dùng để tính công suất"
+         },
+         {
+          "key": "c",
+          "text": "Giá trị dùng để tính điện năng tiêu thụ"
+         },
+         {
+          "key": "d",
+          "text": "Giá trị trung bình của dòng điện xoay chiều"
+         }
+        ],
+        "correctKey": "a"
+       }
+      ],
+      "meta": {
+       "candidates": 9,
+       "kept": 8,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Board content does not define the effective value of AC current or its relation to average value."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content includes formula for power as voltage effective x current effective x Cos φ."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content states electrical energy consumption depends on power and usage time."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content defines electrical power as amount of electricity consumed per unit time."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content indicates Cos φ represents power factor in power formula."
+        },
+        {
+         "id": "q6",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content implies effective value is not the maximum value of AC current."
+        },
+        {
+         "id": "q7",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content states electrical energy consumption depends on power and usage time."
+        },
+        {
+         "id": "q8",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content states power is product of effective voltage, effective current, and Cos φ."
+        },
+        {
+         "id": "q9",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board content defines electrical power as amount of electricity consumed per unit time."
+        }
+       ]
+      }
+     },
+     {
+      "board": "Video 5",
+      "cards": [
+       {
+        "question": "Điện áp ε trong mạch là bao nhiêu?",
+        "answer": "ε = 3V"
+       },
+       {
+        "question": "Điện trở r trong mạch là bao nhiêu?",
+        "answer": "r = 0,5 Ω"
+       },
+       {
+        "question": "Nhiệt lượng tỏa ra ở mạch ngoài sau 30 phút là bao nhiêu?",
+        "answer": "Q_{N} = 24,3 (KJ)"
+       },
+       {
+        "question": "Điện năng tiêu thụ trên R2 trong 10 phút là bao nhiêu?",
+        "answer": "Tính toán cần thực hiện để tìm giá trị."
+       },
+       {
+        "question": "Công thức tính dòng điện I là gì?",
+        "answer": "I = \frac{\text{ε}}{R_{N} + r} = \frac{12}{6 + 2} = 1,5 (A)"
+       }
+      ],
+      "questions": [
+       {
+        "question": "Điện trở trong mạch r có giá trị là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "10 Ω"
+         },
+         {
+          "key": "b",
+          "text": "6 Ω"
+         },
+         {
+          "key": "c",
+          "text": "15 Ω"
+         },
+         {
+          "key": "d",
+          "text": "0,5 Ω"
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Công thức tính điện trở tương đương R_N của hai điện trở R_{12} và R_{34} mắc song song là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "R_N = (R_{12} × R_{34}) / (R_{12} + R_{34})"
+         },
+         {
+          "key": "b",
+          "text": "R_N = R_{12} / R_{34}"
+         },
+         {
+          "key": "c",
+          "text": "R_N = R_{12} + R_{34}"
+         },
+         {
+          "key": "d",
+          "text": "R_N = R_{12} - R_{34}"
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Dòng điện I trong mạch được tính theo công thức nào khi biết ε, R_N và r?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = ε × (R_N + r)"
+         },
+         {
+          "key": "b",
+          "text": "I = ε / (R_N + r)"
+         },
+         {
+          "key": "c",
+          "text": "I = (R_N + r) / ε"
+         },
+         {
+          "key": "d",
+          "text": "I = ε - (R_N + r)"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Điện trở R_{12} được tính bằng công thức nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "R_{12} = R_1 × R_2"
+         },
+         {
+          "key": "b",
+          "text": "R_{12} = R_1 + R_2"
+         },
+         {
+          "key": "c",
+          "text": "R_{12} = R_1 / R_2"
+         },
+         {
+          "key": "d",
+          "text": "R_{12} = R_1 - R_2"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Dòng điện I_{12} qua điện trở R_{12} được tính như thế nào nếu biết U_{12} và R_{12}?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I_{12} = U_{12} + R_{12}"
+         },
+         {
+          "key": "b",
+          "text": "I_{12} = U_{12} / R_{12}"
+         },
+         {
+          "key": "c",
+          "text": "I_{12} = U_{12} × R_{12}"
+         },
+         {
+          "key": "d",
+          "text": "I_{12} = R_{12} / U_{12}"
+         }
+        ],
+        "correctKey": "b"
+       }
+      ],
+      "meta": {
+       "candidates": 9,
+       "kept": 7,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": false,
+         "reason": "Board states ε=3V and also uses ε=12V in a formula, so the question is ambiguous and the marked answer is not consistent with all board content."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board states r=0.5Ω and option a matches this exactly."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board gives formula R_N = (R_{12} × R_{34}) / (R_{12} + R_{34}), matching option a only."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board shows I = ε / (R_N + r), matching option a only."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "Board gives Q_N = 24300 J = 24.3 KJ; both options a and b are correct, so exactlyOneCorrect is false and keyCorrect is false."
+        },
+        {
+         "id": "q6",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board states R_{12} = R_1 + R_2, matching option a only."
+        },
+        {
+         "id": "q7",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board shows I_{12} = U_{12} / R_{12}, matching option a only."
+        },
+        {
+         "id": "q8",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board calculates I_{12} = 9/10 = 0.9 A, matching option a only."
+        },
+        {
+         "id": "q9",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "Board gives Q_N = R_N × I^2 × t, matching option a only."
+        }
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  "grades": [
+   [
+    [
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   [
+    [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   [
+    [
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ "round2": {
+  "data": {
+   "mode": "new",
+   "runs": [
+    [
+     {
+      "board": "Video 1",
+      "cards": [
+       {
+        "question": "Công thức tính điện lượng?",
+        "answer": "q = n.e"
+       },
+       {
+        "question": "Công thức tính cường độ dòng điện?",
+        "answer": "I = \\frac{q}{t}"
+       },
+       {
+        "question": "Công thức tính cường độ dòng điện theo điện áp và điện trở?",
+        "answer": "I = \\frac{U}{R}"
+       },
+       {
+        "question": "Công thức tính điện trở?",
+        "answer": "R_{1} = \\frac{U_{1}}{I_{1}}"
+       },
+       {
+        "question": "Giá trị của e?",
+        "answer": "e = 1,6.10^{-19}C"
+       }
+      ],
+      "questions": [
+       {
+        "question": "Công thức nào dưới đây biểu diễn đúng điện lượng q theo số hạt mang điện n và điện tích của một electron e?",
+        "options": [
+         {
+          "key": "a",
+          "text": "q = \u0003.e"
+         },
+         {
+          "key": "b",
+          "text": "q = n.e"
+         },
+         {
+          "key": "c",
+          "text": "q = n + e"
+         },
+         {
+          "key": "d",
+          "text": "q = \u0003/n"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Cường độ dòng điện I được tính bằng công thức nào dưới đây?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = q + t"
+         },
+         {
+          "key": "b",
+          "text": "I = \\frac{q}{t}"
+         },
+         {
+          "key": "c",
+          "text": "I = \\frac{t}{q}"
+         },
+         {
+          "key": "d",
+          "text": "I = q \\times t"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Công thức tính cường độ dòng điện I theo điện áp U và điện trở R là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = \\frac{U}{R}"
+         },
+         {
+          "key": "b",
+          "text": "I = U + R"
+         },
+         {
+          "key": "c",
+          "text": "I = U \\times R"
+         },
+         {
+          "key": "d",
+          "text": "I = \\frac{R}{U}"
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Công thức tính điện trở R_1 theo điện áp U_1 và cường độ dòng điện I_1 là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "R_1 = U_1 + I_1"
+         },
+         {
+          "key": "b",
+          "text": "R_1 = U_1 \\times I_1"
+         },
+         {
+          "key": "c",
+          "text": "R_1 = \\frac{U_1}{I_1}"
+         },
+         {
+          "key": "d",
+          "text": "R_1 = \\frac{I_1}{U_1}"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Giá trị của điện tích một electron e được cho là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "e = 1,6.10^{-9}C"
+         },
+         {
+          "key": "b",
+          "text": "e = 1,6.10^{-19}C"
+         },
+         {
+          "key": "c",
+          "text": "e = 1,6.10^{-29}C"
+         },
+         {
+          "key": "d",
+          "text": "e = 1,6.10^{19}C"
+         }
+        ],
+        "correctKey": "b"
+       }
+      ],
+      "meta": {
+       "candidates": 5,
+       "kept": 5,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The formula q = n.e is explicitly stated on the board."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The formula I = q/t is explicitly stated on the board."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The formula I = U/R is explicitly stated on the board."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The formula R_1 = U_1/I_1 is explicitly stated on the board."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The value e = 1,6.10^{-19}C is explicitly stated on the board."
+        }
+       ]
+      }
+     },
+     {
+      "board": "Video 4",
+      "cards": [
+       {
+        "question": "Chuyên đề về gì?",
+        "answer": "CÁC ĐẶC TRƯNG CỦA DÒNG ĐIỆN XOAY CHIỀU"
+       },
+       {
+        "question": "Giá trị nào được đề cập?",
+        "answer": "Giá trị hiệu dụng"
+       },
+       {
+        "question": "Công suất và gì nữa?",
+        "answer": "điện năng"
+       }
+      ],
+      "questions": [],
+      "meta": {
+       "candidates": 0,
+       "kept": 0,
+       "verdicts": []
+      }
+     },
+     {
+      "board": "Video 5",
+      "cards": [
+       {
+        "question": "Giá trị của ε là gì?",
+        "answer": "ε = 3V"
+       },
+       {
+        "question": "Giá trị của r là bao nhiêu?",
+        "answer": "r = 0,5 Ω"
+       },
+       {
+        "question": "Nhiệt lượng tỏa ra ở mạch ngoài sau 30 phút là bao nhiêu?",
+        "answer": "Q_{N} = 24300(J) = 24,3(KJ)"
+       },
+       {
+        "question": "Điện năng tiêu thụ trên R2 trong 10 phút là gì?",
+        "answer": "Tính toán cần thực hiện"
+       },
+       {
+        "question": "Công thức tính R_{N} là gì?",
+        "answer": "R_{N} = \\frac{R_{12}.R_{34}}{R_{12}+R_{34}}"
+       }
+      ],
+      "questions": [
+       {
+        "question": "Giá trị điện trở trong của nguồn r là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "10 Ω"
+         },
+         {
+          "key": "b",
+          "text": "6 Ω"
+         },
+         {
+          "key": "c",
+          "text": "0,5 Ω"
+         },
+         {
+          "key": "d",
+          "text": "2 Ω"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Công thức tính điện trở tương đương R_N của mạch điện là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "R_{N} = R_{12} \\times R_{34}"
+         },
+         {
+          "key": "b",
+          "text": "R_{N} = R_{12} + R_{34}"
+         },
+         {
+          "key": "c",
+          "text": "R_{N} = R_{12} - R_{34}"
+         },
+         {
+          "key": "d",
+          "text": "R_{N} = \\frac{R_{12} \\cdot R_{34}}{R_{12} + R_{34}}"
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Giá trị của R_{N} được tính từ R_{12} = 10 Ω và R_{34} = 15 Ω là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "150 Ω"
+         },
+         {
+          "key": "b",
+          "text": "6 Ω"
+         },
+         {
+          "key": "c",
+          "text": "25 Ω"
+         },
+         {
+          "key": "d",
+          "text": "5 Ω"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Dòng điện I trong mạch được tính theo công thức nào với ε_b = 12V, R_N = 6 Ω và r_b = 2 Ω?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = \\frac{12}{6 - 2} = 3 (A)"
+         },
+         {
+          "key": "b",
+          "text": "I = \\frac{6}{12 - 2} = 0,6 (A)"
+         },
+         {
+          "key": "c",
+          "text": "I = \\frac{12}{6 + 2} = 1,5 (A)"
+         },
+         {
+          "key": "d",
+          "text": "I = \\frac{6}{12 + 2} = 0,4 (A)"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Nhiệt lượng tỏa ra ở mạch ngoài sau 30 phút được tính theo công thức nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "Q_{N} = R_{N} I^{2} / t"
+         },
+         {
+          "key": "b",
+          "text": "Q_{N} = I R_{N} t"
+         },
+         {
+          "key": "c",
+          "text": "Q_{N} = R_{N} I^{2} t"
+         },
+         {
+          "key": "d",
+          "text": "Q_{N} = R_{N} I t^{2}"
+         }
+        ],
+        "correctKey": "c"
+       }
+      ],
+      "meta": {
+       "candidates": 8,
+       "kept": 7,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": false,
+         "reason": "The board states ε=3V, but also shows ε_b=12V; the question is ambiguous and the marked answer is not the only correct one."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board states r=0.5Ω and the correct answer is 0.5Ω."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board gives the formula R_N = (R_12 * R_34)/(R_12 + R_34)."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board calculates R_N = 6Ω from R_12=10Ω and R_34=15Ω."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board shows I = 12/(6+2) = 1.5A."
+        },
+        {
+         "id": "q6",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board states Q_N = R_N I^2 t."
+        },
+        {
+         "id": "q7",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board calculates Q_N = 24300J = 24.3kJ."
+        },
+        {
+         "id": "q8",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board shows I_12 = U_12 / R_12 = 9/10 = 0.9A."
+        }
+       ]
+      }
+     }
+    ],
+    [
+     {
+      "board": "Video 1",
+      "cards": [
+       {
+        "question": "Công thức tính điện lượng?",
+        "answer": "q = n.e"
+       },
+       {
+        "question": "Công thức tính cường độ dòng điện?",
+        "answer": "I = \\frac{q}{t}"
+       },
+       {
+        "question": "Công thức tính cường độ dòng điện qua điện trở?",
+        "answer": "I = \\frac{U}{R}"
+       },
+       {
+        "question": "Công thức tính điện trở?",
+        "answer": "R_{1} = \\frac{U_{1}}{I_{1}}"
+       },
+       {
+        "question": "Giá trị của e?",
+        "answer": "e = 1,6.10^{-19}C"
+       }
+      ],
+      "questions": [
+       {
+        "question": "Công thức nào sau đây dùng để tính điện lượng q trong dòng điện không đổi?",
+        "options": [
+         {
+          "key": "a",
+          "text": "q = n.e"
+         },
+         {
+          "key": "b",
+          "text": "I = \\frac{U}{R}"
+         },
+         {
+          "key": "c",
+          "text": "I = \\frac{q}{t}"
+         },
+         {
+          "key": "d",
+          "text": "R = \\frac{U}{I}"
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Cường độ dòng điện I được tính bằng công thức nào dưới đây?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = \\frac{q}{t}"
+         },
+         {
+          "key": "b",
+          "text": "I = \\frac{U}{R}"
+         },
+         {
+          "key": "c",
+          "text": "q = n.e"
+         },
+         {
+          "key": "d",
+          "text": "R = \\frac{U}{I}"
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Trong đoạn mạch chỉ có điện trở R, công thức tính cường độ dòng điện I là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = \\frac{U}{R}"
+         },
+         {
+          "key": "b",
+          "text": "R = \\frac{U}{I}"
+         },
+         {
+          "key": "c",
+          "text": "q = n.e"
+         },
+         {
+          "key": "d",
+          "text": "I = \\frac{q}{t}"
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Công thức tính điện trở R_1 của một đoạn mạch là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "q = n.e"
+         },
+         {
+          "key": "b",
+          "text": "I = \\frac{q}{t}"
+         },
+         {
+          "key": "c",
+          "text": "R_1 = \\frac{U_1}{I_1}"
+         },
+         {
+          "key": "d",
+          "text": "I = \\frac{U}{R}"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Giá trị của điện tích nguyên tố e được cho bởi công thức nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "e = 1,6.10^{-9}C"
+         },
+         {
+          "key": "b",
+          "text": "e = 1,6.10^{19}C"
+         },
+         {
+          "key": "c",
+          "text": "e = 1,6.10^{-29}C"
+         },
+         {
+          "key": "d",
+          "text": "e = 1,6.10^{-19}C"
+         }
+        ],
+        "correctKey": "d"
+       }
+      ],
+      "meta": {
+       "candidates": 5,
+       "kept": 5,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board explicitly states q = n.e as the formula for electric charge q in steady current."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board explicitly states I = q/t as the formula for current I."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board explicitly states I = U/R for a circuit with only resistance R."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board explicitly states R_1 = U_1/I_1 as the formula for resistance R_1."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board explicitly states e = 1,6.10^{-19}C as the value of elementary charge e."
+        }
+       ]
+      }
+     },
+     {
+      "board": "Video 4",
+      "cards": [
+       {
+        "question": "Chuyên đề về gì?",
+        "answer": "CÁC ĐẶC TRƯNG CỦA DÒNG ĐIỆN XOAY CHIỀU"
+       },
+       {
+        "question": "Giá trị nào được đề cập?",
+        "answer": "Giá trị hiệu dụng"
+       },
+       {
+        "question": "Công suất và gì nữa?",
+        "answer": "điện năng"
+       }
+      ],
+      "questions": [],
+      "meta": {
+       "candidates": 0,
+       "kept": 0,
+       "verdicts": []
+      }
+     },
+     {
+      "board": "Video 5",
+      "cards": [
+       {
+        "question": "Giá trị của ε là gì?",
+        "answer": "ε = 3V"
+       },
+       {
+        "question": "Giá trị của r là bao nhiêu?",
+        "answer": "r = 0,5 Ω"
+       },
+       {
+        "question": "Nhiệt lượng tỏa ra ở mạch ngoài sau 30 phút là bao nhiêu?",
+        "answer": "Q_{N} = 24300(J) = 24,3(KJ)"
+       },
+       {
+        "question": "Điện năng tiêu thụ trên R2 trong 10 phút là gì?",
+        "answer": "Tính toán cần thiết để xác định"
+       },
+       {
+        "question": "Công thức tính R_{N} là gì?",
+        "answer": "R_{N} = \frac{R_{12}.R_{34}}{R_{12}+R_{34}}"
+       }
+      ],
+      "questions": [
+       {
+        "question": "Giá trị của điện trở trong r trong mạch điện là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "10Ω"
+         },
+         {
+          "key": "b",
+          "text": "0,5Ω"
+         },
+         {
+          "key": "c",
+          "text": "6Ω"
+         },
+         {
+          "key": "d",
+          "text": "3V"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Công thức tính điện trở tương đương R_{N} là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "R_{N} = \\frac{R_{12} \\times R_{34}}{R_{12} + R_{34}}"
+         },
+         {
+          "key": "b",
+          "text": "R_{N} = R_{12} - R_{34}"
+         },
+         {
+          "key": "c",
+          "text": "R_{N} = R_{12} \\times R_{34}"
+         },
+         {
+          "key": "d",
+          "text": "R_{N} = R_{12} + R_{34}"
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Giá trị của R_{N} khi R_{12} = 10Ω và R_{34} = 15Ω là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "25Ω"
+         },
+         {
+          "key": "b",
+          "text": "10Ω"
+         },
+         {
+          "key": "c",
+          "text": "15Ω"
+         },
+         {
+          "key": "d",
+          "text": "6Ω"
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Dòng điện I trong mạch khi ε_{b} = 12V, R_{N} = 6Ω và r_{b} = 2Ω là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "1,5A"
+         },
+         {
+          "key": "b",
+          "text": "3V"
+         },
+         {
+          "key": "c",
+          "text": "0,9A"
+         },
+         {
+          "key": "d",
+          "text": "6Ω"
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Nhiệt lượng tỏa ra ở mạch ngoài sau 30 phút là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "30000J"
+         },
+         {
+          "key": "b",
+          "text": "9000J"
+         },
+         {
+          "key": "c",
+          "text": "15000J"
+         },
+         {
+          "key": "d",
+          "text": "24300J (24,3kJ)"
+         }
+        ],
+        "correctKey": "d"
+       }
+      ],
+      "meta": {
+       "candidates": 7,
+       "kept": 6,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": false,
+         "reason": "The board states ε=3V, but the correct answer according to the board is 12V, so key is incorrect."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board states r=0.5Ω and option a matches this."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board gives the formula for R_N as option a."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board calculates R_N=6Ω for R_12=10Ω and R_34=15Ω, matching option a."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board calculates I=1.5A with given values, matching option a."
+        },
+        {
+         "id": "q6",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board calculates heat Q_N=24300J (24.3kJ), matching option a."
+        },
+        {
+         "id": "q7",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The board calculates I_12=0.9A with given values, matching option a."
+        }
+       ]
+      }
+     }
+    ],
+    [
+     {
+      "board": "Video 1",
+      "cards": [
+       {
+        "question": "Công thức tính điện lượng?",
+        "answer": "q = n.e"
+       },
+       {
+        "question": "Công thức tính cường độ dòng điện?",
+        "answer": "I = \\frac{q}{t}"
+       },
+       {
+        "question": "Công thức tính cường độ dòng điện qua điện trở?",
+        "answer": "I = \\frac{U}{R}"
+       },
+       {
+        "question": "Công thức tính điện trở R1?",
+        "answer": "R_{1} = \\frac{U_{1}}{I_{1}}"
+       },
+       {
+        "question": "Giá trị của e?",
+        "answer": "e = 1,6.10^{-19}C"
+       }
+      ],
+      "questions": [
+       {
+        "question": "Công thức nào sau đây biểu diễn điện lượng q theo số hạt mang điện n và điện tích của một electron e?",
+        "options": [
+         {
+          "key": "a",
+          "text": "q = n.e"
+         },
+         {
+          "key": "b",
+          "text": "q = n / e"
+         },
+         {
+          "key": "c",
+          "text": "q = n + e"
+         },
+         {
+          "key": "d",
+          "text": "q = e - n"
+         }
+        ],
+        "correctKey": "a"
+       },
+       {
+        "question": "Cường độ dòng điện I được tính theo điện lượng q và thời gian t như thế nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = q + t"
+         },
+         {
+          "key": "b",
+          "text": "I = q \\times t"
+         },
+         {
+          "key": "c",
+          "text": "I = \\frac{q}{t}"
+         },
+         {
+          "key": "d",
+          "text": "I = \\frac{t}{q}"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Công thức tính cường độ dòng điện I qua một điện trở R khi biết hiệu điện thế U là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "I = U \\times R"
+         },
+         {
+          "key": "b",
+          "text": "I = U + R"
+         },
+         {
+          "key": "c",
+          "text": "I = \\frac{U}{R}"
+         },
+         {
+          "key": "d",
+          "text": "I = \\frac{R}{U}"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Điện trở R_{1} được tính theo hiệu điện thế U_{1} và cường độ dòng điện I_{1} như thế nào?",
+        "options": [
+         {
+          "key": "a",
+          "text": "R_{1} = \\frac{I_{1}}{U_{1}}"
+         },
+         {
+          "key": "b",
+          "text": "R_{1} = U_{1} + I_{1}"
+         },
+         {
+          "key": "c",
+          "text": "R_{1} = \\frac{U_{1}}{I_{1}}"
+         },
+         {
+          "key": "d",
+          "text": "R_{1} = U_{1} \\times I_{1}"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Giá trị của điện tích electron e được cho trên bảng là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "1,6.10^{9}C"
+         },
+         {
+          "key": "b",
+          "text": "1,6.10^{19}C"
+         },
+         {
+          "key": "c",
+          "text": "1,6.10^{-19}C"
+         },
+         {
+          "key": "d",
+          "text": "1,6.10^{-9}C"
+         }
+        ],
+        "correctKey": "c"
+       }
+      ],
+      "meta": {
+       "candidates": 5,
+       "kept": 5,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The formula q = n.e is explicitly stated on the board."
+        },
+        {
+         "id": "q2",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The formula I = q/t is explicitly stated on the board."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The formula I = U/R is explicitly stated on the board."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The formula R1 = U1/I1 is explicitly stated on the board."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The value e = 1.6 x 10^{-19} C is explicitly stated on the board."
+        }
+       ]
+      }
+     },
+     {
+      "board": "Video 4",
+      "cards": [
+       {
+        "question": "Chuyên đề về gì?",
+        "answer": "CÁC ĐẶC TRƯNG CỦA DÒNG ĐIỆN XOAY CHIỀU"
+       },
+       {
+        "question": "Giá trị nào được đề cập?",
+        "answer": "Giá trị hiệu dụng"
+       },
+       {
+        "question": "Công suất và gì nữa?",
+        "answer": "điện năng"
+       }
+      ],
+      "questions": [],
+      "meta": {
+       "candidates": 0,
+       "kept": 0,
+       "verdicts": []
+      }
+     },
+     {
+      "board": "Video 5",
+      "cards": [
+       {
+        "question": "Giá trị của ε là gì?",
+        "answer": "ε = 3V"
+       },
+       {
+        "question": "Giá trị của r là gì?",
+        "answer": "r = 0,5 Ω"
+       },
+       {
+        "question": "Nhiệt lượng tỏa ra ở mạch ngoài sau 30 phút là bao nhiêu?",
+        "answer": "Q_{N} = 24300(J) = 24,3(KJ)"
+       },
+       {
+        "question": "Điện năng tiêu thụ trên R2 trong 10 phút là gì?",
+        "answer": "Tính toán cần thực hiện để tìm giá trị."
+       },
+       {
+        "question": "Công thức tính R_{N} là gì?",
+        "answer": "R_{N} = \frac{R_{12}.R_{34}}{R_{12}+R_{34}}"
+       }
+      ],
+      "questions": [
+       {
+        "question": "Công thức tính điện trở tương đương $R_N$ của hai điện trở $R_{12}$ và $R_{34}$ mắc song song là gì?",
+        "options": [
+         {
+          "key": "a",
+          "text": "$R_N = \\frac{R_{12} + R_{34}}{R_{12} \\cdot R_{34}}$"
+         },
+         {
+          "key": "b",
+          "text": "$R_N = R_{12} + R_{34}$"
+         },
+         {
+          "key": "c",
+          "text": "$R_N = \\frac{R_{12} \\cdot R_{34}}{R_{12} + R_{34}}$"
+         },
+         {
+          "key": "d",
+          "text": "$R_N = R_{12} - R_{34}$"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Nhiệt lượng tỏa ra ở mạch ngoài sau 30 phút là bao nhiêu?",
+        "options": [
+         {
+          "key": "a",
+          "text": "$15000\\,J$"
+         },
+         {
+          "key": "b",
+          "text": "$24300\\,J = 24,3\\,kJ$"
+         },
+         {
+          "key": "c",
+          "text": "$12000\\,J$"
+         },
+         {
+          "key": "d",
+          "text": "$30000\\,J$"
+         }
+        ],
+        "correctKey": "b"
+       },
+       {
+        "question": "Cường độ dòng điện $I$ trong mạch được tính theo công thức nào khi biết $\\mathcal{E}_b = 12V$, $R_N = 6\\Omega$, và $r_b = 2\\Omega$?",
+        "options": [
+         {
+          "key": "a",
+          "text": "$I = \\frac{R_N + r_b}{\\mathcal{E}_b} = \\frac{6 + 2}{12} = 0,67\\,A$"
+         },
+         {
+          "key": "b",
+          "text": "$I = \\frac{\\mathcal{E}_b}{R_N} = \\frac{12}{6} = 2\\,A$"
+         },
+         {
+          "key": "c",
+          "text": "$I = \\mathcal{E}_b \\times (R_N + r_b) = 12 \\times 8 = 96\\,A$"
+         },
+         {
+          "key": "d",
+          "text": "$I = \\frac{\\mathcal{E}_b}{R_N + r_b} = \\frac{12}{6 + 2} = 1,5\\,A$"
+         }
+        ],
+        "correctKey": "d"
+       },
+       {
+        "question": "Tổng điện trở $R_{12}$ của hai điện trở $R_1$ và $R_2$ mắc nối tiếp là bao nhiêu nếu $R_1 + R_2 = 10\\Omega$?",
+        "options": [
+         {
+          "key": "a",
+          "text": "$15\\Omega$"
+         },
+         {
+          "key": "b",
+          "text": "$6\\Omega$"
+         },
+         {
+          "key": "c",
+          "text": "$10\\Omega$"
+         },
+         {
+          "key": "d",
+          "text": "$0,5\\Omega$"
+         }
+        ],
+        "correctKey": "c"
+       },
+       {
+        "question": "Cường độ dòng điện $I_{12}$ qua đoạn mạch gồm $R_1$ và $R_2$ được tính bằng công thức nào khi $U_{12} = 9V$ và $R_{12} = 10\\Omega$?",
+        "options": [
+         {
+          "key": "a",
+          "text": "$I_{12} = \\frac{U_{12}}{R_{12}} = \\frac{9}{10} = 0,9\\,A$"
+         },
+         {
+          "key": "b",
+          "text": "$I_{12} = \\frac{R_{12}}{U_{12}} = \\frac{10}{9} = 1,11\\,A$"
+         },
+         {
+          "key": "c",
+          "text": "$I_{12} = U_{12} \\times R_{12} = 9 \\times 10 = 90\\,A$"
+         },
+         {
+          "key": "d",
+          "text": "$I_{12} = U_{12} + R_{12} = 9 + 10 = 19\\,A$"
+         }
+        ],
+        "correctKey": "a"
+       }
+      ],
+      "meta": {
+       "candidates": 6,
+       "kept": 5,
+       "verdicts": [
+        {
+         "id": "q1",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The formula for equivalent resistance of two resistors in parallel is explicitly given as R_N = (R_12 * R_34)/(R_12 + R_34)."
+        },
+        {
+         "id": "q2",
+         "grounded": false,
+         "exactlyOneCorrect": false,
+         "keyCorrect": false,
+         "reason": "The board shows ε = 3V only in one place but also uses ε_b = 12V in formulas; the question is ambiguous and the marked answer 3V is not consistently supported."
+        },
+        {
+         "id": "q3",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The heat Q_N after 30 minutes is explicitly calculated as 24300 J = 24.3 kJ."
+        },
+        {
+         "id": "q4",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The formula for current I = ε_b / (R_N + r_b) = 12 / (6 + 2) = 1.5 A is explicitly given."
+        },
+        {
+         "id": "q5",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The total resistance R_12 = R_1 + R_2 = 10 Ω is explicitly stated."
+        },
+        {
+         "id": "q6",
+         "grounded": true,
+         "exactlyOneCorrect": true,
+         "keyCorrect": true,
+         "reason": "The current I_12 = U_12 / R_12 = 9 / 10 = 0.9 A is explicitly given."
+        }
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  "grades": [
+   [
+    [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [],
+    [
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   [
+    [
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    [],
+    [
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   [
+    [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [],
+    [
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   ]
+  ],
+  "notes": {
+   "0:2:0": "Đáp án nhiễu 2 Ω cũng là điện trở trong của bộ nguồn (r_b) trên bảng, nên không chỉ có một đáp án đúng.",
+   "1:0:1": "Công thức I = U/R cũng ghi trên bảng nên có hai đáp án đúng.",
+   "1:0:2": "I = q/t cũng đúng với mọi đoạn mạch, nên đáp án nhiễu không sai rõ ràng."
+  }
+ }
+}

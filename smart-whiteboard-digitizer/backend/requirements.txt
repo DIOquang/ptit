@@ -1,0 +1,29 @@
+fastapi==0.104.1
+uvicorn==0.24.0.post1
+python-multipart==0.0.6
+Pillow>=11.0.0
+# Ghim đúng bản đã đo trong báo cáo: 2.x trả khóa bố cục khác, 4.x không còn mineru.backend.pipeline.
+mineru[pipeline]==3.0.9
+six  # MinerU import nó nhưng không khai báo
+httpx>=0.27.0
+motor==3.3.2
+python-dotenv==1.0.0
+PyJWT>=2.8.0
+bcrypt>=4.1.0
+matplotlib>=3.8.0
+reportlab>=4.0.0
+google-generativeai>=0.8.0
+ultralytics==8.2.0
+opencv-python-headless==4.10.0.84
+numpy==1.26.4
+psutil>=5.9.0
+
+# Chatbot giáo viên (LangGraph + OpenAI). create_agent cần langchain >= 1.0.
+langchain>=1.0.0
+langgraph>=1.0.0
+langchain-openai>=1.0.0
+openai>=1.50.0
+pymongo>=4.6.0,<4.9.0
+# Trace chatbot lên Langfuse tự host (tùy chọn, xem observability/README.md). Bản 5.x cần Python >= 3.11;
+# ảnh Docker (3.10) không cài và chatbot chạy bình thường, không ghi trace.
+langfuse>=5,<6; python_version >= "3.11"
