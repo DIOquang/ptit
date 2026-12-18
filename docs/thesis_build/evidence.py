@@ -39,7 +39,6 @@ EVID = {
     "t_obs_scores": ["tests/test_observability.py"],
     "t_eval_metrics": ["tests/test_evals.py"],
     "t_eval_off": ["results/agent_evals_offline.json", "tests/test_evals.py"],
-    "t_eval_real": ["results/agent_evals_real5.json", "results/agent_evals_real3.json"],
     "t_eval_mini": ["results/agent_evals_mini58.json"],
     "t_untested": [],
 }

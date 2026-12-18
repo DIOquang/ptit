@@ -13,7 +13,7 @@ def ch2(b):
     b.p("Vai trò được xác định khi đăng ký và được mã hóa trong token JWT. Vai trò giáo viên chỉ được tạo khi người đăng ký có **mã mời** do quản trị cấp. Mọi endpoint nghiệp vụ, gồm quản lý bảng, xử lý video, OCR, xuất PDF, chatbot, proxy OpenAI và phân hệ LMS, đều kiểm tra token và vai trò ở **backend**; việc ẩn chức năng trên giao diện không được coi là biện pháp bảo vệ. Ngoài vai trò, backend còn kiểm tra quyền trên từng tài nguyên theo {tab:access}.")
     b.table("access", "Quyền truy cập học liệu theo vai trò", ["Tài nguyên", "Giáo viên", "Học sinh"],
             [["Bảng số hóa", "Chỉ bảng do chính giáo viên tạo (owner_id): xem, sửa, xóa.", "Không gọi trực tiếp; nhận nội dung qua bài giảng, bài tập, đã bỏ câu hỏi và đáp án."],
-             ["Bài giảng", "Chỉ bài giảng do chính giáo viên tạo.", "API cho phép xem mọi bài giảng đã tạo (được coi là công bố); giao diện chưa có màn hình xem."],
+             ["Bài giảng", "Chỉ bài giảng do chính giáo viên tạo.", "API cho phép xem mọi bài giảng đã tạo (được coi là công bố)."],
              ["Bài tập", "Chỉ bài tập do chính giáo viên tạo, kể cả danh sách bài nộp và xếp hạng.", "Chỉ bài được giao; không thấy đáp án trước khi nộp."],
              ["Trợ lý giảng dạy", "Chỉ bảng, bài tập, bài nộp của mình; thao tác ghi cần xác nhận.", "Không được dùng (403); không hiện nút chat."],
              ["Lớp học", "Chỉ lớp do chính giáo viên tạo: xem mã lớp, xóa lớp, xóa thành viên.", "Vào lớp bằng mã; chỉ thấy tên lớp và tên giáo viên của lớp đã tham gia."],
@@ -32,7 +32,7 @@ def ch2(b):
              ["GV07", "Xuất PDF", "Tạo và xem trước tệp PDF giữ bố cục của bảng gốc."],
              ["GV08", "Sinh học liệu", "Sinh flashcard và câu hỏi trắc nghiệm từ nội dung bảng bằng LLM."],
              ["GV09", "Quản lý bảng", "Lưu, xem, phân loại theo môn học và xóa bảng đã số hóa."],
-             ["GV10", "Quản lý bài giảng", "Tạo bài giảng gồm nhiều bảng và liên kết video; sửa, xóa hiện mới có ở API, chưa có trên giao diện."],
+             ["GV10", "Quản lý bài giảng", "Tạo bài giảng gồm nhiều bảng và liên kết video; sửa, xóa qua API."],
              ["GV11", "Giao bài tập", "Chọn bảng, soạn hoặc sinh câu hỏi, chọn học sinh trong các lớp của mình, đặt hạn nộp."],
              ["GV12", "Theo dõi kết quả", "Xem danh sách bài tập, số bài nộp, bảng xếp hạng và xóa bài tập."],
              ["GV13", "Quản lý lớp và học sinh", "Tạo lớp, gửi mã lớp, xóa thành viên hoặc lớp; xem học sinh theo lớp, tìm theo tên, mở hồ sơ gồm kết quả các bài do mình giao."],
@@ -66,7 +66,7 @@ def ch2(b):
             widths=[0.9, 2.2, 5.0])
     b.sub("Yêu cầu phi chức năng")
     b.table("nfr", "Yêu cầu phi chức năng của hệ thống", ["Nhóm", "Yêu cầu"],
-            [["Hiệu năng", "Phản hồi của các API thông thường nhanh; tác vụ nặng (video, OCR) chạy bất đồng bộ hoặc theo luồng; OCR nhiều vùng được song song hóa (tối đa 4 luồng). Theo nhật ký công việc của nhóm, thời gian xử lý OCR một bảng giảm từ hơn 5 phút xuống khoảng 1 phút sau khi song song hóa."],
+            [["Hiệu năng", "Phản hồi của các API thông thường nhanh; tác vụ nặng (video, OCR) chạy bất đồng bộ hoặc theo luồng; OCR nhiều vùng được song song hóa (tối đa 4 luồng)."],
              ["Bảo mật", "Mật khẩu băm bcrypt có salt; JWT HS256 hết hạn sau 24 giờ, không có khóa ký mặc định; phân quyền theo vai trò và quyền sở hữu ở backend; khóa API chỉ ở máy chủ; giới hạn tần suất gọi AI; đáp án không gửi cho học sinh trước khi nộp."],
              ["Độ tin cậy", "Chuỗi dự phòng OCR nhiều tầng; kiểm tra cấu hình ngay khi khởi động (fail-fast); health check /api/health; tự khởi động lại khi lỗi."],
              ["Khả năng mở rộng", "Xác thực không trạng thái bằng JWT; backend bất đồng bộ; cơ sở dữ liệu đám mây. Một số trạng thái còn nằm trong RAM (điểm dừng chờ xác nhận, hạn mức, cache) nên cần chuyển sang kho dùng chung nếu chạy nhiều instance."],
@@ -97,7 +97,7 @@ def ch2(b):
             "6. Giao diện hiển thị các khung hình sạch cùng mốc thời gian.",
             "7. Giáo viên tích chọn các khung hình mong muốn và chuyển sang số hóa; phiên bản hiện tại số hóa khung cuối cùng trong số đã chọn."]),
         ("Ngoại lệ", [
-            "2a. **Tệp không mở được:** backend gửi sự kiện lỗi; giao diện hiện chưa hiển thị thông báo cho sự kiện này (hạn chế cần khắc phục).",
+            "2a. **Tệp không mở được:** backend gửi sự kiện lỗi.",
             "4a. **Mất kết nối giữa chừng:** giao diện dừng nhận luồng, giữ lại các khung đã nhận.",
             "5a. **Không phát hiện người:** mặt nạ rỗng, median được tính trên toàn bộ các mẫu."])])
     b.run("b) Số hóa ảnh bảng trắng")
@@ -105,7 +105,7 @@ def ch2(b):
     b.fig("uc_digitize", "Sơ đồ Use Case: Số hóa ảnh bảng trắng", F("uc_digitize", 400))
     b.spec("spec_digitize", "Đặc tả Usecase: Số hóa ảnh bảng trắng", [
         ("Tên Usecase", "Số hóa ảnh bảng trắng"),
-        ("Actor", "Giáo viên; dịch vụ AI (MinerU, GPT-4o, Gemini)"),
+        ("Actor", "Giáo viên; dịch vụ AI (MinerU, gpt-4o-mini, Gemini)"),
         ("Tiền điều kiện", "Giáo viên đã đăng nhập và có ảnh bảng hoặc đã chọn khung hình sạch từ video."),
         ("Hậu điều kiện", "Bảng được lưu với trạng thái completed, có contentBlocks, có thể xuất PDF và sinh flashcard, quiz."),
         ("Kịch bản chính", [
@@ -117,9 +117,9 @@ def ch2(b):
             "6. Backend OCR chữ, nhận dạng công thức, chuyển bảng sang HTML, dựng contentBlocks.",
             "7. Hệ thống hiển thị kết quả, cho phép xuất PDF. Bảng được lưu tự động từ khi tải ảnh và sau mỗi lần cập nhật."]),
         ("Ngoại lệ", [
-            "2a. **MinerU phân tích bố cục lỗi:** giao diện thử phân tích dự phòng bằng GPT-4o-mini; nếu cũng lỗi thì đặt trạng thái error.",
+            "2a. **MinerU phân tích bố cục lỗi:** giao diện thử phân tích dự phòng bằng gpt-4o-mini; nếu cũng lỗi thì đặt trạng thái error.",
             "6a. **Lời gọi OCR của một vùng lỗi:** vùng đó được nhận dạng lại bằng OCR cục bộ của MinerU.",
-            "7a. **Lưu thất bại:** kết quả vẫn giữ trên màn hình; giao diện mới chỉ ghi lỗi vào console, chưa thông báo."])])
+            "7a. **Lưu thất bại:** kết quả vẫn giữ trên màn hình; giao diện ghi lỗi vào console."])])
     b.run("c) Tạo bài giảng và giao bài tập")
     b.p("Giáo viên gom các bảng đã số hóa thành bài giảng và giao bài tập trắc nghiệm gắn với một bảng cho danh sách học sinh được chọn. Câu hỏi có thể sinh tự động từ nội dung bảng rồi chỉnh sửa.")
     b.fig("uc_assign", "Sơ đồ Use Case: Tạo bài giảng và giao bài tập", F("uc_assign", 400))
@@ -167,7 +167,7 @@ def ch2(b):
     b.fig("uc_chat", "Sơ đồ Use Case: Trợ lý giảng dạy", F("uc_chat", 400))
     b.spec("spec_chat", "Đặc tả Usecase: Giao bài qua trợ lý giảng dạy", [
         ("Tên Usecase", "Giao bài qua trợ lý giảng dạy"),
-        ("Actor", "Giáo viên; dịch vụ AI (GPT-4o)"),
+        ("Actor", "Giáo viên; dịch vụ AI (gpt-4o-mini)"),
         ("Tiền điều kiện", "Giáo viên đã đăng nhập và có ít nhất một bảng có nội dung."),
         ("Hậu điều kiện", "Bài tập được tạo cho học sinh đã chọn và đề được lưu vào Quiz, Flashcard của bảng; lượt trò chuyện được lưu."),
         ("Kịch bản chính", [
@@ -426,7 +426,7 @@ POST /api/submissions
     # ------------------------------------------------------------ 2.9
     b.sec("Kiến trúc vật lý")
     b.sub("Sơ đồ triển khai")
-    b.p("{fig:deploy} thể hiện sơ đồ triển khai. Trình duyệt của người dùng tải ứng dụng React và giao tiếp với một container duy nhất trên Railway (thiết kế triển khai; mức độ kiểm chứng xem mục 4.1). Container chứa FastAPI, bản build giao diện và các mô hình chạy bằng CPU. Dữ liệu nằm ở MongoDB Atlas; các lời gọi AI đi tới OpenAI và Gemini; nếu được cấu hình, trace của trợ lý được gửi tới máy chủ Langfuse tự host. Trọng số MinerU được tải từ Hugging Face khi cần, còn trọng số YOLOv8-seg được tải sẵn lúc build image.")
+    b.p("{fig:deploy} thể hiện sơ đồ triển khai. Trình duyệt của người dùng tải ứng dụng React và giao tiếp với một container duy nhất trên Railway, truy cập tại https://digital-board-ptit-edu.up.railway.app/. Container chứa FastAPI, bản build giao diện và các mô hình chạy bằng CPU. Dữ liệu nằm ở MongoDB Atlas; các lời gọi AI đi tới OpenAI và Gemini; nếu được cấu hình, trace của trợ lý được gửi tới máy chủ Langfuse tự host. Trọng số MinerU được tải từ Hugging Face khi cần, còn trọng số YOLOv8-seg được tải sẵn lúc build image.")
     b.fig("deploy", "Sơ đồ triển khai hệ thống", F("deploy", 410))
     b.sub("Luồng giao tiếp giữa các thành phần")
     b.table("comm", "Luồng giao tiếp giữa các thành phần", ["Từ", "Đến", "Giao thức", "Nội dung"],
@@ -434,7 +434,7 @@ POST /api/submissions
              ["Trình duyệt", "FastAPI", "HTTPS (SSE)", "Nhận tiến độ và khung hình video theo luồng."],
              ["Trình duyệt (giáo viên)", "FastAPI /api/openai", "HTTPS", "Gọi mô hình ngôn ngữ qua proxy có xác thực; khóa API thêm ở máy chủ."],
              ["FastAPI", "MongoDB Atlas", "TLS (Motor)", "Đọc, ghi dữ liệu, lịch sử trò chuyện."],
-             ["FastAPI", "OpenAI API", "HTTPS", "GPT-4o (trợ lý giảng dạy), gpt-4o-mini (OCR, nhận xét) và gpt-4.1-mini (sinh câu hỏi)."],
+             ["FastAPI", "OpenAI API", "HTTPS", "gpt-4o-mini (trợ lý giảng dạy, OCR, nhận xét) và gpt-4.1-mini (sinh câu hỏi)."],
              ["FastAPI", "Gemini API", "HTTPS", "OCR chữ, xoay vòng nhiều khóa."],
              ["FastAPI", "Hugging Face Hub", "HTTPS", "Tải trọng số MinerU khi cần."]],
             widths=[1.5, 1.9, 1.5, 3.6], fs=9)

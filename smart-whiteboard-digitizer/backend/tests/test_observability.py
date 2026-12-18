@@ -104,8 +104,8 @@ def test_langfuse_failure_does_not_break_chat(mongo_uri):
 
 @pytest.mark.case('AG34', 'Liên kết Observability theo ADMIN_EMAILS', 'Chỉ giáo viên trong danh sách; còn lại 403')
 def test_observability_link_admin_only(app_client, monkeypatch):
-    admin = _register(app_client, "admin-obs@gv.vn", "teacher", invite_code="invite-for-tests")
-    teacher = _register(app_client, "thuong-obs@gv.vn", "teacher", invite_code="invite-for-tests")
+    admin = _register(app_client, "admin-obs@gv.vn", "teacher")
+    teacher = _register(app_client, "thuong-obs@gv.vn", "teacher")
     student = _register(app_client, "hs-obs@hs.vn", "student")
     monkeypatch.setenv("ADMIN_EMAILS", "Admin-Obs@gv.vn, hs-obs@hs.vn")
     monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk-lf-x")

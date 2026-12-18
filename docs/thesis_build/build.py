@@ -77,32 +77,29 @@ KEYWORDS = ("số hóa bảng trắng; YOLOv8-seg; median có mặt nạ; nhận
 ABSTRACT = [
     "Nội dung giảng dạy viết trên bảng trắng thường chỉ được lưu lại bằng ảnh chụp rời rạc, khó tìm kiếm và tái sử dụng, nhất là khi người giảng che khuất một phần bảng trong video. Đồ án xây dựng BoardVision, hệ thống web số hóa nội dung bảng và đưa nội dung đó vào một nền tảng quản lý học tập cho giáo viên và học sinh.",
     "Với video, hệ thống phân vùng người bằng YOLOv8-seg và khôi phục bảng bằng median có mặt nạ trên từng cửa sổ 60 giây (cứ 2 giây lấy một mẫu, 30 mẫu mỗi cửa sổ). Với ảnh, hệ thống phân tích bố cục, nhận dạng chữ viết tay tiếng Việt, công thức và bảng, có bước giáo viên rà soát. Từ nội dung đã số hóa, mô hình ngôn ngữ lớn sinh flashcard, câu hỏi trắc nghiệm và nhận xét. Giáo viên có thêm trợ lý dạng chatbot, xây dựng bằng LangGraph, để tìm bảng, soạn đề, giao bài (chỉ ghi sau khi giáo viên duyệt), xem thống kê và quản lý học sinh. Backend FastAPI và MongoDB kiểm tra vai trò, quyền sở hữu, phạm vi lớp học và chấm điểm phía server.",
-    "Mô phỏng (không dùng kết quả phân vùng thật của YOLOv8-seg) cho thấy nội dung viết ở nửa sau cửa sổ chưa xuất hiện cho đến cửa sổ sau và nội dung xóa ở nửa sau vẫn còn trong ảnh. Bộ kiểm thử tự động xác nhận các chức năng quản lý học tập, chấm điểm và phân quyền, không phải độ chính xác của mô hình AI. Trên 5 đoạn của 3 video bài giảng thật, median có mặt nạ cho F1 nét mực cao hơn một khung đơn rõ rệt và lấy mẫu 2 giây gần như ngang lấy mẫu 1 giây; median được giữ vì ít nhạy với lỗi mặt nạ chứ không vì chính xác hơn trung bình có mặt nạ khi mặt nạ tốt. Hệ thống được đóng gói bằng Docker, build và chạy thử tự động trên GitHub Actions. Thử nghiệm trên 20 mục chữ và công thức cho thấy nhận dạng chữ viết tay tiếng Việt còn yếu (1–2/11 dòng chữ khớp hoàn toàn tùy lần chạy), câu hỏi AI sinh từ nội dung đã rà soát lý tưởng đạt 18/45 câu ở bản đầu và 27/30 câu sau khi thêm bước kiểm và siết bám nội dung bảng (đã tinh chỉnh trên chính tập đo); trợ lý giảng dạy được kiểm thử bằng mô hình giả và đạt 53/58 ca đánh giá khi chạy một lần với gpt-4o-mini (mô hình mặc định gpt-4o mới chạy 8 ca, đạt 7).",
+    "Trên 5 đoạn của 3 video bài giảng thật, median có mặt nạ cho F1 nét mực cao hơn rõ rệt so với một khung đơn. Nhận dạng chữ viết tay tiếng Việt và công thức còn là khâu yếu: WER 38,2% với chữ và CER gộp 106,1% với công thức trên bộ WhiteBoard. Câu hỏi trắc nghiệm sinh từ nội dung đã rà soát đạt 27/30 câu (bộ sinh được tinh chỉnh trên chính tập đo); trợ lý giảng dạy đạt 53/58 ca đánh giá khi chạy với gpt-4o-mini.",
 ]
 
-# Phân công theo mảng do nhóm xác nhận; cột thứ hai là tuần (hoặc giai đoạn hoàn thiện).
-DEMO_URL = "https://docs.google.com/videos/d/1KxdyoSBhgal-QWKJqopRL5Yr-PFscv3o-RO1WpduiyA/play?usp=sharing"
+# Phân công theo mảng do nhóm xác nhận.
 REPO_URL = "https://github.com/DIOquang/ptit"
+DEPLOY_URL = "https://digital-board-ptit-edu.up.railway.app/"
 
 ASSIGNMENTS = [
-    ("Phạm Minh Quang", [(2, "Thử nghiệm MinerU và đánh giá các mô hình OCR"),
-                         (3, "Backend xử lý OCR song song bằng GPT-4o"),
-                         (4, "Chuyển dữ liệu từ IndexedDB lên MongoDB Atlas"),
-                         (5, "Quy trình trích xuất khung bảng từ video (YOLOv8-seg)"),
-                         (5, "Chuyển xuất PDF từ client sang backend (ReportLab) và sửa lỗi hiển thị bảng"),
-                         ("Hoàn thiện", "Bảo mật và kiểm thử tự động phía backend"),
-                         ("Hoàn thiện", "Xây dựng lại chatbot thành trợ lý giảng dạy (LangGraph), trang quản lý học sinh")]),
-    ("Bùi Quang Huy", [(1, "Khởi tạo dự án React/TypeScript, cấu hình Git và hooks"),
-                       (2, "Thiết kế UI/UX trang Dashboard"),
-                       (3, "Giao diện tải ảnh và hiển thị hộp bao vùng nội dung"),
-                       (4, "Giao diện flashcard ôn tập"),
-                       (4, "Giao diện đăng nhập, đăng ký và phân quyền hiển thị theo vai trò"),
-                       (5, "Giao diện tải video, hiển thị tiến độ và khung xem trước qua SSE"),
-                       (6, "Tối ưu UI/UX hệ thống quản lý học tập cho giáo viên và học sinh"),
-                       (6, "Luồng giáo viên rà soát và tổ chức lại mã nguồn")]),
-    ("Cả hai", [(1, "Thảo luận ý tưởng, chốt đề tài và công nghệ"),
-                (6, "Kiểm thử hệ thống, hoàn thiện tài liệu và viết báo cáo"),
-                (6, "Quay video trình diễn chức năng, đưa mã nguồn và bằng chứng lên GitHub")]),
+    ("Phạm Minh Quang", ["Xử lý video: trích xuất và khôi phục bảng (YOLOv8-seg, median có mặt nạ)",
+                         "Giao diện tải video, hiển thị tiến độ và khung xem trước qua SSE",
+                         "Xây dựng chatbot trợ lý giảng dạy (LangGraph)",
+                         "Quan sát (observability, Langfuse) và đánh giá (eval) trợ lý"]),
+    ("Bùi Quang Huy", ["Thử nghiệm MinerU và đánh giá các mô hình OCR",
+                       "Backend xử lý OCR song song bằng gpt-4o-mini",
+                       "Khởi tạo dự án React/TypeScript, cấu hình Git và hooks",
+                       "Thiết kế UI/UX Dashboard, tải ảnh, hộp bao vùng nội dung và flashcard",
+                       "Đăng nhập, đăng ký, phân quyền và hệ thống quản lý học tập",
+                       "Chuyển dữ liệu từ IndexedDB lên MongoDB Atlas, xuất PDF ở backend",
+                       "Luồng giáo viên rà soát, trang quản lý học sinh và tổ chức lại mã nguồn",
+                       "Bảo mật và kiểm thử tự động phía backend"]),
+    ("Cả hai", ["Thảo luận ý tưởng, chốt đề tài và công nghệ",
+                "Kiểm thử hệ thống, hoàn thiện tài liệu và viết báo cáo",
+                "Đưa mã nguồn và bằng chứng lên GitHub"]),
 ]
 
 
@@ -116,21 +113,21 @@ def summary_pages(st):
 
     cell = PS("asg", fontSize=10.5, leading=14, alignment=0)
     bold = PS("asgb", fontName="Pal-B", fontSize=10.5, leading=14, alignment=0)
-    rows = [[Paragraph(h, bold) for h in ("Thành viên", "Công việc phụ trách", "Tuần")]]
+    rows = [[Paragraph(h, bold) for h in ("Thành viên", "Công việc phụ trách")]]
     spans = []
     for name, tasks in ASSIGNMENTS:
         first = len(rows)
-        for i, (week, task) in enumerate(tasks):
-            rows.append([Paragraph(name if i == 0 else "", bold), Paragraph(task, cell), Paragraph(str(week), cell)])
+        for i, task in enumerate(tasks):
+            rows.append([Paragraph(name if i == 0 else "", bold), Paragraph(task, cell)])
         spans.append(("SPAN", (0, first), (0, len(rows) - 1)))
-    table = Table(rows, colWidths=[FW * 0.23, FW * 0.63, FW * 0.14], repeatRows=1)
+    table = Table(rows, colWidths=[FW * 0.23, FW * 0.77], repeatRows=1)
     table.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.6, colors.black), ("VALIGN", (0, 0), (-1, -1), "TOP"),
                                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EFEFEF"))] + spans))
     flows += [PageBreak(), SetHeader(st, "PHÂN CÔNG CÔNG VIỆC", plain=True),
               Entry(st, "toc", 0, "", "Bảng phân công công việc"),
               Paragraph("BẢNG PHÂN CÔNG CÔNG VIỆC", head), table,
               Spacer(1, 10),
-              Paragraph('<b>Video trình diễn toàn bộ chức năng của hệ thống:</b><br/><a href="%s" color="#1a4fa0">%s</a>' % (DEMO_URL, DEMO_URL), cell),
+              Paragraph('<b>Hệ thống đã triển khai:</b><br/><a href="%s" color="#1a4fa0">%s</a>' % (DEPLOY_URL, DEPLOY_URL), cell),
               Spacer(1, 6),
               Paragraph('<b>Mã nguồn dự án (GitHub):</b><br/><a href="%s" color="#1a4fa0">%s</a>' % (REPO_URL, REPO_URL), cell)]
     return flows
@@ -248,5 +245,5 @@ def run(out_path):
 
 
 if __name__ == "__main__":
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "Do_an_tot_nghiep_Smart_Whiteboard_Digitizer_v5.pdf")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "Do_an_tot_nghiep_Smart_Whiteboard_Digitizer_v7.pdf")
     print(run(os.path.abspath(out)))

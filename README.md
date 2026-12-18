@@ -158,9 +158,13 @@ OPENAI_API_KEY=your_openai_api_key_here
 MONGODB_URI=mongodb://localhost:27017
 DATABASE_NAME=whiteboard_digitizer
 JWT_SECRET=chuoi_ngau_nhien_it_nhat_32_ky_tu
-TEACHER_INVITE_CODE=ma_moi_dang_ky_giao_vien
 ```
 Khóa OpenAI chỉ đặt ở backend; không dùng biến `VITE_*` cho bí mật.
+
+Tài khoản giáo viên không tự đăng ký được, nhà phát triển cấp bằng lệnh (chạy trong `smart-whiteboard-digitizer`):
+```bash
+python backend/scripts/create_teacher.py gv@truong.vn "Nguyễn Văn A"
+```
 
 ### 5. Nâng cấp dữ liệu cũ (chạy một lần)
 Bảng tạo trước khi có phân quyền chưa có chủ sở hữu nên sẽ bị ẩn cho tới khi chạy:
@@ -184,7 +188,7 @@ Hoặc chạy độc lập từng hệ thống:
 - Mọi API nghiệp vụ kiểm tra JWT, vai trò và quyền sở hữu ở backend.
 - Trắc nghiệm được chấm ở server; đáp án chỉ gửi sau khi nộp; mỗi học sinh nộp một lần (chỉ mục duy nhất).
 - Giới hạn tần suất cho đăng nhập, đăng ký và các lời gọi AI.
-- Khi triển khai: đặt `JWT_SECRET`, `TEACHER_INVITE_CODE`, `TRUST_PROXY_HEADERS=1`.
+- Khi triển khai: đặt `JWT_SECRET`, `TRUST_PROXY_HEADERS=1`.
 
 ## 🧪 Kiểm thử và đánh giá
 Các lệnh dưới đây (và lệnh nâng cấp dữ liệu ở mục 5) chạy trong thư mục `smart-whiteboard-digitizer`.

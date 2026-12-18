@@ -45,7 +45,6 @@ def app_client(mongo_uri):
         DATABASE_NAME="bv_test",
         OPENAI_API_KEY="",
         GEMINI_API_KEYS="",
-        TEACHER_INVITE_CODE="invite-for-tests",
         JWT_SECRET="test-secret-" + "x" * 40,
         RATE_LIMIT_REGISTER="1000,1000",
         RATE_LIMIT_LOGIN="1000,1000",

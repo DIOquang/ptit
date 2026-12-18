@@ -7,6 +7,8 @@ import contextlib
 import uuid
 
 import pytest
+
+from tests.accounts import make_account
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorClient
 
@@ -323,17 +325,14 @@ def test_commit_requires_own_ready_draft(mongo_uri):
 
 
 def _register(client, email, role, **extra):
-    body = {"email": email, "password": "password-123", "full_name": email, "role": role, **extra}
-    r = client.post("/api/auth/register", json=body)
-    assert r.status_code == 200, r.text
-    return {"Authorization": f"Bearer {r.json()['token']}"}
+    return {"Authorization": f"Bearer {make_account(client, email, role)['token']}"}
 
 
 @pytest.mark.case('AG21', 'Endpoint /api/agent/chat theo vai trò',
                   'Học sinh 403; giáo viên gửi injection nhận từ chối; thiếu nội dung 422')
 def test_chat_endpoint_is_teacher_only(app_client):
     c = app_client
-    teacher = _register(c, "agent-t@x.vn", "teacher", invite_code="invite-for-tests")
+    teacher = _register(c, "agent-t@x.vn", "teacher")
     student = _register(c, "agent-s@x.vn", "student")
     assert c.post("/api/agent/chat", json={"message": "xin chào"}, headers=student).status_code == 403
     assert c.post("/api/agent/clear", json={"session_id": "x"}, headers=student).status_code == 403
@@ -361,8 +360,8 @@ def test_chat_sessions_persisted(app_client):
     llm.set_llm_factory(lambda: ScriptedChat(script=[script] * 5))
     reset_graph()
     try:
-        owner = _register(app_client, "s1@gv.vn", "teacher", invite_code="invite-for-tests")
-        other = _register(app_client, "s2@gv.vn", "teacher", invite_code="invite-for-tests")
+        owner = _register(app_client, "s1@gv.vn", "teacher")
+        other = _register(app_client, "s2@gv.vn", "teacher")
         body = {"message": "danh sách bảng giảng của tôi", "session_id": "phien-1"}
         assert app_client.post("/api/agent/chat", json=body, headers=owner).status_code == 200
 
@@ -489,8 +488,8 @@ def test_compare_returns_table(mongo_uri):
 
 @pytest.mark.case('AG27', 'Xem danh sách và chi tiết học sinh theo lớp', 'Chỉ giáo viên; chi tiết chỉ gồm bài của giáo viên đó')
 def test_student_detail_scoped(app_client):
-    owner = _register(app_client, "hs-gv1@gv.vn", "teacher", invite_code="invite-for-tests")
-    other = _register(app_client, "hs-gv2@gv.vn", "teacher", invite_code="invite-for-tests")
+    owner = _register(app_client, "hs-gv1@gv.vn", "teacher")
+    other = _register(app_client, "hs-gv2@gv.vn", "teacher")
     student = _register(app_client, "hs-1@hs.vn", "student", classroom="A")
     created = app_client.post("/api/classes", headers=owner, json={"name": "A"}).json()
     assert app_client.post("/api/classes/join", headers=student, json={"code": created["code"]}).status_code == 200

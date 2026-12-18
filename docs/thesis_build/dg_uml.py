@@ -216,7 +216,7 @@ def uc_chat(c, dw, dh):
                 ("stat", 4, "Xem thống kê, học sinh", None), ("hist", 5, "Xem, xóa lịch sử chat", None)],
                [("conf", 3, "Xác nhận trước khi ghi", None)],
                [("make", "conf", "include"), ("asg", "conf", "include")],
-               second=("Dịch vụ AI\n(GPT-4o)", ["find", "eval", "make"]))
+               second=("Dịch vụ AI\n(gpt-4o-mini)", ["find", "eval", "make"]))
 
 
 # ============================================================ HOẠT ĐỘNG
@@ -342,13 +342,13 @@ def act_digitize(c, dw, dh):
     a.add("new", 1, 62, "act", "Lưu bảng (processing),\ngửi ảnh step = layout")
     a.add("lay", 2, 108, "act", "MinerU phát hiện\nvùng và nhãn")
     a.add("d0", 2, 150, "dec", "MinerU lỗi?")
-    a.add("gpt", 2, 196, "act", "GPT-4o-mini phân tích\ndự phòng")
+    a.add("gpt", 2, 196, "act", "gpt-4o-mini phân tích\ndự phòng")
     a.add("show", 1, 240, "act", "Vẽ hộp bao, lưu bảng\n(review_layout)")
     a.add("d1", 0, 282, "dec", "Cần sửa vùng?")
     a.add("edit", 0, 326, "act", "Đổi nhãn / xóa vùng")
     a.add("conf", 0, 374, "act", "Xác nhận trích xuất")
     a.add("full", 1, 374, "act", "Gửi regions (step = full)")
-    a.add("ocr", 2, 418, "act", "Công thức, bảng (MinerU);\nchữ (GPT-4o-mini, Gemini)")
+    a.add("ocr", 2, 418, "act", "Công thức, bảng (MinerU);\nchữ (gpt-4o-mini, Gemini)")
     a.add("build", 1, 466, "act", "Dựng contentBlocks,\nlưu bảng (completed)")
     a.add("view", 0, 512, "act", "Xem lại, sửa nội dung,\nxuất PDF")
     a.add("e", 0, 560, "end")
@@ -753,7 +753,7 @@ def _video():
 
 def _ocr():
     s = Seq([("u", "Giáo viên", "actor", 30), ("w", "Giao diện web", "boundary", 108), ("api", "FastAPI", "control", 190),
-             ("m", "MinerU", "control", 272), ("llm", "GPT-4o-mini\n/ Gemini", "control", 352), ("db", "boards", "entity", 428)])
+             ("m", "MinerU", "control", 272), ("llm", "gpt-4o-mini\n/ Gemini", "control", 352), ("db", "boards", "entity", 428)])
     s.msg("u", "w", "1: Tải ảnh", dy=12)
     s.msg("w", "api", "1.1: POST /api/boards")
     s.msg("api", "db", "1.1.1: lưu bảng (processing)")
@@ -788,7 +788,7 @@ def _ocr():
 
 def _quiz():
     s = Seq([("u", "Học sinh", "actor", 36), ("w", "Giao diện web", "boundary", 130), ("api", "FastAPI", "control", 232),
-             ("db", "MongoDB", "entity", 340), ("llm", "GPT-4o-mini", "control", 422)])
+             ("db", "MongoDB", "entity", 340), ("llm", "gpt-4o-mini", "control", 422)])
     s.msg("u", "w", "1: Mở tab Quiz", dy=10)
     s.msg("w", "api", "1.1: POST .../start")
     s.msg("api", "db", "1.1.1: ghi attempts.started_at")
@@ -814,7 +814,7 @@ def _quiz():
 
 def _chat():
     s = Seq([("u", "Giáo viên", "actor", 30), ("w", "ChatBot", "boundary", 106), ("api", "API + LangGraph", "control", 188),
-             ("ag", "Tác tử GPT-4o", "control", 274), ("t", "Công cụ", "control", 354), ("db", "MongoDB", "entity", 428)])
+             ("ag", "Tác tử\ngpt-4o-mini", "control", 274), ("t", "Công cụ", "control", 354), ("db", "MongoDB", "entity", 428)])
     s.msg("u", "w", "1: Yêu cầu giao bài", dy=10)
     s.msg("w", "api", "1.1: POST /api/agent/chat")
     s.self_("api", "1.1.1: guard_in,\nroute")
@@ -927,7 +927,7 @@ def arch_layers(c, dw, dh):
         ("Tầng AI và xử lý",
          ["video_service\nYOLOv8 + median", "mineru_service\nbố cục, OCR", "pdf_generator\nReportLab", "agent\nLangGraph, tools", "guardrails\nrubric, stats"]),
         ("Tầng dữ liệu và dịch vụ ngoài",
-         ["MongoDB Atlas", "OpenAI\nGPT-4o", "OpenAI\ngpt-4o-mini,\ngpt-4.1-mini", "Gemini\nOCR chữ", "Langfuse\n(tùy chọn)"]),
+         ["MongoDB Atlas", "OpenAI\ngpt-4o-mini", "OpenAI\ngpt-4o-mini,\ngpt-4.1-mini", "Gemini\nOCR chữ", "Langfuse\n(tùy chọn)"]),
     ]
     y = dh - 14
     for i, (title, items) in enumerate(layers):
@@ -1066,7 +1066,7 @@ def deploy(c, dw, dh):
         for i, t in enumerate(items):
             _artifact(c, x + 5, y + h - 42 - i * 30, w - 10, 27, t)
 
-    cloud(6, 40, 104, 80, "OpenAI API", ["gpt-4o, gpt-4o-mini,\ngpt-4.1-mini"])
+    cloud(6, 40, 104, 80, "OpenAI API", ["gpt-4o-mini,\ngpt-4.1-mini"])
     cloud(120, 40, 96, 80, "Gemini API", ["gemini flash"])
     cloud(226, 40, 112, 80, "MongoDB Atlas", ["CSDL (8 collection)"])
     cloud(348, 40, 104, 80, "Hugging Face", ["kho mô hình MinerU"])

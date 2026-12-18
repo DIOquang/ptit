@@ -1,8 +1,6 @@
 """
 Authentication routes: Register, Login, Get current user.
 """
-import hmac
-import os
 from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Depends, Request
 from pymongo.errors import DuplicateKeyError
@@ -17,8 +15,7 @@ class RegisterRequest(BaseModel):
     email: str
     password: str
     full_name: str
-    role: str  # "teacher" | "student"
-    invite_code: str = ""
+    role: str = "student"
 
 
 class LoginRequest(BaseModel):
@@ -38,14 +35,9 @@ def init_db(database):
 @router.post("/register")
 async def register(req: RegisterRequest, request: Request):
     check_rate("register", client_ip(request))
-    if req.role not in ("teacher", "student"):
-        raise HTTPException(status_code=400, detail="Role must be 'teacher' or 'student'")
-
-    # Tự đăng ký vai trò giáo viên chỉ khi có mã mời do quản trị cấp.
-    if req.role == "teacher":
-        expected = os.getenv("TEACHER_INVITE_CODE", "")
-        if not expected or not hmac.compare_digest(req.invite_code.encode(), expected.encode()):
-            raise HTTPException(status_code=403, detail="A valid teacher invite code is required")
+    # Chỉ học sinh được tự đăng ký; tài khoản giáo viên do nhà phát triển cấp (scripts/create_teacher.py).
+    if req.role != "student":
+        raise HTTPException(status_code=403, detail="Teacher accounts are provided by the developer")
 
     if len(req.password) < 8 or len(req.password.encode()) > 72:
         raise HTTPException(status_code=400, detail="Password must be 8 to 72 characters")
@@ -63,7 +55,7 @@ async def register(req: RegisterRequest, request: Request):
         "email": req.email.lower(),
         "password_hash": hash_password(req.password),
         "full_name": req.full_name,
-        "role": req.role,
+        "role": "student",
         "avatar_color": random.choice(colors),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -74,7 +66,7 @@ async def register(req: RegisterRequest, request: Request):
         raise HTTPException(status_code=409, detail="Email already registered")
     user_id = str(result.inserted_id)
 
-    token = create_access_token(user_id, req.role)
+    token = create_access_token(user_id, "student")
 
     return {
         "token": token,

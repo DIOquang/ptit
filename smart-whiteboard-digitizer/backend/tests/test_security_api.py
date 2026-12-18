@@ -4,6 +4,8 @@ import json
 
 import pytest
 
+from tests.accounts import make_account
+
 PNG = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ"
        "AAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
 QUIZ = [{"id": "q1", "question": "F = ?", "correctKey": "b",
@@ -11,18 +13,15 @@ QUIZ = [{"id": "q1", "question": "F = ?", "correctKey": "b",
 
 
 def _register(client, email, role, **extra):
-    body = {"email": email, "password": "password-123", "full_name": email, "role": role, **extra}
-    r = client.post("/api/auth/register", json=body)
-    assert r.status_code == 200, r.text
-    data = r.json()
+    data = make_account(client, email, role)
     return {"Authorization": f"Bearer {data['token']}"}, data["user"]["id"]
 
 
 @pytest.fixture(scope="module")
 def world(app_client):
     c = app_client
-    t1, t1_id = _register(c, "t1@x.vn", "teacher", invite_code="invite-for-tests")
-    t2, _ = _register(c, "t2@x.vn", "teacher", invite_code="invite-for-tests")
+    t1, t1_id = _register(c, "t1@x.vn", "teacher")
+    t2, _ = _register(c, "t2@x.vn", "teacher")
     s1, s1_id = _register(c, "s1@x.vn", "student")
     s2, _ = _register(c, "s2@x.vn", "student")
     code = c.post("/api/classes", headers=t1, json={"name": "A"}).json()["code"]
@@ -83,9 +82,9 @@ def test_other_teacher_cannot_touch_resources(world):
     assert c.post("/api/assignments", headers=t2, json={"title": "x", "board_id": "b1"}).status_code == 403
 
 
-@pytest.mark.case('BM04', 'Tự đăng ký giáo viên không có mã mời',
+@pytest.mark.case('BM04', 'Tự đăng ký tài khoản giáo viên qua API',
                   '403')
-def test_register_teacher_needs_invite_code(world):
+def test_register_teacher_is_rejected(world):
     r = world["c"].post("/api/auth/register", json={
         "email": "evil@x.vn", "password": "password-123", "full_name": "e", "role": "teacher"})
     assert r.status_code == 403
@@ -246,7 +245,7 @@ def test_students_are_scoped_to_own_classes(world, mongo_uri):
     from agent.context import set_current_user
 
     c, t1 = world["c"], world["t1"]
-    tb, tb_id = _register(c, "tb@x.vn", "teacher", invite_code="invite-for-tests")
+    tb, tb_id = _register(c, "tb@x.vn", "teacher")
     sb, sb_id = _register(c, "sb@x.vn", "student")
     cls = c.post("/api/classes", headers=tb, json={"name": "B"}).json()
     # Mã lớp: không phân biệt hoa thường, bỏ qua dấu gạch.

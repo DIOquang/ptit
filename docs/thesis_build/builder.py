@@ -165,10 +165,6 @@ class Builder:
     def p(self, text, indent=True):
         self._add(Paragraph(self.rt(text), ST["body"] if indent else ST["body0"]))
 
-    def demo(self, lead):
-        url = "https://docs.google.com/videos/d/1KxdyoSBhgal-QWKJqopRL5Yr-PFscv3o-RO1WpduiyA/play?usp=sharing"
-        self._add(Paragraph(self.rt(lead) + ' <a href="%s" color="#1a4fa0">%s</a>.' % (url, url), ST["body0"]))
-
     def bullets(self, items, style="bullet"):
         self._add(*[Paragraph(self.rt(t), ST[style], bulletText="•") for t in items])
         self._add(Spacer(1, 3))

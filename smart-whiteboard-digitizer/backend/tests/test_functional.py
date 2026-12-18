@@ -6,16 +6,15 @@ from pathlib import Path
 
 import pytest
 
+from tests.accounts import make_account
+
 APP_DIR = Path(__file__).resolve().parents[2]
 PASSWORD = "password-123"
 
 
 def _register(c, email, role="student"):
-    body = {"email": email, "password": PASSWORD, "full_name": email, "role": role,
-            "invite_code": "invite-for-tests" if role == "teacher" else ""}
-    r = c.post("/api/auth/register", json=body)
-    assert r.status_code == 200, r.text
-    return {"Authorization": f"Bearer {r.json()['token']}"}, r.json()["user"]["id"]
+    data = make_account(c, email, role, PASSWORD)
+    return {"Authorization": f"Bearer {data['token']}"}, data["user"]["id"]
 
 
 def _questions(n):

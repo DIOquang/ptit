@@ -65,7 +65,7 @@ def arch_layers(c, dw, dh):
         ("Tầng AI & xử lý (AI Services)", "YOLOv8-seg · MinerU · ReportLab · LangGraph", FILL_D,
          ["video_service\nYOLOv8 + median", "mineru_service\nlayout · OCR", "pdf_generator\nReportLab", "agent/\nLangGraph · tools", "guardrails\nrubric · stats"]),
         ("Tầng dữ liệu & dịch vụ ngoài", "MongoDB Atlas · OpenAI API · Gemini API", FILL_C,
-         ["MongoDB Atlas\n(Motor)", "OpenAI\nGPT-4o", "OpenAI\ngpt-4o-mini", "Gemini\n(OCR dự phòng)"]),
+         ["MongoDB Atlas\n(Motor)", "OpenAI\ngpt-4o-mini", "OpenAI\ngpt-4o-mini", "Gemini\n(OCR dự phòng)"]),
     ]
     lh, gap = 64, 8
     y = dh - 6
@@ -148,7 +148,7 @@ def deploy(c, dw, dh):
     txt(c, 390, 41, "assignments · submissions · attempts", fs=6.2)
     txt(c, 390, 30, "agent_sessions · agent_drafts", fs=6.2)
     node3d(c, 170, 20, 120, 76, "OpenAI API", "cloud", fill=FILL_D)
-    txt(c, 230, 52, "gpt-4o (trợ lý)", fs=6.8)
+    txt(c, 230, 52, "gpt-4o-mini (trợ lý)", fs=6.8)
     txt(c, 230, 41, "gpt-4o-mini (OCR, học liệu)", fs=6.8)
     node3d(c, 8, 20, 120, 76, "Google Gemini API", "cloud", fill=FILL_A)
     txt(c, 68, 48, "OCR dự phòng", fs=6.8)
@@ -276,7 +276,7 @@ def pipe_agent(c, dw, dh):
     names = ["library", "compose_\nquiz", "create_\nassignment", "students", "class_\nstats", "compare_\nboards", "quiz_\nadvisor"]
     for i, n in enumerate(names):
         flow_box(c, 41 + i * 63, 130, 58, 34, n, FILL_B, fs=6.8)
-    txt(c, 230, 102.5, "mỗi tác tử: GPT-4o + công cụ riêng  ⇄  MongoDB", fs=6.4, font=FI)
+    txt(c, 230, 102.5, "mỗi tác tử: gpt-4o-mini + công cụ riêng  ⇄  MongoDB", fs=6.4, font=FI)
     arrow(c, [(rt["cx"], rt["b"]), (rt["cx"], 172)], head="filled", label="kỹ năng", lfs=6.2, ldx=20, ldy=0)
     go = flow_box(c, 230, 62, 120, 34, "guard_out\nkiểm tra đầu ra", FILL_C)
     arrow(c, [(230, 98), (go["cx"], go["t"])], head="filled")

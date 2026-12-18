@@ -20,16 +20,16 @@ def intro(b):
     b.run("Phạm vi chức năng")
     b.p("Phát triển nền tảng web với các chức năng cho hai vai trò chính: giáo viên (tải ảnh/video, số hóa, rà soát, xuất PDF, tạo bài giảng, giao bài tập, xem bảng xếp hạng, quản lý học sinh, dùng trợ lý giảng dạy) và học sinh (xem bài giảng, ôn tập flashcard, làm bài trắc nghiệm, xem nhận xét AI).")
     b.run("Phạm vi kỹ thuật")
-    b.p("Sử dụng các mô hình học sâu có sẵn (YOLOv8-seg, MinerU, GPT-4o) và phát triển các kỹ thuật xử lý bổ sung: lọc median có mặt nạ để khôi phục bảng, khử trùng lặp vùng bằng IoU, song song hóa OCR với cơ chế dự phòng, tác tử gọi công cụ trên đồ thị LangGraph kèm guardrail và bước xác nhận của người dùng. Xây dựng kiến trúc máy khách – máy chủ gồm giao diện React, dịch vụ FastAPI và cơ sở dữ liệu MongoDB.")
-    b.run("Giới hạn")
-    b.p("Đề tài tập trung vào nội dung bảng trắng tĩnh (ảnh) và video quay bằng camera cố định; chưa xử lý trường hợp camera di chuyển hoặc nhiều người cùng che bảng. Đánh giá định lượng thành phần khôi phục bảng là phép đo trên 3 video bài giảng thật với ảnh tham chiếu đã được nhóm kiểm tra; OCR, công thức và sinh câu hỏi chỉ được đo trên một tập nhỏ (Chương 3); chưa có bộ dữ liệu bảng trắng tiếng Việt được gán nhãn quy mô lớn để đo độ chính xác OCR, và trợ lý giảng dạy mới được đánh giá một lần trên 58 ca với gpt-4o-mini và vài ca với mô hình mặc định. Hệ thống là mô hình thử nghiệm, chưa được triển khai thương mại.")
+    b.p("Sử dụng các mô hình học sâu có sẵn (YOLOv8-seg, MinerU, các mô hình gpt-4o-mini, gpt-4.1-mini của OpenAI và Gemini; vai trò của từng mô hình ở mục 3.1) và phát triển các kỹ thuật xử lý bổ sung: lọc median có mặt nạ để khôi phục bảng, khử trùng lặp vùng bằng IoU, song song hóa OCR với cơ chế dự phòng, tác tử gọi công cụ trên đồ thị LangGraph kèm guardrail và bước xác nhận của người dùng. Xây dựng kiến trúc máy khách – máy chủ gồm giao diện React, dịch vụ FastAPI và cơ sở dữ liệu MongoDB.")
+    b.run("Phạm vi dữ liệu")
+    b.p("Đề tài tập trung vào nội dung bảng trắng tĩnh (ảnh) và video bài giảng quay bằng camera cố định. Hệ thống là mô hình thử nghiệm.")
     b.sec("Nội dung nghiên cứu")
     b.p("Dựa trên mục tiêu và phạm vi, đồ án tập trung vào các nội dung chính sau:")
     b.bullets([
         "**Khảo sát các giải pháp hiện có:** nghiên cứu các ứng dụng quét tài liệu, công cụ nhận dạng công thức, ứng dụng ghi chú và các hệ thống LMS phổ biến; phân tích ưu điểm, hạn chế và khoảng trống mà đề tài có thể lấp đầy.",
         "**Phân tích yêu cầu và thiết kế hệ thống:** xác định yêu cầu chức năng, phi chức năng; xây dựng các mô hình UML (ca sử dụng, hoạt động, lớp, tuần tự, trạng thái); thiết kế kiến trúc, cơ sở dữ liệu và giao diện.",
         "**Nghiên cứu và tích hợp các kỹ thuật AI:** phân vùng người bằng YOLOv8-seg, khôi phục bảng bằng median có mặt nạ, phân tích bố cục và OCR đa thể thức, sinh học liệu bằng mô hình ngôn ngữ lớn, trợ lý giảng dạy dạng tác tử với LangGraph.",
-        "**Cài đặt, triển khai và đánh giá:** hiện thực hệ thống, đóng gói bằng Docker, build và chạy thử tự động trên GitHub Actions, hoàn thiện cấu hình triển khai trên Railway; thực nghiệm đánh giá thành phần khôi phục bảng và phân tích hạn chế.",
+        "**Cài đặt, triển khai và đánh giá:** hiện thực hệ thống, đóng gói bằng Docker, build và chạy thử tự động trên GitHub Actions, triển khai hệ thống lên Railway; thực nghiệm đánh giá thành phần khôi phục bảng và phân tích hạn chế.",
     ])
     b.sec("Đóng góp chính của đồ án")
     b.p("Đồ án không huấn luyện mô hình mới; đóng góp nằm ở việc thiết kế, tích hợp và kiểm chứng một quy trình hoàn chỉnh:")
@@ -44,9 +44,8 @@ def intro(b):
     b.p("**Chương 2:** Phân tích và thiết kế hệ thống.", indent=False)
     b.p("**Chương 3:** Các kỹ thuật và công nghệ trí tuệ nhân tạo cho số hóa bảng trắng, sinh học liệu và trợ lý giảng dạy.", indent=False)
     b.p("**Chương 4:** Cài đặt hệ thống và giao diện.", indent=False)
-    b.p("Phần **Kết luận và hướng phát triển** tổng kết kết quả đạt được, các hạn chế và định hướng tiếp theo.", indent=False)
+    b.p("Phần **Kết luận và hướng phát triển** tổng kết kết quả đạt được, hạn chế của phương pháp và định hướng tiếp theo.", indent=False)
     b.p("Các **Phụ lục A–D** đặt sau tài liệu tham khảo gồm chi tiết thực nghiệm, kiểm thử, cài đặt và mã nguồn tiêu biểu, và ảnh giao diện; hình, bảng, đoạn mã ở đó đánh số theo chữ cái.", indent=False)
-    b.demo("Video trình diễn toàn bộ chức năng của hệ thống:")
 
 
 def ch1(b):
@@ -100,7 +99,7 @@ def ch1(b):
     b.p("Điểm hạn chế của median thuần túy là nếu vật che chiếm quá nửa số khung hình tại một vị trí thì trung vị sẽ là giá trị của vật che. Giải pháp là kết hợp với mặt nạ do mô hình phân vùng cung cấp: các điểm ảnh thuộc người bị loại khỏi chuỗi trước khi lấy trung vị. Cách làm này được trình bày chi tiết ở Chương 3.")
     b.sub("Phân tích bố cục tài liệu và nhận dạng ký tự quang học")
     b.p("Phân tích bố cục tài liệu (document layout analysis) xác định các vùng nội dung như tiêu đề, đoạn văn, công thức, bảng, hình cùng thứ tự đọc. MinerU là bộ công cụ mã nguồn mở trích xuất nội dung tài liệu, sử dụng mô hình bố cục PP-DocLayoutV2 để phát hiện vùng và UniMERNet để nhận dạng công thức toán học sang LaTeX {cite:mineru,unimernet}.")
-    b.p("Nhận dạng ký tự quang học (OCR) truyền thống hoạt động tốt với chữ in nhưng hạn chế với chữ viết tay, đặc biệt là tiếng Việt có dấu thanh và dấu phụ. Các mô hình ngôn ngữ đa phương thức như GPT-4o có khả năng đọc ảnh và trả về văn bản, cho kết quả tốt hơn trong nhiều trường hợp chữ viết tay, đổi lại chi phí và độ trễ cao hơn {cite:gpt4}. Vì vậy hệ thống kết hợp cả hai hướng: MinerU cho bố cục và công thức, mô hình đa phương thức cho chữ viết tay, kèm cơ chế dự phòng.")
+    b.p("Nhận dạng ký tự quang học (OCR) truyền thống hoạt động tốt với chữ in nhưng hạn chế với chữ viết tay, đặc biệt là tiếng Việt có dấu thanh và dấu phụ. Các mô hình ngôn ngữ đa phương thức như gpt-4o-mini có khả năng đọc ảnh và trả về văn bản, cho kết quả tốt hơn trong nhiều trường hợp chữ viết tay, đổi lại chi phí và độ trễ cao hơn {cite:gpt4}. Vì vậy hệ thống kết hợp cả hai hướng: MinerU cho bố cục và công thức, mô hình đa phương thức cho chữ viết tay, kèm cơ chế dự phòng.")
     b.sub("Mô hình ngôn ngữ lớn và tác tử gọi công cụ")
     b.p("Mô hình ngôn ngữ lớn (LLM) dựa trên kiến trúc Transformer {cite:vaswani} có khả năng sinh văn bản, tuân theo chỉ dẫn và trả về dữ liệu có cấu trúc (JSON) khi được ràng buộc bằng lược đồ. Đề tài tận dụng khả năng này để sinh flashcard, câu hỏi trắc nghiệm và nhận xét học tập.")
     b.p("Mô hình ngôn ngữ không có sẵn dữ liệu riêng của người dùng. **Tác tử** (agent) kiểu ReAct cho phép mô hình xen kẽ suy luận và gọi công cụ để lấy dữ liệu trước khi trả lời {cite:react}. LangGraph mô tả luồng xử lý của tác tử thành đồ thị trạng thái, hỗ trợ dừng chờ con người xác nhận trước khi thực hiện một thao tác {cite:langgraph}. Đề tài dùng cách này cho trợ lý giảng dạy.")
@@ -114,7 +113,7 @@ def ch1(b):
     b.sub("Lựa chọn hệ quản trị cơ sở dữ liệu")
     b.p("MongoDB Atlas được chọn vì mô hình tài liệu phù hợp với dữ liệu bảng số hóa có cấu trúc lồng nhau (danh sách khối nội dung, flashcard, câu hỏi, tin nhắn trò chuyện) và có bản dịch vụ đám mây Atlas, truy cập bất đồng bộ từ Python bằng Motor.")
     b.sub("Nền tảng triển khai")
-    b.p("Ứng dụng được đóng gói thành một container Docker nhiều giai đoạn {cite:docker}: giai đoạn đầu build bản React tĩnh bằng Node, giai đoạn sau chạy FastAPI trên Python và phục vụ luôn bản build này. Cấu hình triển khai trên Railway dùng kiểm tra sức khỏe qua đường dẫn /api/health (chưa được build và triển khai lại sau các chỉnh sửa cuối, xem mục 4.1). {tab:tech} tổng hợp các công nghệ sử dụng.")
+    b.p("Ứng dụng được đóng gói thành một container Docker nhiều giai đoạn {cite:docker}: giai đoạn đầu build bản React tĩnh bằng Node, giai đoạn sau chạy FastAPI trên Python và phục vụ luôn bản build này. Hệ thống được triển khai trên Railway tại https://digital-board-ptit-edu.up.railway.app/, dùng kiểm tra sức khỏe qua đường dẫn /api/health. {tab:tech} tổng hợp các công nghệ sử dụng.")
     b.table("tech", "Tổng hợp công nghệ sử dụng trong hệ thống",
             ["Thành phần", "Công nghệ", "Vai trò"],
             [["Giao diện", "React 19, Vite 6, TypeScript, Tailwind CSS 4", "SPA cho giáo viên và học sinh"],
@@ -123,7 +122,7 @@ def ch1(b):
              ["Xác thực", "bcrypt, PyJWT (HS256)", "Băm mật khẩu, token 24 giờ"],
              ["Thị giác máy tính", "Ultralytics YOLOv8-seg, OpenCV, NumPy", "Phân vùng người, lọc median"],
              ["Phân tích tài liệu", "MinerU (PP-DocLayoutV2, UniMERNet)", "Bố cục, công thức, bảng"],
-             ["Mô hình ngôn ngữ", "OpenAI gpt-4o (tác tử), gpt-4o-mini (OCR, học liệu, nhận xét), Google Gemini", "Trợ lý giảng dạy, OCR chữ viết tay, flashcard, quiz, nhận xét"],
+             ["Mô hình ngôn ngữ", "OpenAI gpt-4o-mini (tác tử, OCR, flashcard, nhận xét), gpt-4.1-mini (câu hỏi trắc nghiệm), Google Gemini", "Trợ lý giảng dạy, OCR chữ viết tay, flashcard, quiz, nhận xét"],
              ["Trợ lý giảng dạy", "LangGraph, LangChain, langchain-openai", "Đồ thị xử lý, tác tử con, công cụ, xác nhận"],
              ["Xuất tài liệu", "ReportLab, Matplotlib", "PDF giữ bố cục, công thức dạng ảnh"],
              ["Cơ sở dữ liệu", "MongoDB Atlas, Motor", "Lưu trữ dữ liệu và phiên trò chuyện"],

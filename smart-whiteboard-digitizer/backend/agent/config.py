@@ -15,7 +15,7 @@ load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))
 OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", os.getenv("VITE_OPENAI_API_KEY", ""))
 
 # ── Model Configuration ─────────────────────────────────────────────────────
-AGENT_MODEL: str = os.getenv("AGENT_MODEL", "gpt-4o")
+AGENT_MODEL: str = os.getenv("AGENT_MODEL", "gpt-4o-mini")
 
 # ── MongoDB Configuration ───────────────────────────────────────────────────
 MONGODB_URI: str = os.getenv(
